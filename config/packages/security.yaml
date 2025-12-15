@@ -21,15 +21,13 @@ security:
         main:
             lazy: true
             provider: app_user_provider
-            form_login:
-                login_path: login
-                check_path: login
-                default_target_path: /dashboard
+
+            custom_authenticator: App\Security\AppCustomAuthenticator
+            entry_point: App\Security\AppCustomAuthenticator
+
             logout:
                 path: logout
                 target: /
-            custom_authenticator: App\Security\AppCustomAuthenticator
-            entry_point: App\Security\AppCustomAuthenticator
 
             remember_me:
                 secret: '%kernel.secret%'
@@ -52,8 +50,8 @@ security:
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
         # Pages publiques
-        - { path: ^/$, roles: IS_AUTHENTICATED_ANONYMOUSLY }
-        - { path: ^/(support|a-propos|tarifs|login|register), roles: IS_AUTHENTICATED_ANONYMOUSLY }
+        - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/(support|a-propos|tarifs|login|register), roles: PUBLIC_ACCESS}
 
         # Pages accessibles aux utilisateurs connectés (TRAVELER, CONSULTANT, ADMIN)
         - { path: ^/dashboard, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }

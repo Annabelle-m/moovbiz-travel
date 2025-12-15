@@ -27,10 +27,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $birthDate = null;
 
-    #[ORM\Column(length: 150)]
+    #[ORM\Column(length: 180, unique: true)]
     private ?string $email = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column]
     private ?string $password = null;
 
     #[ORM\Column(nullable: true)]
@@ -48,8 +48,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: "json")]
     private array $roles = [];
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
-    private ?string $budget = null;
+    #[ORM\Column(type: 'float')]
+    private float $budget = 0; // valeur par défaut
 
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
@@ -57,7 +57,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    #[ORM\Column]
+    #[ORM\Column(type: "boolean")]
     private bool $isActive = false; // validation admin
 
 
@@ -98,9 +98,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->requests = new ArrayCollection();
         $this->travels = new ArrayCollection();
         $this->bookings = new ArrayCollection();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->updatedAt = new \DateTimeImmutable();
     }
 
-    // Authentification
+    // ===== AUTHENTIFICATION =====
     public function getUserIdentifier(): string
     {
         return (string)$this->email;
@@ -110,10 +112,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $roles = $this->roles;
 
-        // Tous les utilisateurs validés ont au minimum ROLE_USER
-        if ($this->isActive && !in_array('ROLE_USER', $roles)) {
-            $roles[] = 'ROLE_USER';
+        // Rôle USER par défaut
+        if (!in_array('ROLE_USER', $roles, true)){
+            $roles[] = 'ROLE_USER'; 
         }
+
         return array_unique($roles);
     }
 
@@ -139,7 +142,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         // effacer des données sensibles si nécessaire
     }
 
-    public function getIsActive(): bool
+    public function IsActive(): bool
     {
         return $this->isActive;
     }
@@ -151,6 +154,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
 
+    // ===== GETTERS & SETTERS =====
     public function getId(): ?int
     {
         return $this->id;
@@ -252,12 +256,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getBudget(): ?string
+    public function getBudget(): ?float
     {
         return $this->budget;
     }
 
-    public function setBudget(string $budget): static
+    public function setBudget(float $budget): static
     {
         $this->budget = $budget;
 

@@ -2,11 +2,13 @@
 
 namespace App\Security;
 
+use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\AbstractLoginFormAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\CsrfTokenBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\RememberMeBadge;
@@ -21,8 +23,10 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
 
     public const LOGIN_ROUTE = 'app_login';
 
-    public function __construct(private UrlGeneratorInterface $urlGenerator)
-    {
+    public function __construct(
+        private UrlGeneratorInterface $urlGenerator,
+        private UserRepository $userRepository
+    ) {
     }
 
     public function authenticate(Request $request): Passport
@@ -34,8 +38,23 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
         // Stocke le dernier email dans la session
         $request->getSession()->set('LAST_USERNAME', $email);
 
+        // Création du Passport avec UserBadge et appelle pour vérifier le compte de l'utilisateur
         return new Passport(
-            new UserBadge($email),
+            new UserBadge($email, function($userIdentifier) {
+                $user = $this->userRepository->findOneBy(['email' => $userIdentifier]);
+
+                if (!$user) {
+                    throw new CustomUserMessageAuthenticationException('Utilisateur introuvable.');
+                }
+
+                if (!$user->isActive()) {
+                    throw new CustomUserMessageAuthenticationException(
+                        'Votre compte est en attente de validation par l’administrateur.'
+                    );
+                }
+
+                return $user;
+            }),
             new PasswordCredentials($password),
             [
                 new CsrfTokenBadge('authenticate', $csrfToken),
@@ -46,12 +65,27 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
+        // Redirection vers la page demandée avant login si existante
         if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
             return new RedirectResponse($targetPath);
         }
 
-        // Redirection par défaut après login
-        return new RedirectResponse($this->urlGenerator->generate('app_dashboard'));
+        $user = $token->getUser();
+        $roles = $user->getRoles();
+
+        // Redirection dynamique selon le rôle
+        if (in_array('ROLE_ADMIN', $roles, true)) {
+            return new RedirectResponse($this->urlGenerator->generate('admin_dashboard'));
+        }
+        if (in_array('ROLE_TRAVELER', $roles, true)) {
+            return new RedirectResponse($this->urlGenerator->generate('traveller_dashboard'));
+        }
+        if (in_array('ROLE_CONSULTANT', $roles, true)) {
+            return new RedirectResponse($this->urlGenerator->generate('consultant_dashboard'));
+        }
+
+        // Par défaut, redirection vers la home page pour ROLE_USER ou autres
+        return new RedirectResponse($this->urlGenerator->generate('app_home'));
     }
 
     protected function getLoginUrl(Request $request): string
