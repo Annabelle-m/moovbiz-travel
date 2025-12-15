@@ -7,9 +7,11 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-class User
+class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -43,8 +45,8 @@ class User
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $city = null;
 
-    #[ORM\Column]
-    private array $role = [];
+    #[ORM\Column(type: "json")]
+    private array $roles = [];
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private ?string $budget = null;
@@ -54,6 +56,10 @@ class User
 
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
+
+    #[ORM\Column]
+    private bool $isActive = false; // validation admin
+
 
     /**
      * @var Collection<int, Expense>
@@ -70,7 +76,7 @@ class User
     /**
      * @var Collection<int, Request>
      */
-    #[ORM\OneToMany(targetEntity: Request::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: TravelRequest::class, mappedBy: 'user')]
     private Collection $requests;
 
     /**
@@ -93,6 +99,57 @@ class User
         $this->travels = new ArrayCollection();
         $this->bookings = new ArrayCollection();
     }
+
+    // Authentification
+    public function getUserIdentifier(): string
+    {
+        return (string)$this->email;
+    }
+
+    public function getRoles(): array
+    {
+        $roles = $this->roles;
+
+        // Tous les utilisateurs validés ont au minimum ROLE_USER
+        if ($this->isActive && !in_array('ROLE_USER', $roles)) {
+            $roles[] = 'ROLE_USER';
+        }
+        return array_unique($roles);
+    }
+
+        public function setRoles(array $roles): self
+    {
+        $this->roles = $roles;
+        return $this;
+    }
+
+    public function getPassword(): string
+    {
+        return (string)$this->password;
+    }
+
+    public function setPassword(string $password): self
+    {
+        $this->password = $password;
+        return $this;
+    }
+
+    public function eraseCredentials()
+    {
+        // effacer des données sensibles si nécessaire
+    }
+
+    public function getIsActive(): bool
+    {
+        return $this->isActive;
+    }
+
+    public function setIsActive(bool $isActive): self
+    {
+        $this->isActive = $isActive;
+        return $this;
+    }
+
 
     public function getId(): ?int
     {
@@ -147,18 +204,6 @@ class User
         return $this;
     }
 
-    public function getPassword(): ?string
-    {
-        return $this->password;
-    }
-
-    public function setPassword(string $password): static
-    {
-        $this->password = $password;
-
-        return $this;
-    }
-
     public function getPhone(): ?int
     {
         return $this->phone;
@@ -203,18 +248,6 @@ class User
     public function setCity(?string $city): static
     {
         $this->city = $city;
-
-        return $this;
-    }
-
-    public function getRole(): array
-    {
-        return $this->role;
-    }
-
-    public function setRole(array $role): static
-    {
-        $this->role = $role;
 
         return $this;
     }
@@ -323,7 +356,7 @@ class User
         return $this->requests;
     }
 
-    public function addRequest(Request $request): static
+    public function addRequest(TravelRequest $request): static
     {
         if (!$this->requests->contains($request)) {
             $this->requests->add($request);
@@ -333,7 +366,7 @@ class User
         return $this;
     }
 
-    public function removeRequest(Request $request): static
+    public function removeRequest(TravelRequest $request): static
     {
         if ($this->requests->removeElement($request)) {
             // set the owning side to null (unless already changed)

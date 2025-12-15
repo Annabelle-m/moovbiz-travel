@@ -1,17 +1,43 @@
 security:
+    # Gestion des mots de passe
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+    
+    # Fournisseur d'utilisateurs basé sur l'entité User
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        users_in_memory: { memory: null }
+        # users_in_memory: { memory: null }
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+    # Firewalls pour gérer l'authentification           
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
         main:
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider
+            form_login:
+                login_path: login
+                check_path: login
+                default_target_path: /dashboard
+            logout:
+                path: logout
+                target: /
+            custom_authenticator: App\Security\AppCustomAuthenticator
+            entry_point: App\Security\AppCustomAuthenticator
+
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800
+                path: /
+                # by default, the feature is enabled by checking a checkbox in the
+                # login form, uncomment the following line to always enable it.
+                #always_remember_me: true
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -21,10 +47,40 @@ security:
 
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
+    # Contrôle des accès selon les rôles
     access_control:
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
+        # Pages publiques
+        - { path: ^/$, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+        - { path: ^/(support|a-propos|tarifs|login|register), roles: IS_AUTHENTICATED_ANONYMOUSLY }
 
+        # Pages accessibles aux utilisateurs connectés (TRAVELER, CONSULTANT, ADMIN)
+        - { path: ^/dashboard, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
+        - { path: ^/vols/consultation, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
+        - { path: ^/profil, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
+        - { path: ^/historique, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
+        - { path: ^/budget, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
+        - { path: ^/mes-reservations, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
+
+        # Pages spécifiques TRAVELER
+        - { path: ^/vols/reservation, roles: [ROLE_TRAVELER, ROLE_ADMIN] }
+        - { path: ^/notes-frais, roles: [ROLE_TRAVELER, ROLE_ADMIN] }
+
+        # Pages spécifiques CONSULTANT
+        - { path: ^/consultant/reservation-demande, roles: [ROLE_CONSULTANT, ROLE_ADMIN] }
+
+        # Pages ADMIN
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/user, roles: ROLE_ADMIN }
+        - { path: ^/booking, roles: ROLE_ADMIN }
+        - { path: ^/travel, roles: ROLE_ADMIN }
+        - { path: ^/expense, roles: ROLE_ADMIN }
+        - { path: ^/policy, roles: ROLE_ADMIN }
+        - { path: ^/request, roles: ROLE_ADMIN }
+
+
+# Configuration spécifique pour les tests
 when@test:
     security:
         password_hashers:

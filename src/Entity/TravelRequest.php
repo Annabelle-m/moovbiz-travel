@@ -3,11 +3,11 @@
 namespace App\Entity;
 
 use App\Enum\Status;
-use App\Repository\RequestRepository;
+use App\Repository\TravelRequestRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: RequestRepository::class)]
-class Request
+#[ORM\Entity(repositoryClass: TravelRequestRepository::class)]
+class TravelRequest
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

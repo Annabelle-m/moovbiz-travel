@@ -15,7 +15,7 @@ class Travel
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    private ?int $id = nul
 
     #[ORM\Column(length: 100)]
     private ?string $destination = null;
@@ -44,7 +44,7 @@ class Travel
     /**
      * @var Collection<int, Request>
      */
-    #[ORM\OneToMany(targetEntity: Request::class, mappedBy: 'travel')]
+    #[ORM\OneToMany(targetEntity: TravelRequest::class, mappedBy: 'travel')]
     private Collection $requests;
 
     #[ORM\ManyToOne(inversedBy: 'travels')]
@@ -172,7 +172,7 @@ class Travel
         return $this->requests;
     }
 
-    public function addRequest(Request $request): static
+    public function addRequest(TravelRequest $request): static
     {
         if (!$this->requests->contains($request)) {
             $this->requests->add($request);
@@ -182,7 +182,7 @@ class Travel
         return $this;
     }
 
-    public function removeRequest(Request $request): static
+    public function removeRequest(TravelRequest $request): static
     {
         if ($this->requests->removeElement($request)) {
             // set the owning side to null (unless already changed)

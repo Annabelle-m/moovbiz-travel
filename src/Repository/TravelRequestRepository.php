@@ -2,18 +2,18 @@
 
 namespace App\Repository;
 
-use App\Entity\Request;
+use App\Entity\TravelRequest;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<Request>
  */
-class RequestRepository extends ServiceEntityRepository
+class TravelRequestRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Request::class);
+        parent::__construct($registry, TravelRequest::class);
     }
 
     //    /**
