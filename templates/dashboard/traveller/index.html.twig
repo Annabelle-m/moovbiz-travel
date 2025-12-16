@@ -1,0 +1,161 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Hello {{ app.user.firstname }} {% endblock %}
+
+{% block body %}
+<div class="dashboard-container">
+
+    {# ==== HEADER ===== #}
+    <header class="dashboard-header">
+        <div class="logo">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo du site">
+        </div>
+
+        <div class="user-profile">
+            <a href="{{ path('traveller_profile') }}">
+                <img src="{{ asset('images/user_avatar.png') }}" alt="Profil" class="avatar" />
+            </a>
+        </div>
+    </header>
+
+    {# ==== SIDEBAR ===== #}
+    <div class="dashboard-content">
+        <aside class="sidebar">
+            <nav>
+                <ul class="menu">
+                    <li class="menu-item">
+                        <a href="#" class="menu-toggle">Mes voyages</a>
+                        <ul class="submenu">
+                            <li><a href="{{ path('traveller_reservation_new') }}">Réserver</a></li>
+                            <li><a href="{{ path('traveller_reservations') }}">Mes réservations</a></li>
+                        </ul>
+                    </li>
+                    <li class="menu-item">
+                        <a href="#" class="menu-toggle">Mes notes de frais</a>
+                        <ul class="submenu">
+                            <li><a href="{{ path('traveller_expense_new') }}">Nouvelle demande</a></li>
+                            <li><a href="{{ path('traveller_expenses') }}">Mes remboursements</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="{{ path('traveller_budget') }}">Mon budget</a></li>
+                    <li><a href="{{ path('app_logout') }}">Déconnexion</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+{# MAIN CONTENT #}
+    <main class="main-content">
+    {% block main %}{% endblock %}
+    </main>
+</div>
+
+
+
+{# STYLE BASIQUE a supprimer par la suite #}
+<style>
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background-color: #1a73e8;
+    color: #fff;
+}
+.dashboard-header .logo img {
+    height: 40px;
+}
+.user-profile {
+    position: relative;
+    cursor: pointer;
+}
+.user-profile .avatar {
+    height: 40px;
+    width: 40px;
+    border-radius: 50%;
+}
+.user-profile .dropdown {
+    position: absolute;
+    right: 0;
+    top: 50px;
+    background: #fff;
+    color: #333;
+    border-radius: 5px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+.user-profile .dropdown ul {
+    list-style: none;
+    margin: 0;
+    padding: 10px;
+}
+.user-profile .dropdown ul li {
+    padding: 5px 10px;
+}
+.user-profile .dropdown ul li a {
+    color: #333;
+    text-decoration: none;
+}
+.user-profile .dropdown ul li a:hover {
+    text-decoration: underline;
+}
+
+.dashboard-content {
+    display: flex;
+    flex: 1;
+}
+.sidebar {
+    width: 220px;
+    background: #f4f4f4;
+    padding: 20px;
+}
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+.sidebar ul li {
+    margin-bottom: 10px;
+}
+.sidebar ul li a {
+    color: #333;
+    text-decoration: none;
+}
+.sidebar ul li a:hover {
+    text-decoration: underline;
+}
+.main-content {
+    flex: 1;
+    padding: 20px;
+}
+
+.menu-item .submenu {
+    display: none;
+    margin-left: 15px;
+}
+
+.menu-item.open .submenu {
+    display: block;
+}
+
+.menu-toggle {
+    cursor: pointer;
+    font-weight: bold;
+}
+</style>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.menu-toggle').forEach(function (toggle) {
+        toggle.addEventListener('click', function (e) {
+            e.preventDefault();
+            this.parentElement.classList.toggle('open');
+        });
+    });
+});
+</script>
+{% endblock %}
