@@ -1,0 +1,26 @@
+{% extends 'dashboard/admin/dashboard_layout.html.twig' %}
+
+{% block content %}
+<h1>Utilisateurs</h1>
+
+<table>
+<thead>
+<tr>
+    <th>Email</th>
+    <th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+{% for user in users %}
+<tr>
+    <td>{{ user.email }}</td>
+    <td>{{ user.roles|join(', ') }}</td>
+</tr>
+{% else %}
+<tr>
+    <td colspan="2">Aucun utilisateur</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'dashboard/consultant/dashboard_layout.html.twig' %}
+
+{% block content %}
+<h1>Mes réservations</h1>
+
+{% if bookings is empty %}
+    <p>Aucune réservation trouvée</p>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th>Départ</th>
+            <th>Destination</th>
+            <th>Statut</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for booking in bookings %}
+            <tr>
+                <td>{{ booking.origin }}</td>
+                <td>{{ booking.destination }}</td>
+                <td>{{ booking.status }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

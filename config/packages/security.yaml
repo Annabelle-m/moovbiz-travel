@@ -1,23 +1,29 @@
 security:
-    # Gestion des mots de passe
-    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+    # ==============================================
+    # PASSWORD HASHERS
+    # ==============================================
     password_hashers:
-        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
-    
-    # Fournisseur d'utilisateurs basé sur l'entité User
-    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: auto
+
+    # ==============================================
+    # USER PROVIDER
+    # ==============================================
     providers:
-        # users_in_memory: { memory: null }
         app_user_provider:
             entity:
                 class: App\Entity\User
                 property: email
 
-    # Firewalls pour gérer l'authentification           
+    # ==============================================
+    # FIREWALLS
+    # ==============================================
     firewalls:
+        # Assets, profiler, dev tools
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+
+        # Firewall principal
         main:
             lazy: true
             provider: app_user_provider
@@ -26,71 +32,54 @@ security:
             entry_point: App\Security\AppCustomAuthenticator
 
             logout:
-                path: /logout
-                target: /login
+                path: app_logout
+                target: app_home
 
             remember_me:
                 secret: '%kernel.secret%'
-                lifetime: 604800
+                lifetime: 604800 # 7 jours
                 path: /
-                # by default, the feature is enabled by checking a checkbox in the
-                # login form, uncomment the following line to always enable it.
-                #always_remember_me: true
 
-            # activate different ways to authenticate
-            # https://symfony.com/doc/current/security.html#the-firewall
-
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
-
-    # Easy way to control access for large sections of your site
-    # Note: Only the *first* access control that matches will be used
-    # Contrôle des accès selon les rôles
+    # ==============================================
+    # ACCESS CONTROL
+    # ==============================================
     access_control:
-        #- { path: ^/, roles: ROLE_USER }
-        - { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/traveller, roles: ROLE_TRAVELLER }
-        - { path: ^/consultant, roles: ROLE_CONSULTANT }
-        # - { path: ^/profile, roles: ROLE_USER }
-        # Pages publiques
+        # ----------------------------
+        # PAGES PUBLIQUES
+        # ----------------------------
         - { path: ^/$, roles: PUBLIC_ACCESS }
-        - { path: ^/(support|a-propos|tarifs|login|register), roles: PUBLIC_ACCESS}
+        - { path: ^/(home|login|register|support|a-propos|tarifs), roles: PUBLIC_ACCESS }
 
-        # Pages accessibles aux utilisateurs connectés (TRAVELER, CONSULTANT, ADMIN)
-        - { path: ^/dashboard, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
-        - { path: ^/vols/consultation, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
-        - { path: ^/profil, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
-        - { path: ^/historique, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
-        - { path: ^/budget, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
-        - { path: ^/mes-reservations, roles: [ROLE_TRAVELER, ROLE_CONSULTANT, ROLE_ADMIN] }
+        # ----------------------------
+        # DASHBOARD CONSULTANT
+        # ----------------------------
+        - { path: ^/consultant, roles: ROLE_CONSULTANT }
 
-        # Pages spécifiques TRAVELER
-        - { path: ^/vols/reservation, roles: [ROLE_TRAVELER, ROLE_ADMIN] }
-        - { path: ^/notes-frais, roles: [ROLE_TRAVELER, ROLE_ADMIN] }
-
-        # Pages spécifiques CONSULTANT
-        - { path: ^/consultant/reservation-demande, roles: [ROLE_CONSULTANT, ROLE_ADMIN] }
-
-        # Pages ADMIN
+        # ----------------------------
+        # DASHBOARD ADMIN
+        # ----------------------------
         - { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/user, roles: ROLE_ADMIN }
-        - { path: ^/booking, roles: ROLE_ADMIN }
-        - { path: ^/travel, roles: ROLE_ADMIN }
-        - { path: ^/expense, roles: ROLE_ADMIN }
-        - { path: ^/policy, roles: ROLE_ADMIN }
-        - { path: ^/request, roles: ROLE_ADMIN }
 
+        # ----------------------------
+        # PROFIL UTILISATEUR
+        # (Consultant + Admin)
+        # ----------------------------
+        - { path: ^/profile, roles: [ROLE_CONSULTANT, ROLE_ADMIN] }
 
-# Configuration spécifique pour les tests
+        # ----------------------------
+        # TOUT LE RESTE
+        # (Utilisateur connecté minimum)
+        # ----------------------------
+        - { path: ^/, roles: IS_AUTHENTICATED_FULLY }
+
+# ==============================================
+# CONFIGURATION POUR LES TESTS
+# ==============================================
 when@test:
     security:
         password_hashers:
-            # By default, password hashers are resource intensive and take time. This is
-            # important to generate secure password hashes. In tests however, secure hashes
-            # are not important, waste resources and increase test times. The following
-            # reduces the work factor to the lowest possible values.
             Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
                 algorithm: auto
-                cost: 4 # Lowest possible value for bcrypt
-                time_cost: 3 # Lowest possible value for argon
-                memory_cost: 10 # Lowest possible value for argon
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

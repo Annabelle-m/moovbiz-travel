@@ -1,0 +1,28 @@
+{% extends 'dashboard/admin/dashboard_layout.html.twig' %}
+
+{% block content %}
+<h1>Gestion des réservations</h1>
+
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Utilisateur</th>
+    <th>Statut</th>
+</tr>
+</thead>
+<tbody>
+{% for booking in bookings %}
+<tr>
+    <td>{{ booking.id }}</td>
+    <td>{{ booking.user.email }}</td>
+    <td>{{ booking.status }}</td>
+</tr>
+{% else %}
+<tr>
+    <td colspan="3">Aucune réservation</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}

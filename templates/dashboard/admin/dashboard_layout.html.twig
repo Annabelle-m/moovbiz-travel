@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Admin – {{ app.user.firstname|capitalize }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/dashboard/dashboard.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-container">
+
+    <header class="dashboard-header">
+        <div class="header-left">
+            <a href="{{ path('admin_dashboard_home') }}">
+                <img src="{{ asset('images/logos/moovbiz-logo-sf.png') }}" alt="Logo" class="logo-img">
+            </a>
+        </div>
+        <div class="header-right">
+            <a href="{{ path('app_profile') }}" class="user-avatar">
+                <img src="{{ asset('images/avatars/avatar_homme4.png') }}" alt="Profil utilisateur">
+            </a>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <ul class="menu">
+                    <li><a href="{{ path('admin_dashboard_home') }}">Tableau de bord</a></li>
+                    <li><a href="{{ path('admin_users') }}">Utilisateurs</a></li>
+                    <li><a href="{{ path('admin_bookings') }}">Réservations</a></li>
+                    <li><a href="{{ path('admin_expenses') }}">Notes de frais</a></li>
+                    <li><a href="{{ path('admin_budget') }}">Budget</a></li>
+                    <li><a href="{{ path('admin_statistics') }}">Statistiques</a></li>
+                    <li><a href="{{ path('app_logout') }}">Déconnexion</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main-content">
+            {% block dashboard_main %}{% endblock %}
+        </main>
+
+    </div>
+</div>
+{% endblock %}

@@ -2,80 +2,42 @@
 
 namespace App\Controller;
 
-use App\Entity\Booking;
-use App\Form\BookingType;
-use App\Repository\BookingRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/booking')]
-final class BookingController extends AbstractController
+class BookingController extends AbstractController
 {
-    #[Route(name: 'app_booking_index', methods: ['GET'])]
-    public function index(BookingRepository $bookingRepository): Response
+    /**
+     * Liste des réservations du consultant
+     */
+    public function list(): Response
     {
-        return $this->render('booking/index.html.twig', [
-            'bookings' => $bookingRepository->findAll(),
+        $this->denyAccessUnlessGranted('ROLE_CONSULTANT');
+
+        return $this->render('dashboard/consultant/bookings/list.html.twig', [
+            'bookings' => [],
         ]);
     }
 
-    #[Route('/new', name: 'app_booking_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    /**
+     * Nouvelle demande de réservation
+     */
+    public function new(): Response
     {
-        $booking = new Booking();
-        $form = $this->createForm(BookingType::class, $booking);
-        $form->handleRequest($request);
+        $this->denyAccessUnlessGranted('ROLE_CONSULTANT');
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($booking);
-            $entityManager->flush();
-
-            return $this->redirectToRoute('app_booking_index', [], Response::HTTP_SEE_OTHER);
-        }
-
-        return $this->render('booking/new.html.twig', [
-            'booking' => $booking,
-            'form' => $form,
-        ]);
+        return $this->render('dashboard/consultant/bookings/new.html.twig');
     }
 
-    #[Route('/{id}', name: 'app_booking_show', methods: ['GET'])]
-    public function show(Booking $booking): Response
+    /**
+     * Annulation d'une réservation
+     */
+    public function cancel(int $id): Response
     {
-        return $this->render('booking/show.html.twig', [
-            'booking' => $booking,
-        ]);
-    }
+        $this->denyAccessUnlessGranted('ROLE_CONSULTANT');
 
-    #[Route('/{id}/edit', name: 'app_booking_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Booking $booking, EntityManagerInterface $entityManager): Response
-    {
-        $form = $this->createForm(BookingType::class, $booking);
-        $form->handleRequest($request);
+        // TODO : annulation réservation
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
-
-            return $this->redirectToRoute('app_booking_index', [], Response::HTTP_SEE_OTHER);
-        }
-
-        return $this->render('booking/edit.html.twig', [
-            'booking' => $booking,
-            'form' => $form,
-        ]);
-    }
-
-    #[Route('/{id}', name: 'app_booking_delete', methods: ['POST'])]
-    public function delete(Request $request, Booking $booking, EntityManagerInterface $entityManager): Response
-    {
-        if ($this->isCsrfTokenValid('delete'.$booking->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($booking);
-            $entityManager->flush();
-        }
-
-        return $this->redirectToRoute('app_booking_index', [], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('consultant_booking_list');
     }
 }

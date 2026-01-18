@@ -1,0 +1,334 @@
+/* ============================= */
+/*          VARIABLES            */
+/* ============================= */
+
+:root {
+	--primary: #6C5BA8;
+	--primary-hover: #6a0dad;
+	--secondary: #8472BA;
+	--secondary-light: #CFBCF1;
+
+	--bg-light: #E8ECF8; /* #F5F5F8 */
+	--bg-contrast: #E0E0E8;
+	--bg-form: #FFFFFF;
+	--bg-dark: #2B2B2B;
+	--text-main: #2B2B2B;
+	--text-secondary: #6E6E6E;
+	--text-contrast: #fff;
+
+	--radius-lg: 25px;
+	--radius-md: 15px;
+	--shadow-light: 0 2px 8px rgba(0, 0, 0, 0.06);
+	--shadow-medium: 0 12px 30px rgba(0, 0, 0, 0.08);;
+}
+
+/* ============================= */
+/*        TYPOGRAPHIE GLOBALE     */
+/* ============================= */
+
+body {
+	font-family: 'Nunito', sans-serif;
+	font-size: 16px;
+	color: var(--text-main);
+	background-color: var(--bg-light);
+	margin: 0;
+	padding: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-family: 'Poppins', sans-serif;
+	color: var(--primary);
+	margin-bottom: 16px;
+}
+
+h1 {
+	font-size: 36px;
+}
+
+h2 {
+	font-size: 28px;
+}
+
+h3 {
+	font-size: 22px;
+}
+
+h4 {
+	font-size: 18px;
+}
+
+p {
+	font-family: 'Nunito', sans-serif;
+	line-height: 1.6;
+	margin-bottom: 10px;
+	font-size: 20px;
+	color: var(--text-main);
+}
+
+
+/* ============================= */
+/*       GLOBAL / UTILITAIRE     */
+/* ============================= */
+
+.hidden {
+	display: none;
+}
+
+section {
+	scroll-margin-top: 80px;
+}
+
+/* ============================= */
+/*            BOUTONS            */
+/* ============================= */
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 44px;
+	padding: 0 24px;
+	font-family: 'Poppins', sans-serif;
+	font-size: 15px;
+	border-radius: var(--radius-lg);
+	cursor: pointer;
+	border: none;
+	transition: all 0.3s ease;
+	text-decoration: none;
+}
+
+.btn-primary {
+	background: linear-gradient(135deg, #6C5BA8, #9987d3);
+	color: var(--text-contrast);
+	font-weight: 600;
+	box-shadow: 0 4px 12px rgba(106, 13, 173, 0.25);
+}
+
+.btn-primary:hover {
+	background: linear-gradient(135deg, #6a0dad, #ae8bea);
+	box-shadow: 0 6px 16px rgba(106, 13, 173, 0.35);
+	transform: translateY(-2px);
+}
+
+.btn-secondary {
+	background: transparent;
+	color: var(--primary);
+	border: 1px solid #CFBCF1;
+
+}
+
+.btn-secondary:hover {
+	background: linear-gradient(135deg, #6a0dad, #ae8bea);
+	box-shadow: 0 6px 16px rgba(106, 13, 173, 0.35);
+	transform: translateY(-2px);
+	font-weight: 600;
+	color: var(--text-contrast);
+}
+
+/* ============================= */
+/*            CARTES             */
+/* ============================= */
+
+.card {
+	background: var(--bg-light);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-light);
+
+	margin-bottom: 24px;
+}
+
+/* ============================= */
+/*            FORMULAIRES        */
+/* ============================= */
+
+.form {
+	background: var(--bg-form);
+	padding: 60px;
+	border-radius: 24px;
+	box-shadow: var(--shadow-medium);
+}
+
+.label {
+	font-size: 16px;
+	font-weight: 650;
+	margin-bottom: 10px;
+	color: var(--text-secondary);
+	pointer-events: none;
+	transition: all 0.25s ease;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	margin-bottom: 50px;
+	position: relative;
+}
+
+input,
+select,
+textarea {
+    font-size: 14px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid #ccc;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background: #fff url('data:image/svg+xml;utf8,<svg fill="gray" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 12px center;
+    background-size: 16px;
+    cursor: pointer;
+}
+
+input:focus,
+textarea:focus {
+	border-color: (var(--secondary));
+    box-shadow: 0 0 6px rgba(106, 13, 173, 0.3);
+}
+
+input[type="date"] {
+    padding: 10px 12px;
+}
+
+.form-actions .btn-primary:hover {
+    filter: brightness(1.1);
+}
+
+.form-note {
+    font-size: 13px;
+    color: #666;
+    margin-top: 16px;
+}
+
+/* ----------------------------- */
+/*  FLOATING LABEL               */
+/* ----------------------------- */
+
+.floating-field {
+    position: relative;
+    width: 100%;
+}
+
+.floating-field input {
+    padding: 16px 12px;
+}
+
+.floating-field label {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: var(--text-secondary);
+    pointer-events: none;
+    transition: all 0.25s ease;
+}
+
+/* Animation */
+.floating-field input:focus + label,
+.floating-field input:not(:placeholder-shown) + label,
+.floating-field textarea:focus + label,
+.floating-field textarea:not(:placeholder-shown) + label  {
+    top: -20px;
+    color: var(--secondary);
+}
+
+/* Cache le placeholder */
+.floating-field input::placeholder,
+.floating-field textarea::placeholder {
+    color: transparent;
+}
+
+/* ============================= */
+/*          ESPACEMENT           */
+/* ============================= */
+
+.mt-20 {
+	margin-top: 20px;
+}
+
+.mt-30 {
+	margin-top: 30px;
+}
+
+.mb-20 {
+	margin-bottom: 20px;
+}
+
+/* ============================= */
+/*          TABLEAUX             */
+/* ============================= */
+table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0 10px;
+}
+
+th {
+	text-align: left;
+	font-family: 'Poppins', sans-serif;
+	font-size: 16px;
+	color: var(--text-secondary);
+}
+
+td {
+	background: #FFFFFF;
+	padding: 14px;
+}
+
+/* ============================= */
+/*        STATUS BADGE          */
+/* ============================= */
+.reservation-status {
+    min-width: 90px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-light);
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* Statuts dynamiques */
+.reservation-status.approved {
+    background-color: #D17BFF; 
+    color: #FFFFFF; 
+}
+
+.reservation-status.pending {
+    background-color: #e3b22d;
+    color: #FFFFFF;
+}
+
+.reservation-status.passed {
+    background-color: #6a0dad; 
+    color: #FFFFFF;
+}
+
+.reservation-status.rejected {
+    background-color: #ff0000; 
+    color: #FFFFFF;
+}
+
+.reservation-status.cancelled {
+    background-color: #f44a3a; 
+    color: #FFFFFF;
+}
+
+.reservation-status:hover {
+    filter: brightness(1.1);
+    cursor: default;
+}

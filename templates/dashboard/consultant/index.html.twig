@@ -1,20 +1,85 @@
-{% extends 'base.html.twig' %}
+{% extends 'dashboard/consultant/dashboard_layout.html.twig' %}
 
-{% block title %}Hello Consultant/DashboardController!{% endblock %}
+{% block dashboard_main %}
+<h1>Bonjour {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}</h1>
+<p class="text-secondary">Voici un aperçu de vos dépenses et de vos prochains déplacements</p>
 
-{% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<div class="dashboard-grid">
+    <!-- BUDGET CARD -->
+    <div class="stat">
+        <div class="card budget-card-container">
+            <div class="budget-title">
+                <h2>Budget annuel</h2>
+            </div>
+            <div class="budget-card">
+                <div class="budget-info">
+                    <p class="text-secondary">Dépenses effectuées / budget total</p>
+                    <div class="budget-amount">{{ budget.spent }} € / {{ budget.total }} €</div>
+                </div>
+                <div class="budget-chart-container">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+            </div>
+        </div>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+        <div class="card info-card-container">
+            <div class="info-card">
+                <div class="card info-approved-booking">
+                    <h2>Voyages Confirmés</h2>
+                    <a href="{{ path('booking_list', { status: 'approved' }) }}">
+                        <img src="{{ asset('images/icons/check-2.png') }}" alt="Icone confirmation">
+                    </a>
+                </div>
+                <div class="card info-waiting-booking">
+                    <h2>Voyages en Attente</h2>
+                    <a href="{{ path('booking_list', { status: 'pending' }) }}">
+                        <img src="{{ asset('images/icons/hourglass-2.png') }}" alt="Icone attente">
+                    </a>
+                </div>
+                <div class="card info-total-booking">
+                    <h2>Tous mes Voyages</h2>
+                    <a href="{{ path('booking_list') }}">
+                        <img src="{{ asset('images/icons/bookings-list.png') }}" alt="Icone liste">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/Applications/MAMP/htdocs/moovbiz_travel/src/Controller/Consultant/DashboardController.php</code></li>
-        <li>Your template at <code>/Applications/MAMP/htdocs/moovbiz_travel/templates/consultant/dashboard/index.html.twig</code></li>
-    </ul>
+    <!-- BOOKINGS TABLE -->
+    <div class="card">
+        <h2>Réservations à venir</h2>
+        {% if upcomingBookings is not empty %}
+            <div class="table-wrapper">
+                <table class="table" id="bookings-table">
+                    <thead>
+                        <tr>
+                            <th>Départ</th>
+                            <th>Retour</th>
+                            <th class="status-header">Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in upcomingBookings %}
+                            <tr>
+                                <td>{{ booking.departureDate|date('d M Y') }}</td>
+                                <td>{{ booking.returnDate|date('d M Y') }}</td>
+                                <td class="status-cell">
+                                    <span class="reservation-status {{ booking.status.value }}">
+                                        {{ booking.status.getFrenchTranslation() }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>Aucune réservation à venir.</p>
+        {% endif %}
+    </div>
 </div>
+
+<script src="{{ asset('js/pages/dashboard/dashboardChart.js') }}"></script>
+<script src="{{ asset('js/pages/dashboard/dashboardControls.js') }}"></script>
 {% endblock %}

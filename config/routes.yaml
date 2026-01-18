@@ -1,5 +1,6 @@
+# ==============================================
+# ROUTES PRINCIPALES (ATTRIBUTES)
+# ==============================================
 controllers:
-    resource:
-        path: ../src/Controller/
-        namespace: App\Controller
+    resource: ../src/Controller/
     type: attribute
