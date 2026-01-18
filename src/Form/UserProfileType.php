@@ -15,8 +15,9 @@ class UserProfileType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('phone', TelType::class, [
-                'label' => 'Téléphone :',
+            ->add('phone', TextType::class, [
+                'label' => 'Téléphone',
+                'data' => '0' . $builder->getData()->getPhone(), // ajoute le zéro au début
             ])
             ->add('address', TextType::class, [
                 'label' => 'Adresse :',

@@ -43,4 +43,31 @@ class ProfileController extends AbstractController
             'user' => $user,
         ]);
     }
+
+    #[Route('/edit', name: 'profile_edit')]
+       public function edit(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        // Créer le formulaire avec les données actuelles
+        $form = $this->createForm(UserProfileType::class, $user);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Enregistrer les modifications dans la base de données
+            $entityManager->persist($user);
+            $entityManager->flush();
+
+            // Ajouter un flash message
+            $this->addFlash('success', 'Vos informations ont été mises à jour.');
+
+            // Rediriger vers la page de lecture du profil
+            return $this->redirectToRoute('profile');
+        }
+
+        return $this->render('user/profile_edit.html.twig', [
+            'form' => $form->createView()
+        ]);
+    }
 }
