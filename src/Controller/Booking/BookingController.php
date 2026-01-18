@@ -4,8 +4,10 @@ namespace App\Controller\Booking;
 
 use App\Entity\Booking;
 use App\Enum\Status;
+use App\Service\FlightSimulation;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -76,15 +78,43 @@ class BookingController extends AbstractController
         return $this->render('booking/new_booking.html.twig');
     }
 
-    #[Route('/{id}', name: 'booking_show')]
-    public function show(int $id): Response
-    {
-        return $this->render('booking/booking_show.html.twig', ['id' => $id]);
-    }
-
     #[Route('/new/request', name: 'new_booking_request')]
     public function newBookingRequest(): Response
     {
-        return $this->render('booking/travel_request_form.html.twig');
+        return $this->render('booking/travel_request_form.html.twig', [
+            'upcomingBookings' => [],
+        ]);
+    }
+
+    #[Route('/results', name: 'booking_results', methods: ['GET'])]
+    public function results(Request $request, FlightSimulation $flightSimulation): Response
+    {
+        // Récupère les données du formulaire
+        $tripType = $request->request->get('trip_type');
+        $departure = $request->request->get('origin');
+        $arrival = $request->request->get('arrival');
+        $departureDate = $request->request->get('date_departure');
+        $returnDate = $request->request->get('date_return');
+        $travelClass = $request->request->get('travel_class');
+
+        // Filtrer les vols simulés selon la classe
+        $flights = $flightSimulation->search($travelClass);
+
+        // Prépare les données pour Twig
+        $searchData = [
+            'tripType' => $tripType,
+            'departure' => $departure,
+            'arrival' => $arrival,
+            'departureDate' => new \DateTime($departureDate),
+            'returnDate' => new \DateTime($returnDate),
+            'travelClass' => $travelClass,
+        ];
+
+        return $this->render('booking/booking_results.html.twig', [
+            'search' => $searchData,
+            'outbounds' => $flights['outbounds'],
+            'inbounds' => $tripType === 'roundtrip' ? $flights['inbounds'] : [],
+            'upcomingBookings' => [], 
+        ]);
     }
 }

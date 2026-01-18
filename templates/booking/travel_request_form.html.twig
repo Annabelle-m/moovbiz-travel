@@ -23,7 +23,7 @@
 		</div>
 
 		<!-- Formulaire -->
-<form id="travelRequestForm" class="form">
+<form id="travelRequestForm" class="form" method="POST" action="{{ path('booking_results') }}">
 
     {# Type de vol #}
     <div class="travel-request-form-grid">
@@ -97,4 +97,5 @@
 
 
 	<script src="{{ asset('js/pages/booking/travelRequest.js') }}"></script>
+    <script src="{{ asset('js/pages/booking/flightSelection.js') }}"></script>
 {% endblock %}

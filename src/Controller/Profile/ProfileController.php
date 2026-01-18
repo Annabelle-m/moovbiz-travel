@@ -25,19 +25,16 @@ class ProfileController extends AbstractController
         $form = $this->createForm(UserProfileType::class, $user);
         $form->handleRequest($request);
 
-        // Si le formulaire est soumis et valide
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($user);
             $em->flush();
 
-            // Ajout du flash message
             $this->addFlash('success', 'Vos informations ont été mises à jour.');
 
             // Redirection pour éviter le resoumission du formulaire
             return $this->redirectToRoute('profile');
         }
 
-        // Rend la page profil (lecture + édition)
         return $this->render('user/profile_index.html.twig', [
             'form' => $form->createView(),
             'user' => $user,
@@ -60,7 +57,7 @@ class ProfileController extends AbstractController
             $entityManager->flush();
 
             // Ajouter un flash message
-            $this->addFlash('success', 'Vos informations ont été mises à jour.');
+            $this->addFlash('success', 'Vos informations ont bien été mises à jour.');
 
             // Rediriger vers la page de lecture du profil
             return $this->redirectToRoute('profile');

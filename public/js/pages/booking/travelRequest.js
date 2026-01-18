@@ -12,14 +12,21 @@ document.addEventListener('DOMContentLoaded', function () {
     // TOGGLE ALLER / RETOUR
     // =============================
     function toggleReturn() {
-        if (document.querySelector('input[name="trip_type"]:checked').value === 'oneway') {
+        const tripType = document.querySelector('input[name="trip_type"]:checked').value;
+
+        if (tripType === 'oneway') {
+            // Aller simple : cacher le champ retour et enlever required
             returnDateGroup.classList.add('hidden');
             returnDate.value = '';
+            returnDate.removeAttribute('required');
         } else {
+            // Aller-retour : afficher le champ retour et le rendre requis
             returnDateGroup.classList.remove('hidden');
+            returnDate.setAttribute('required', 'required');
         }
     }
 
+    // Initialisation et écoute du changement de type de voyage
     toggleReturn();
     tripTypeRadios.forEach(radio => radio.addEventListener('change', toggleReturn));
 
@@ -51,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // AUTOCOMPLETE VILLES
     // =============================
     const cities = [
-        "Paris", "Lyon", "Marseille", "Nice", "Bordeaux", "Toulouse",
+        "Paris, CDG", "Paris, ORY", "Lyon, LYS", "Marseille - MRS", "Nice (NCE)", "Bordeaux", "Toulouse",
         "Lille", "Nantes", "Strasbourg", "Montpellier", "Reims", "Biarritz", "Rome", "Tokyo", "New-York", "Londres", "Sydney", "Amsterdam", "Kuala Lumpur", "Los Angeles"
     ];
 
@@ -103,8 +110,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // SUBMIT FORMULAIRE
     // =============================
     form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        // Ici, ajouter la logique d'appel API ou traitement du formulaire
-        alert('Recherche effectuée !');
+        console.log('Formulaire envoyé normalement vers booking_results.');
     });
 });
