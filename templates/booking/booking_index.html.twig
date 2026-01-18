@@ -1,0 +1,23 @@
+{% extends 'dashboard/consultant/index.html.twig' %}
+
+{% block title %}
+	Mes Voyages –
+	{{ app.user.lastname|upper }}
+	{{ app.user.firstname|capitalize}}
+{% endblock %}
+
+{% block dashboard_main %}
+<h1>Mes voyages</h1>
+<p>Ici vous pouvez gérer vos réservations et vos demandes de voyages.</p>
+
+<div class="dashboard-grid">
+    <div class="card">
+        <h2 class="card-title-top">Nouvelle réservation</h2>
+        <a href="{{ path('new_booking_request') }}" class="btn btn-primary">Réserver un voyage</a>
+    </div>
+    <div class="card">
+        <h2 class="card-title-top">Mes réservations</h2>
+        <a href="{{ path('booking_list') }}" class="btn btn-secondary">Voir mes réservations</a>
+    </div>
+</div>
+{% endblock %}

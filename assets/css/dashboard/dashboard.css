@@ -1,0 +1,356 @@
+/* ============================= */
+/*        DASHBOARD LAYOUT       */
+/* ============================= */
+
+.dashboard-container {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+}
+
+/* ============================= */
+/*            HEADER             */
+/* ============================= */
+
+.dashboard-header {
+	height: 150px;
+	background: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 32px;
+	box-shadow: var(--shadow-light);
+	z-index: 10;
+	flex-shrink: 0;
+}
+
+.logo-img {
+	height: 150px;
+}
+
+.user-avatar {
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	overflow: hidden;
+	border: 2px solid var(--primary);
+}
+
+.user-avatar img {
+	width: 45%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* ============================= */
+/*         LAYOUT BODY           */
+/* ============================= */
+
+.dashboard-layout {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	background: var(--bg-light);
+}
+
+
+/* ============================= */
+/*            SIDEBAR            */
+/* ============================= */
+
+.sidebar {
+	width: 260px;
+	background: var(--primary);
+	padding: 24px 16px;
+	box-shadow: var(--shadow-light);
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
+	height: calc(100vh - 70px);
+	overflow-y: auto;
+}
+
+.sidebar-nav .menu {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+
+.menu>li {
+	margin-bottom: 8px;
+	font-family: 'Nunito', sans-serif;
+}
+
+.sidebar .menu a {
+	display: flex;
+	align-items: center;
+	padding: 12px 16px;
+	border-radius: var(--radius-md);
+	color: var(--bg-light);
+	text-decoration: none;
+	font-weight: 500;
+	font-size: 18px;
+	transition: background 0.4s ease, color 0.2s ease;
+}
+
+.menu-link {
+	width: 100%;
+}
+
+.sidebar .menu a:hover {
+	background: var(--bg-contrast);
+	color: var(--primary);
+	text-decoration: underline;
+}
+
+
+
+/* Submenu */
+.submenu {
+	list-style: none;
+	padding-left: 12px;
+	margin-top: 6px;
+	display: none;
+	transition: max-height 0.3s ease;
+}
+
+.menu-item.open .submenu {
+	display: block;
+}
+
+.submenu a {
+	font-size: 14px;
+	padding: 8px 16px;
+	color: var(--text-secondary);
+}
+
+.submenu a:hover {
+	color: var(--primary);
+	background: transparent;
+}
+
+/* Active link */
+.menu a.active {
+	background: var(--primary);
+	color: var(--text-contrast);
+}
+
+/* Conteneur lien + bouton */
+.menu-link-container {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+
+.submenu-toggle {
+	background: transparent;
+	border: none;
+	color: white;
+	font-size: 14px;
+	cursor: pointer;
+	padding: 0 8px;
+	line-height: 1;
+}
+
+.submenu-toggle:hover {
+	color: var(--bg-contrast);
+}
+
+
+/* ============================= */
+/*          MAIN CONTENT         */
+/* ============================= */
+
+.main-content {
+	flex: 1;
+	padding: 32px;
+	background: var(--bg-light);
+	overflow-y: auto;
+}
+
+/* ============================= */
+/*        DASHBOARD GRID         */
+/* ============================= */
+
+.dashboard-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	grid-template-rows: 1fr 1fr;
+	gap: 24px;
+	margin-top: 24px;
+	margin-bottom: 32px;
+}
+
+@media (max-width: 1024px) {
+	.dashboard-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* ============================= */
+/*            CARDS              */
+/* ============================= */
+
+.card {
+	background: #fff;
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-light);
+	padding: 24px;
+}
+
+.card-title-top {
+	margin-top: 0;
+	margin-bottom: 16px;
+}
+
+
+/* ============================= */
+/*             CARDS             */
+/* ============================= */
+.stat {
+	width: 100wh;
+	height: auto;
+	display: flex;
+	flex-direction: row;
+	justify-content: space-around;
+}
+
+.budget-card-container {
+	width: 40%;
+	height: auto;
+	display: flex;
+	flex-direction: column;
+}
+
+.budget-card {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.budget-chart-container {
+	position: relative;
+	width: 100%;
+	max-width: 280px;
+	aspect-ratio: 1 / 1;
+	margin: 30px auto 0;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.budget-chart-container canvas {
+	width: 100% !important;
+	height: 100% !important;
+}
+
+.info-card-container {
+	width: 40%;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	background-color: var(--primary);
+}
+
+
+.info-approved-booking,
+.info-total-booking,
+.info-waiting-booking {
+	height: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.info-card img {
+	width: 70px;
+	height: 70px;
+	display: flex;
+	align-self: center;
+}
+
+.info-approved-booking:hover,
+.info-total-booking:hover,
+.info-waiting-booking:hover {
+	filter: brightness(1.1);
+	cursor: pointer;
+	transition: background 0.3s ease, color 0.3s ease;
+}
+
+
+/* ============================= */
+/*      TABLEAU RESERVATIONS     */
+/* ============================= */
+
+/* ===== Table wrapper ===== */
+.table-wrapper {
+	width: 100%;
+	overflow-x: auto;
+	border-radius: var(--radius-lg);
+}
+
+/* ===== Table ===== */
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	background: var(--primary);
+	color: white;
+	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+	border-radius: 20px;
+}
+
+thead th {
+	padding: 30px 16px;
+	font-size: 23px;
+	font-weight: 600;
+	color: #fff;
+	background-color: var(--primary);
+	border-bottom: 3px solid #FFFFFF;
+}
+
+th.status-header {
+	text-align: center;
+}
+
+tbody td {
+	padding: 18px 20px;
+	font-size: 18px;
+	color: #fff;
+	background-color: var(--primary);
+}
+
+tbody tr {
+	border-bottom: 0.3px solid var(--bg-contrast);
+}
+
+.status-cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* ===== Badge Reservation Status ===== */
+.reservation-status {
+	min-width: 110px;
+	padding: 8px 14px;
+	border-radius: 10px;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	font-size: 12px;
+	font-weight: 700;
+	text-transform: uppercase;
+	white-space: nowrap;
+
+	box-shadow: var(--shadow-light);
+	transition: background 0.3s ease, color 0.3s ease;
+}
+
+
+

@@ -1,0 +1,136 @@
+{% extends 'dashboard/consultant/index.html.twig' %}
+{% block title %}
+	Mes réservations –
+	{{ app.user.lastname|upper }}
+	{{ app.user.firstname|capitalize}}
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/booking/booking.css') }}">
+{% endblock %}
+
+{% block dashboard_main %}
+	<h1>Mes Réservations</h1>
+
+	{# ===== FLASH MESSAGES ===== #}
+	{% for label, messages in app.flashes %}
+		{% for message in messages %}
+			<div class="flash-message {{ label }}">
+				{{ message }}
+			</div>
+		{% endfor %}
+	{% endfor %}
+
+	{# ===== TOGGLE SWITCH ===== #}
+	<div class="reservation-toggle-switch">
+		<div class="toggle-container">
+			<div
+				class="toggle-labels">
+
+				{# === À VENIR === #}
+				<span id="upcoming-btn" class="toggle-label active" data-target="upcoming-reservations">
+					<img src="{{ asset('images/icons/airplane-sf.png') }}" alt="Avion" class="toggle-icon">
+					À VENIR
+				</span>
+
+				{# === PASSÉES === #}
+				<span id="past-btn" class="toggle-label" data-target="past-reservations">
+					<img src="{{ asset('images/icons/horloge-grey-sf.png') }}" alt="Horloge" class="toggle-icon">
+					PASSÉS
+				</span>
+
+			</div>
+
+			<div class="toggle-slider"></div>
+		</div>
+	</div>
+
+
+	{# ===== RÉSERVATIONS À VENIR ===== #}
+	<div id="upcoming-reservations" class="reservations-container">
+		{% for booking in upcomingBookings %}
+			<div class="reservation-card">
+				<div class="reservation-left">
+					<div class="reservation-route">
+						{{ booking.travel.origin }}
+						→
+						{{ booking.travel.destination }}
+					</div>
+					<div class="reservation-dates">
+						Aller-retour ·
+						{{ booking.departureDate|date('d M Y') }}
+						-
+						{{ booking.returnDate|date('d M Y') }}
+					</div>
+					<div class="reservation-meta">
+						<span class="flight">{{ booking.airline }}
+							-
+							{{ booking.flightNumber }}</span>
+					</div>
+				</div>
+
+				<div class="reservation-right">
+					<div class="travel-info">
+						<span class="travel-class">Classe
+							{{ booking.travelClass }}</span>
+						<span class="reservation-price">{{ booking.amount }}
+							€</span>
+						<div class="reservation-status {{ booking.status.value }}">
+							{{ booking.status.getFrenchTranslation() }}
+						</div>
+					</div>
+				</div>
+
+
+			</div>
+		{% else %}
+			<p class="no-bookings">Aucune réservation à venir.</p>
+		{% endfor %}
+	</div>
+
+	{# ===== RÉSERVATIONS PASSÉES ===== #}
+	<div id="past-reservations" class="reservations-container" style="display:none;">
+		{% for booking in pastBookings %}
+			<div class="reservation-card past">
+
+				<div class="reservation-left">
+					<div class="reservation-route">
+						{{ booking.travel.origin }}
+						→
+						{{ booking.travel.destination }}
+					</div>
+					<div class="reservation-dates">
+						Aller-retour ·
+						{{ booking.departureDate|date('d M Y') }}
+						-
+						{{ booking.returnDate|date('d M Y') }}
+					</div>
+					<div class="reservation-meta">
+						<span class="flight">{{ booking.airline }}
+							-
+							{{ booking.flightNumber }}</span>
+					</div>
+				</div>
+
+				<div class="reservation-right">
+					<div class="travel-info">
+						<span class="travel-class">Classe
+							{{ booking.travelClass }}</span>
+						<span class="reservation-price">{{ booking.amount }}
+							€</span>
+						<div class="reservation-status {{ booking.status.value }}">
+							{{ booking.status.getFrenchTranslation() }}
+						</div>
+					</div>
+				</div>
+
+			</div>
+		{% else %}
+			<p class="no-bookings">Aucune réservation passée.</p>
+		{% endfor %}
+	</div>
+
+	<script src="{{ asset('js/pages/booking/bookingToogle.js') }}"></script>
+	<script src="{{ asset('js/components/flashMessage.js') }}"></script>
+{% endblock %}

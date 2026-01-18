@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+	Dashboard –
+	{{ app.user.lastname|upper }}
+	{{ app.user.firstname|capitalize}}
+{% endblock %}
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/dashboard/dashboard.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/base/sort.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/base/pagination.css') }}">
+
+{% endblock %}
+
+
+{% block body %}
+
+	<div
+		class="dashboard-container">
+
+		{# ================= HEADER ================= #}
+		<header class="dashboard-header">
+			<div class="header-left">
+				<a href="{{ path('consultant_dashboard') }}">
+					<img src="{{ asset('images/logos/moovbiz-logo-sf.png') }}" alt="Logo du site" class="logo-img">
+				</a>
+			</div>
+
+			<div class="header-right">
+				<a href="{{ path('profile') }}" class="user-avatar">
+					<img src="{{ asset('images/avatars/avatar_homme4.png') }}" alt="Profil utilisateur">
+				</a>
+			</div>
+		</header>
+
+		{# ================= LAYOUT ================= #}
+		<div
+			class="dashboard-layout">
+
+			{# ============== SIDEBAR ================= #}
+			<aside class="sidebar">
+				<nav class="sidebar-nav">
+					<ul class="menu">
+
+						<li>
+							<a href="{{ path('consultant_dashboard') }}">Tableau de bord</a>
+						</li>
+												<li class="menu-item">
+							<div class="menu-link-container">
+								<a href="{{ path('booking_index') }}" class="menu-link">Mes voyages</a>
+								<button class="submenu-toggle">▼</button>
+							</div>
+							<ul class="submenu">
+								<li>
+									<a href="{{ path('new_booking_request') }}">
+										Réserver
+									</a>
+								</li>
+					 			<li>
+									<a href="{{ path('booking_list') }}">
+										Mes réservations
+									</a>
+								</li>
+							</ul>
+						</li>
+						<li>
+							<a href="{{ path('profile') }}">Mon profil</a>
+						</li>
+
+						<li>
+							<a href="{{ path('app_logout') }}">Déconnexion</a>
+						</li>
+
+					</ul>
+				</nav>
+			</aside>
+
+			{# ============== MAIN CONTENT ============== #}
+			<main class="main-content">
+				{% block dashboard_main %}{% endblock %}
+			</main>
+
+		</div>
+	</div>
+
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+	<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+	<script src="{{ asset('js/pages/dashboard/dashboardChart.js') }}"></script>
+
+{% endblock %}

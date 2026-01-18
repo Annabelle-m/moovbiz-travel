@@ -15,6 +15,21 @@ class Booking
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $departureDate = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $returnDate = null;
+
+    #[ORM\Column(length: 50)]
+    private ?string $travelClass = null;
+
+    #[ORM\Column(length: 50)]
+    private ?string $airline = null;
+
+    #[ORM\Column(length: 50)]
+    private ?string $flightNumber = null;
+
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private ?string $amount = null;
 
@@ -27,6 +42,7 @@ class Booking
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
+    // ===== RELATIONS =====
     #[ORM\ManyToOne(inversedBy: 'bookings')]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
@@ -35,9 +51,66 @@ class Booking
     #[ORM\JoinColumn(nullable: false)]
     private ?Travel $travel = null;
 
+    // ===== GETTERS ET SETTERS =====
+
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getDepartureDate(): ?\DateTimeImmutable
+    {
+        return $this->departureDate;
+    }
+
+    public function setDepartureDate(\DateTimeImmutable $departureDate): static
+    {
+        $this->departureDate = $departureDate;
+        return $this;
+    }
+
+    public function getReturnDate(): ?\DateTimeImmutable
+    {
+        return $this->returnDate;
+    }
+
+    public function setReturnDate(\DateTimeImmutable $returnDate): static
+    {
+        $this->returnDate = $returnDate;
+        return $this;
+    }
+
+    public function getTravelClass(): ?string
+    {
+        return $this->travelClass;
+    }
+
+    public function setTravelClass(string $travelClass): static
+    {
+        $this->travelClass = $travelClass;
+        return $this;
+    }
+
+    public function getAirline(): ?string
+    {
+        return $this->airline;
+    }
+
+    public function setAirline(string $airline): static
+    {
+        $this->airline = $airline;
+        return $this;
+    }
+
+    public function getFlightNumber(): ?string
+    {
+        return $this->flightNumber;
+    }
+
+    public function setFlightNumber(string $flightNumber): static
+    {
+        $this->flightNumber = $flightNumber;
+        return $this;
     }
 
     public function getAmount(): ?string
@@ -48,7 +121,6 @@ class Booking
     public function setAmount(string $amount): static
     {
         $this->amount = $amount;
-
         return $this;
     }
 
@@ -60,7 +132,6 @@ class Booking
     public function setStatus(Status $status): static
     {
         $this->status = $status;
-
         return $this;
     }
 
@@ -72,7 +143,6 @@ class Booking
     public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
-
         return $this;
     }
 
@@ -84,7 +154,6 @@ class Booking
     public function setUpdatedAt(\DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
-
         return $this;
     }
 
@@ -96,7 +165,6 @@ class Booking
     public function setUser(?User $user): static
     {
         $this->user = $user;
-
         return $this;
     }
 
@@ -108,7 +176,6 @@ class Booking
     public function setTravel(?Travel $travel): static
     {
         $this->travel = $travel;
-
         return $this;
     }
 }

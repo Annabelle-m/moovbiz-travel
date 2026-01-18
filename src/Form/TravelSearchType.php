@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Form;
+
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormBuilderInterface;
+
+class TravelSearchType extends AbstractType
+{
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('departure', TextType::class, [
+                'label' => 'Ville de départ',
+            ])
+            ->add('arrival', TextType::class, [
+                'label' => 'Ville d’arrivée',
+            ])
+            ->add('departureDate', DateType::class, [
+                'label' => 'Date de départ',
+                'widget' => 'single_text',
+            ])
+            ->add('returnDate', DateType::class, [
+                'label' => 'Date de retour',
+                'widget' => 'single_text',
+                'required' => false,
+            ])
+            ->add('travelClass', ChoiceType::class, [
+                'label' => 'Classe de voyage',
+                'choices' => [
+                    'Économique' => 'Économique',
+                    'Premium' => 'Premium',
+                    'Affaires' => 'Affaires',
+                ],
+                'data' => 'ECONOMY', // valeur par défaut
+            ])
+            ->add('submit', SubmitType::class, [
+                'label' => 'Réserver',
+            ]);
+    }
+}

@@ -1,0 +1,11 @@
+.table-header {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.sort-container {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}

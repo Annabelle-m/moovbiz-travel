@@ -1,0 +1,105 @@
+/* ============================= */
+/*        TABLETTES & MOBILES    */
+/* ============================= */
+
+@media (max-width: 992px) {
+
+    /* Navbar : espacement réduit */
+    .navbar-nav .nav-link {
+        margin: 0 10px;
+    }
+
+    /* Hero : texte plus petit */
+    header h1 {
+        font-size: 2.2rem;
+    }
+
+    header p {
+        font-size: 1rem;
+    }
+
+    .lead-img {
+        width: 300px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    /* Navbar : liens centrés */
+    .navbar-nav {
+        text-align: center;
+    }
+
+    .navbar-nav .nav-link {
+        margin: 5px 0;
+    }
+
+    /* Hero : titre encore plus petit */
+    header h1 {
+        font-size: 2rem;
+    }
+
+    /* Formulaires : padding réduit */
+    .contact-form,
+    .travel-request-form {
+        padding: 40px 25px;
+    }
+
+    .lead-img {
+        width: 100%;
+        max-width: 300px;
+        margin: 0 auto;
+    }
+
+    .travel-request-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .field.half-width {
+        width: 100%;
+    }
+
+        .reservation-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .reservation-left, .reservation-right {
+        flex: 1 1 100%;
+    }
+
+    .reservation-right .travel-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .reservation-toggle-switch {
+        max-width: 220px;
+    }
+
+    .toggle-container {
+        height: 55px;
+    }
+
+    .toggle-labels {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 576px) {
+
+    /* Cartes / features */
+    .features-items {
+        width: 100%;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    /* Footer : texte centré */
+    footer p,
+    footer small {
+        text-align: center;
+    }
+}

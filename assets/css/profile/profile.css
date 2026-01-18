@@ -1,0 +1,149 @@
+/* ============================= */
+/*      PROFIL UTILISATEUR       */
+/* ============================= */
+
+.profile-section {
+	margin-bottom: 40px;
+}
+
+.profile-read p {
+	background: #FFFFFF;
+	padding: 14px 18px;
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-light);
+	margin-bottom: 12px;
+}
+
+.profile-actions {
+	margin-top: 20px;
+}
+
+/* ============================= */
+/*           GLOBAL              */
+/* ============================= */
+p {
+    font-style: italic;
+}
+
+/* ============================= */
+/*         MESSAGE FLASH         */
+/* ============================= */
+.flash-message {
+    position: fixed;
+    top: 20px;              /* position initiale en haut */
+    left: 50%;
+    transform: translateX(-50%) translateY(-50px); /* hors écran au départ */
+    padding: 14px 24px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    z-index: 10000;
+    opacity: 0;
+    transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+/* Couleur selon type */
+.flash-message.success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.flash-message.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* ============================= */
+/*         FORMULAIRES           */
+/* ============================= */
+.profile-card,
+#profile-edit {
+    max-width: 800px;
+    width: 100%;
+    padding: 20px;
+    border-radius: var(--radius-md);
+    background-color: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.profile-row,
+#profile-edit .form-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+}
+
+.profile-label,
+#profile-edit label {
+    width: 180px;
+    font-weight: 600;
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.profile-value {
+    flex: 1;
+    color: var(--text-secondary);
+}
+
+#edit-profile-btn {
+    margin-top: 16px;
+}
+
+#profile-edit input,
+#profile-edit select,
+#profile-edit textarea {
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--bg-contrast);
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    width: 100%;
+    max-width: 400px; /* Limite la largeur pour harmoniser */
+    box-sizing: border-box;
+    transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+#profile-edit input:focus,
+#profile-edit select:focus,
+#profile-edit textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 5px rgba(106, 13, 173, 0.3);
+}
+
+#profile-edit .form-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+/* ============================= */
+/*          RESPONSIVE           */
+/* ============================= */
+@media (max-width: 768px) {
+    .profile-row,
+    #profile-edit .form-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .profile-label,
+    #profile-edit label {
+        width: auto;
+        text-align: left;
+    }
+
+    #profile-edit input,
+    #profile-edit select,
+    #profile-edit textarea {
+        max-width: 100%;
+        font-size: 14px;
+    }
+}

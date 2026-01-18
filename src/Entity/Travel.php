@@ -29,6 +29,15 @@ class Travel
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $dateReturn = null;
 
+    #[ORM\Column(length: 100)]
+    private ?string $airline = null;
+
+    #[ORM\Column(length: 100)]
+    private ?string $flightNumber = null;
+
+    #[ORM\Column(length: 100)]
+    private ?string $travelClass = null;
+
     #[ORM\Column(enumType: Status::class)]
     private ?Status $status = null;
 
@@ -85,6 +94,7 @@ class Travel
         return $this->origin;
     }
 
+
     public function setOrigin(string $origin): static
     {
         $this->origin = $origin;
@@ -114,6 +124,42 @@ class Travel
         $this->dateReturn = $dateReturn;
 
         return $this;
+    }
+
+    public function setAirline(string $airline): static
+    {
+        $this->airline = $airline;
+
+        return $this;
+    }
+
+    public function getAirline(): ?string
+    {
+        return $this->airline;
+    }
+
+    public function setFlightNumber(string $flightNumber): static
+    {
+        $this->flightNumber = $flightNumber;
+
+        return $this;
+    }
+
+    public function getFlightNumber(): ?string
+    {
+        return $this->flightNumber;
+    }
+
+    public function setTravelClass(string $travelClass): static
+    {
+        $this->travelClass = $travelClass;
+
+        return $this;
+    }
+
+    public function getTravelClass(): ?string
+    {
+        return $this->travelClass;
     }
 
     public function getStatus(): ?Status

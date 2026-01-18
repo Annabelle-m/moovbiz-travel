@@ -1,0 +1,114 @@
+{% extends 'dashboard/consultant/index.html.twig' %}
+{% block title %}
+	Mon profil –
+	{{ app.user.lastname|upper }}
+	{{ app.user.firstname|capitalize}}
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
+{% endblock %}
+
+{% block dashboard_main %}
+<h1 id="profile-title">Mon profil</h1>
+
+{# ===== FLASH MESSAGES ===== #}
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="flash-message {{ label }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endfor %}
+
+
+
+{# ===== MODE LECTURE PROFIL ===== #}
+<div class="card profile-card" id="profile-read">
+    <div class="profile-row">
+        <div class="profile-label">Nom :</div>
+        <div class="profile-value">{{ app.user.lastName|upper }}</div>
+    </div>
+    <div class="profile-row">
+        <div class="profile-label">Prénom :</div>
+        <div class="profile-value">{{ app.user.firstName|capitalize }}</div>
+    </div>
+    <div class="profile-row">
+        <div class="profile-label">Date de naissance :</div>
+        <div class="profile-value">{{ app.user.birthDate|date('d/m/Y') }}</div>
+    </div>
+    <div class="profile-row">
+        <div class="profile-label">Email :</div>
+        <div class="profile-value">{{ app.user.email }}</div>
+    </div>
+</div>
+
+<br><br>
+
+<h1>Mes informations personnelles</h1>
+
+{# ===== MODE LECTURE INFOS ===== #}
+<div class="card profile-card" id="profile-read-info">
+    <div class="profile-row">
+        <div class="profile-label">Téléphone :</div>
+        <div class="profile-value">{{ '0' ~ app.user.phone }}</div>
+    </div>
+    <div class="profile-row">
+        <div class="profile-label">Adresse :</div>
+        <div class="profile-value">{{ app.user.address|capitalize }}</div>
+    </div>
+    <div class="profile-row">
+        <div class="profile-label">Code postal :</div>
+        <div class="profile-value">{{ app.user.zipCode }}</div>
+    </div>
+    <div class="profile-row">
+        <div class="profile-label">Ville :</div>
+        <div class="profile-value">{{ app.user.city|upper }}</div>
+    </div>
+    <button type="button" class="btn btn-primary" id="edit-profile-btn">Modifier</button>
+</div>
+
+<br><br>
+
+{# ===== MODE EDITION ===== #}
+<div id="edit-info" style="display:none;">
+<h1> Modifier mes informations personnelles</h1>
+<p>Vos informations personnelles seront mises à jour.
+</div>
+<div class="card" id="profile-edit" style="display:none;">
+    {{ form_start(form) }}
+
+    <div class="form-row">
+        {{ form_label(form.phone) }} 
+        {{ form_widget(form.phone) }}
+    </div>
+
+    <div class="form-row">
+        {{ form_label(form.address) }}
+        {{ form_widget(form.address) }}
+    </div>
+
+    <div class="form-row">
+        {{ form_label(form.zipCode) }}
+        {{ form_widget(form.zipCode) }}
+    </div>
+
+    <div class="form-row">
+        {{ form_label(form.city) }}
+        {{ form_widget(form.city) }}
+    </div>
+
+    <div class="form-buttons">
+        <button class="btn btn-primary">Enregistrer</button>
+        <button type="button" class="btn btn-secondary" id="cancel-edit-btn">Annuler</button>
+    </div>
+
+
+
+    {{ form_end(form) }}
+</div>
+
+<script src="{{ asset('js/pages/profile/profileToggle.js') }}"></script>
+<script src="{{ asset('js/components/flashMessage.js') }}"></script>
+{% endblock %}

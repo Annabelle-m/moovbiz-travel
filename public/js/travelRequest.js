@@ -1,0 +1,110 @@
+document.addEventListener('DOMContentLoaded', function () {
+    // =============================
+    // VARIABLES
+    // =============================
+    const tripTypeRadios = document.querySelectorAll('input[name="trip_type"]');
+    const returnDateGroup = document.getElementById('return_date_group');
+    const departureDate = document.getElementById('date_departure');
+    const returnDate = document.getElementById('date_return');
+    const form = document.getElementById('travelRequestForm');
+
+    // =============================
+    // TOGGLE ALLER / RETOUR
+    // =============================
+    function toggleReturn() {
+        if (document.querySelector('input[name="trip_type"]:checked').value === 'oneway') {
+            returnDateGroup.classList.add('hidden');
+            returnDate.value = '';
+        } else {
+            returnDateGroup.classList.remove('hidden');
+        }
+    }
+
+    toggleReturn();
+    tripTypeRadios.forEach(radio => radio.addEventListener('change', toggleReturn));
+
+    // =============================
+    // LIMITES DES DATES + BLUR
+    // =============================
+    const today = new Date().toISOString().split('T')[0];
+
+    departureDate.setAttribute('min', today);
+    returnDate.setAttribute('min', today);
+
+
+    departureDate.addEventListener('change', () => {
+        returnDate.setAttribute('min', departureDate.value || today);
+        if (returnDate.value && returnDate.value < departureDate.value) {
+            returnDate.value = '';
+        }
+        departureDate.blur();
+    });
+
+
+    returnDate.addEventListener('change', () => {
+        departureDate.setAttribute('max', returnDate.value || '');
+        returnDate.blur();
+    });
+
+
+    // =============================
+    // AUTOCOMPLETE VILLES
+    // =============================
+    const cities = [
+        "Paris", "Lyon", "Marseille", "Nice", "Bordeaux", "Toulouse",
+        "Lille", "Nantes", "Strasbourg", "Montpellier", "Reims", "Biarritz", "Rome", "Tokyo", "New-York", "Londres", "Sydney", "Amsterdam", "Kuala Lumpur", "Los Angeles"
+    ];
+
+    function setupAutocomplete(inputId, listId) {
+        const input = document.getElementById(inputId);
+        const list = document.getElementById(listId);
+
+        input.addEventListener('input', function () {
+            const val = this.value.toLowerCase();
+            list.innerHTML = '';
+
+            if (!val) {
+                list.style.display = 'none';
+                return;
+            }
+
+            const matches = cities.filter(city => city.toLowerCase().startsWith(val));
+            if (matches.length === 0) {
+                list.style.display = 'none';
+                return;
+            }
+
+            matches.forEach(city => {
+                const li = document.createElement('li');
+                li.textContent = city;
+                li.addEventListener('click', function () {
+                    input.value = city;
+                    list.innerHTML = '';
+                    list.style.display = 'none';
+                });
+                list.appendChild(li);
+            });
+
+            list.style.display = 'block';
+        });
+
+        // Fermeture de la liste au click en dehors
+        document.addEventListener('click', function (e) {
+            if (!input.contains(e.target) && !list.contains(e.target)) {
+                list.style.display = 'none';
+            }
+        });
+    }
+
+    setupAutocomplete('origin', 'origin_list');
+    setupAutocomplete('arrival', 'arrival_list');
+
+    // =============================
+    // SUBMIT FORMULAIRE
+    // =============================
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        // Ici, ajouter la logique d'appel API ou traitement du formulaire
+        alert('Recherche effectuée !');
+    });
+});

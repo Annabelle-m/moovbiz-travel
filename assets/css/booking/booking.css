@@ -1,0 +1,209 @@
+/* ============================= */
+/*        RESERVATION CARDS       */
+/* ============================= */
+.reservations-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ===== CARD ===== */
+.reservation-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #6C5BA8, #8a75ce);
+    border-radius: 20px;
+    padding: 20px 24px;
+    color: white;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    margin-bottom: 24px;
+}
+
+.reservation-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* ===== PARTIE GAUCHE ===== */
+.reservation-left {
+    flex: 1; 
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.reservation-route {
+    font-family: 'Poppins';
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.reservation-dates {
+    font-size: 18px;
+    
+}
+
+.reservation-tripType {
+    font-size: 18px;
+    opacity: 0.8;
+}
+
+.reservation-meta {
+    display: flex;
+    flex-direction: column; 
+    gap: 4px;
+    font-size: 15px;
+    font-style: italic;
+    opacity: 0.9;
+}
+
+.flight {
+    font-weight: 500;
+}
+
+/* ===== PARTIE DROITE ===== */
+.reservation-right {
+    flex: 2; 
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+}
+
+.reservation-right .travel-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.travel-class {
+    font-style: italic;
+    font-size: 18px;
+    opacity: 0.8;
+}
+
+.reservation-price {
+    font-family: 'Poppins';
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* ===== STATUT ===== */
+.reservation-status {
+    min-width: 90px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-light);
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* Statuts dynamiques */
+.reservation-status.approved {
+    background-color: #D17BFF; 
+    color: #FFFFFF; 
+}
+
+.reservation-status.pending {
+    background-color: #e3b22d; /* #e6b11d */
+    color: #FFFFFF;
+}
+
+.reservation-status.passed {
+    background-color: #6a0dad; 
+    color: #FFFFFF;
+}
+
+.reservation-status.rejected {
+    background-color: #ff0000; 
+    color: #FFFFFF;
+}
+
+.reservation-status.cancelled {
+    background-color: #f44a3a; 
+    color: #FFFFFF;
+}
+
+.reservation-status:hover {
+    filter: brightness(1.1);
+    cursor: default;
+}
+
+
+/* ============================= */
+/*         TOGGLE SWITCH         */
+/* ============================= */
+.reservation-toggle-switch {
+    width: 330px;
+    margin: 20px 0;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.toggle-container {
+    position: relative;
+    background: var(--bg-contrast);
+    border-radius: 50px;
+    display: flex;
+    cursor: pointer;
+    user-select: none;
+    height: 70px;
+    width: 100%;
+    max-width: 300px;
+}
+
+.toggle-labels {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    z-index: 2;
+    font-weight: 700;
+    font-size: 18px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.toggle-label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.3s ease;
+}
+
+.toggle-label.active {
+    color: #FFFFFF;
+}
+
+.toggle-slider {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 50%;
+    height: calc(100% - 4px);
+    background: linear-gradient(135deg, #6a0dad, #ae8bea);
+    border-radius: 50px;
+    transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+    z-index: 1;
+    color: var(--text-secondary);
+}
+
+.toggle-label img.toggle-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 15px; /* espace entre l'icône et le texte */
+    vertical-align: middle;
+}
+
+.toggle-container.past-active .toggle-slider {
+    transform: translateX(100%);
+}
+
+
