@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         alert(message);
 
-        // Envoyer les données au serveur via fetch/AJAX
-        // ou rediriger vers un controller Symfony
+
+        //  rediriger vers un controller Symfony
     });
 });

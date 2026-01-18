@@ -291,6 +291,7 @@
 	width: 100%;
 	overflow-x: auto;
 	border-radius: var(--radius-lg);
+	margin-bottom: 15px;
 }
 
 /* ===== Table ===== */

@@ -9,8 +9,8 @@
 	{{ parent() }}
 	<link rel="stylesheet" href="{{ asset('css/dashboard/dashboard.css') }}">
 	<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
-<link rel="stylesheet" href="{{ asset('css/base/sort.css') }}">
-<link rel="stylesheet" href="{{ asset('css/base/pagination.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/base/sort.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/base/pagination.css') }}">
 
 {% endblock %}
 
@@ -47,7 +47,7 @@
 						<li>
 							<a href="{{ path('consultant_dashboard') }}">Tableau de bord</a>
 						</li>
-												<li class="menu-item">
+						<li class="menu-item">
 							<div class="menu-link-container">
 								<a href="{{ path('booking_list') }}" class="menu-link">Voyages</a>
 								<button class="submenu-toggle">▼</button>
@@ -58,7 +58,7 @@
 										Réserver
 									</a>
 								</li>
-					 			<li>
+								<li>
 									<a href="{{ path('booking_list') }}">
 										Mes réservations
 									</a>
@@ -79,12 +79,12 @@
 										Demande de remboursement
 									</a>
 								</li>
-					 			<li>
+								<li>
 									<a href="">
 										Mes demandes
 									</a>
 								</li>
-										 			<li>
+								<li>
 									<a href="">
 										Toutes les demandes
 									</a>
@@ -102,7 +102,7 @@
 										Mon profil
 									</a>
 								</li>
-					 			<li>
+								<li>
 									<a href="">
 										Tous les profils
 									</a>
@@ -128,8 +128,6 @@
 
 		</div>
 	</div>
-
-
 
 
 {% endblock %}

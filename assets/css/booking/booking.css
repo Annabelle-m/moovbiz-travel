@@ -40,6 +40,10 @@
     font-weight: 700;
 }
 
+.reservation-tripType {
+    font-size: px;
+}
+
 .reservation-dates {
     font-size: 18px;
     
@@ -74,7 +78,7 @@
 
 .reservation-right .travel-info {
     display: flex;
-    justify-content: space-between;
+    justify-content: space-around;
     align-items: center;
 }
 

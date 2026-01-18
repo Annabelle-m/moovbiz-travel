@@ -8,6 +8,7 @@ Dashboard – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/dashboard/dashboard.css') }}">
     <link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/base/sort.css') }}">
     <link rel="stylesheet" href="{{ asset('css/base/responsive.css') }}">
 {% endblock %}
 
@@ -63,4 +64,5 @@ Dashboard – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
 <script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
 <script src="{{ asset('js/pages/dashboard/dashboardChart.js') }}"></script>
+<script src="{{ asset('js/pages/dashboard/dashboardControls.js') }}"></script>
 {% endblock %}

@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // AUTOCOMPLETE VILLES
   // =============================
 
-  var cities = ["Paris, CDG", "Paris, ORY", "Lyon, LYS", "Marseille - MRS", "Nice (NCE)", "Bordeaux", "Toulouse", "Lille", "Nantes", "Strasbourg", "Montpellier", "Reims", "Biarritz", "Rome", "Tokyo", "New-York", "Londres", "Sydney", "Amsterdam", "Kuala Lumpur", "Los Angeles"];
+  var cities = ["Paris, (CDG)", "Paris, ORY (France)", "Lyon, LYS", "Marseille, MRS", "Nice (NCE)", "Bordeaux", "Toulouse", "Lille", "Nantes", "Strasbourg", "Montpellier", "Reims", "Biarritz", "Rome", "Tokyo", "New-York", "Londres", "Sydney", "Amsterdam", "Kuala Lumpur", "Los Angeles"];
 
   function setupAutocomplete(inputId, listId) {
     var input = document.getElementById(inputId);
