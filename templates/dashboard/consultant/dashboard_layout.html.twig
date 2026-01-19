@@ -9,6 +9,7 @@ Dashboard – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
     <link rel="stylesheet" href="{{ asset('css/dashboard/dashboard.css') }}">
     <link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
     <link rel="stylesheet" href="{{ asset('css/base/sort.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/base/pagination.css') }}">
     <link rel="stylesheet" href="{{ asset('css/base/responsive.css') }}">
 {% endblock %}
 
@@ -36,18 +37,18 @@ Dashboard – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
         <aside class="sidebar">
             <nav class="sidebar-nav">
                 <ul class="menu">
-                    <li><a href="">Tableau de bord</a></li>
+                    <li><a href="{{ path('consultant_dashboard') }}">Tableau de bord</a></li>
                     <li class="menu-item">
                         <div class="menu-link-container">
-                            <a href="" class="menu-link">Mes voyages</a>
+                            <a href="{{ path('booking_index') }}" class="menu-link">Mes voyages</a>
                             <button class="submenu-toggle">▼</button>
                         </div>
                         <ul class="submenu">
-                            <li><a href="">Réserver</a></li>
-                            <li><a href="">Mes réservations</a></li>
+                            <li><a href="{{ path('new_booking_request') }}">Réserver</a></li>
+                            <li><a href="{{ path('booking_list') }}">Mes réservations</a></li>
                         </ul>
                     </li>
-                    <li><a href="">Mon profil</a></li>
+                    <li><a href="{{ path('profile') }}">Mon profil</a></li>
                     <li><a href="{{ path('app_logout') }}">Déconnexion</a></li>
                 </ul>
             </nav>
@@ -61,8 +62,5 @@ Dashboard – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
-<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-<script src="{{ asset('js/pages/dashboard/dashboardChart.js') }}"></script>
-<script src="{{ asset('js/pages/dashboard/dashboardControls.js') }}"></script>
+
 {% endblock %}

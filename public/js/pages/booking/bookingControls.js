@@ -1,38 +1,105 @@
+// bookingControls.js
 document.addEventListener('DOMContentLoaded', () => {
-    const ITEMS_PER_PAGE = 5;
 
-    function initPagination(config) {
-        const {
-            listSelector,
-            cardSelector,
-            paginationSelector
-        } = config;
+    const STATUS_ORDER = ['approved', 'pending', 'cancelled', 'rejected'];
+    const ROWS_PER_PAGE = 5;
+    const sortSelect = document.getElementById('sortSelect');
 
-        const list = document.querySelector(listSelector);
-        const cards = list ? list.querySelectorAll(cardSelector) : [];
-        const pagination = document.querySelector(paginationSelector);
+    // ====== TOGGLE ======
+    const upcomingBtn = document.getElementById('upcoming-btn');
+    const pastBtn = document.getElementById('past-btn');
+    const upcomingContainer = document.getElementById('upcoming-reservations');
+    const pastContainer = document.getElementById('past-reservations');
 
-        if (!list || !pagination || cards.length === 0) return;
+    function showSection(section) {
+        if (section === 'upcoming') {
+            upcomingContainer.style.display = 'block';
+            pastContainer.style.display = 'none';
+            upcomingBtn.classList.add('active');
+            pastBtn.classList.remove('active');
+        } else {
+            upcomingContainer.style.display = 'none';
+            pastContainer.style.display = 'block';
+            upcomingBtn.classList.remove('active');
+            pastBtn.classList.add('active');
+        }
+        // On déclenche le tri sur la section visible pour mettre la page à jour
+        const event = new Event('change');
+        sortSelect.dispatchEvent(event);
+    }
 
-        const prevBtn = pagination.querySelector('.prev-page');
-        const nextBtn = pagination.querySelector('.next-page');
-        const pageInfo = pagination.querySelector('.page-info');
+    upcomingBtn.addEventListener('click', () => showSection('upcoming'));
+    pastBtn.addEventListener('click', () => showSection('past'));
+
+    // ====== INIT SECTION ======
+    function initSection(container) {
+        const prevBtn = container.querySelector('.prev-page');
+        const nextBtn = container.querySelector('.next-page');
+        const pageInfo = container.querySelector('.page-info');
+        const cards = Array.from(container.querySelectorAll('.reservation-card'));
 
         let currentPage = 1;
-        const totalPages = Math.ceil(cards.length / ITEMS_PER_PAGE);
+        let filteredCards = [...cards];
+
+        function totalPages() {
+            return Math.max(1, Math.ceil(filteredCards.length / ROWS_PER_PAGE));
+        }
 
         function renderPage() {
-            cards.forEach((card, index) => {
-                const start = (currentPage - 1) * ITEMS_PER_PAGE;
-                const end = currentPage * ITEMS_PER_PAGE;
-
+            // Affiche seulement les cartes de la page
+            filteredCards.forEach((card, index) => {
                 card.style.display =
-                    index >= start && index < end ? 'flex' : 'none';
+                    index >= (currentPage - 1) * ROWS_PER_PAGE &&
+                    index < currentPage * ROWS_PER_PAGE
+                        ? 'flex'
+                        : 'none';
             });
 
-            pageInfo.textContent = `Page ${currentPage} / ${totalPages}`;
+            // Masque toutes les cartes qui ne sont pas dans le filtre
+            cards.forEach(card => {
+                if (!filteredCards.includes(card)) {
+                    card.style.display = 'none';
+                }
+            });
+
+            pageInfo.textContent = `Page ${currentPage} / ${totalPages()}`;
             prevBtn.disabled = currentPage === 1;
-            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.disabled = currentPage === totalPages();
+        }
+
+        function applySort(value) {
+            let base = [...cards];
+
+            switch (value) {
+                case 'departure':
+                    filteredCards = base.sort((a, b) =>
+                        a.dataset.departure.localeCompare(b.dataset.departure)
+                    );
+                    break;
+
+                case 'status':
+                    filteredCards = base.sort((a, b) => {
+                        const diff = STATUS_ORDER.indexOf(a.dataset.status) - STATUS_ORDER.indexOf(b.dataset.status);
+                        if (diff !== 0) return diff;
+                        return a.dataset.departure.localeCompare(b.dataset.departure);
+                    });
+                    break;
+
+                case 'approved':
+                case 'pending':
+                case 'cancelled':
+                case 'rejected':
+                    filteredCards = base
+                        .filter(card => card.dataset.status === value)
+                        .sort((a, b) => a.dataset.departure.localeCompare(b.dataset.departure));
+                    break;
+
+                default:
+                    filteredCards = base;
+            }
+
+            currentPage = 1;
+            renderPage();
         }
 
         prevBtn.addEventListener('click', () => {
@@ -43,26 +110,48 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         nextBtn.addEventListener('click', () => {
-            if (currentPage < totalPages) {
+            if (currentPage < totalPages()) {
                 currentPage++;
                 renderPage();
             }
         });
 
-        renderPage();
+        return applySort;
     }
 
-    // 🔹 UPCOMING BOOKINGS
-    initPagination({
-        listSelector: '#upcomingBookingsList',
-        cardSelector: '.reservation-card',
-        paginationSelector: '.pagination-controls[data-type="upcoming"]'
+    // ====== INITIALISATION DES DEUX SECTIONS ======
+    const applyUpcomingSort = initSection(upcomingContainer);
+    const applyPastSort = initSection(pastContainer);
+
+    // ====== TRI GLOBAL ======
+    sortSelect.addEventListener('change', e => {
+        const value = e.target.value;
+
+        if (upcomingContainer.style.display !== 'none') {
+            applyUpcomingSort(value);
+        } else {
+            applyPastSort(value);
+        }
     });
 
-    // 🔹 PAST BOOKINGS
-    initPagination({
-        listSelector: '#pastBookingsList',
-        cardSelector: '.reservation-card',
-        paginationSelector: '.pagination-controls[data-type="past"]'
-    });
+    // ====== GESTION DU PARAMÈTRE URL ======
+    const params = new URLSearchParams(window.location.search);
+    const statusFromUrl = params.get('status')?.toLowerCase(); // normalise en minuscules
+
+    showSection('upcoming'); // section par défaut à venir
+
+    if (statusFromUrl && STATUS_ORDER.includes(statusFromUrl)) {
+        // applique directement le filtre sur la section visible
+        sortSelect.value = statusFromUrl;
+        if (upcomingContainer.style.display !== 'none') {
+            applyUpcomingSort(statusFromUrl);
+        } else {
+            applyPastSort(statusFromUrl);
+        }
+    } else {
+        // Tri par défaut si pas de paramètre URL
+        sortSelect.value = 'departure';
+        sortSelect.dispatchEvent(new Event('change'));
+    }
+
 });

@@ -7,6 +7,7 @@
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
+    
 {% endblock %}
 
 {% block dashboard_main %}
@@ -32,10 +33,10 @@
 </div>
 
 <br><br>
-<p>Vos informations personnelles seront mises à jour.</p>
+<p>Vos informations personnelles renseignées ci-dessous, seront mises à jour:</p>
 {# ===== MODE MODIFICATION ===== #}
 <div class="card" id="profile-edit">
-    {{ form_start(form) }}
+        {{ form_start(form, {'action': path('profile_edit'), 'method': 'POST'}) }}
 
     <div class="form-row">
         {{ form_label(form.phone) }} 
@@ -56,13 +57,16 @@
         {{ form_label(form.city) }}
         {{ form_widget(form.city) }}
     </div>
-    {{ form_end(form) }}
     </div>
-    
-    <div class="form-buttons">
-        <button class="btn btn-primary">Enregistrer</button>
+
+    <div class="form-buttons" style="margin-top: 15px;">
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
         <a href="{{ path('profile') }}" class="btn btn-secondary">Annuler</a>
     </div>
+
+    {{ form_end(form) }}
+
+    
 
     
 </div>

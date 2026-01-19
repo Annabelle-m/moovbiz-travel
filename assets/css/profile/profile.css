@@ -3,41 +3,44 @@
 /* ============================= */
 
 .profile-section {
-	margin-bottom: 40px;
+    margin-bottom: 40px;
 }
 
 .profile-read p {
-	background: #FFFFFF;
-	padding: 14px 18px;
-	border-radius: var(--radius-lg);
-	box-shadow: var(--shadow-light);
-	margin-bottom: 12px;
+    background: #FFFFFF;
+    padding: 14px 18px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-light);
+    margin-bottom: 12px;
+}
+
+p {
+    font-style: italic;
+    font-size: 18px;
+    font-family: 'Nunito', sans-serif;
+
 }
 
 .profile-actions {
-	margin-top: 20px;
+    margin-top: 20px;
 }
 
-/* ============================= */
-/*           GLOBAL              */
-/* ============================= */
-p {
-    font-style: italic;
-}
 
 /* ============================= */
 /*         MESSAGE FLASH         */
 /* ============================= */
 .flash-message {
     position: fixed;
-    top: 20px;              /* position initiale en haut */
+    top: 20px;
+    /* position initiale en haut */
     left: 50%;
-    transform: translateX(-50%) translateY(-50px); /* hors écran au départ */
+    transform: translateX(-50%) translateY(-50px);
+    /* hors écran au départ */
     padding: 14px 24px;
     border-radius: var(--radius-md);
     font-weight: 600;
     text-align: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     z-index: 10000;
     opacity: 0;
     transition: transform 0.5s ease, opacity 0.5s ease;
@@ -66,7 +69,7 @@ p {
     padding: 20px;
     border-radius: var(--radius-md);
     background-color: white;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     margin-bottom: 20px;
 }
 
@@ -104,7 +107,8 @@ p {
     font-family: 'Nunito', sans-serif;
     font-size: 15px;
     width: 100%;
-    max-width: 400px; /* Limite la largeur pour harmoniser */
+    max-width: 400px;
+    /* Limite la largeur pour harmoniser */
     box-sizing: border-box;
     transition: border 0.2s ease, box-shadow 0.2s ease;
 }
@@ -127,6 +131,7 @@ p {
 /*          RESPONSIVE           */
 /* ============================= */
 @media (max-width: 768px) {
+
     .profile-row,
     #profile-edit .form-row {
         flex-direction: column;

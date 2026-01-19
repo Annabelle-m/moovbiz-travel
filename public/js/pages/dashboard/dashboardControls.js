@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderPage(page) {
+        // Affiche seulement les lignes de la page
         filteredRows.forEach((row, index) => {
             row.style.display =
                 index >= (page - 1) * rowsPerPage &&
@@ -44,8 +45,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         pageInfo.textContent = `Page ${page} / ${totalPages()}`;
-        prevBtn.disabled = page === 1;
-        nextBtn.disabled = page === totalPages();
+
+        // Gestion des boutons aux extrémités
+        if (currentPage === 1) {
+            prevBtn.disabled = true;
+            prevBtn.classList.add('disabled');
+        } else {
+            prevBtn.disabled = false;
+            prevBtn.classList.remove('disabled');
+        }
+
+        if (currentPage === totalPages()) {
+            nextBtn.disabled = true;
+            nextBtn.classList.add('disabled');
+        } else {
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('disabled');
+        }
     }
 
     // ===============================
@@ -56,23 +72,25 @@ document.addEventListener('DOMContentLoaded', () => {
         let rows = [...allRows];
 
         switch (value) {
+            // Tri par date de départ uniquement
             case 'departure':
                 filteredRows = rows.sort((a, b) =>
                     getDeparture(a).localeCompare(getDeparture(b))
                 );
                 break;
 
+            // Tri par status (approved → pending → cancelled → rejected), chaque status trié par date
             case 'status':
                 filteredRows = rows.sort((a, b) => {
-                    const diff =
+                    const statusDiff =
                         STATUS_ORDER.indexOf(getStatus(a)) -
                         STATUS_ORDER.indexOf(getStatus(b));
-                    return diff !== 0
-                        ? diff
-                        : getDeparture(a).localeCompare(getDeparture(b));
+                    if (statusDiff !== 0) return statusDiff;
+                    return getDeparture(a).localeCompare(getDeparture(b));
                 });
                 break;
 
+            // Tri par un statut spécifique, les autres disparaissent
             case 'approved':
             case 'pending':
             case 'cancelled':
@@ -88,7 +106,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 filteredRows = rows;
         }
 
+        // On cache d'abord toutes les lignes
+        allRows.forEach(row => (row.style.display = 'none'));
+
+        // 🔹 Réinjecte les lignes filtrées dans le bon ordre
         filteredRows.forEach(row => tbody.appendChild(row));
+
         currentPage = 1;
         renderPage(currentPage);
     });
@@ -113,5 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===============================
     //        INIT
     // ===============================
-    renderPage(currentPage);
+    // Tri par défaut : status
+    sortSelect.value = 'status';
+    sortSelect.dispatchEvent(new Event('change'));
 });

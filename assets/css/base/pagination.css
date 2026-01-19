@@ -1,16 +1,21 @@
+/* ============================= */
+/*           PAGINATION          */
+/* ============================= */
 .pagination-controls {
-    margin-top: 16px;
-    display: flex;
-    justify-content: center;
-    gap: 12px;
+    display: flex;            
+    justify-content: center;  
+    align-items: center;      
+    gap: 15px;               
+    margin-top: 15px;         
+    font-family: 'Nunito', sans-serif; 
 }
 
-.pagination-controls button {
-    padding: 6px 12px;
-    border-radius: var(--radius-lg);
-    background: var(--primary);
-    color: #fff;
-    border: none;
+button.disabled,
+a.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: not-allowed;
+    text-decoration: none;
 }
 
 .pagination-controls button:disabled {

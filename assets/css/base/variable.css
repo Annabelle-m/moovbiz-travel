@@ -133,10 +133,8 @@ section {
 /* ============================= */
 
 .card {
-	background: var(--bg-light);
 	border-radius: var(--radius-lg);
 	box-shadow: var(--shadow-light);
-
 	margin-bottom: 24px;
 }
 
@@ -332,5 +330,7 @@ td {
     filter: brightness(1.1);
     cursor: default;
 }
+
+
 
 

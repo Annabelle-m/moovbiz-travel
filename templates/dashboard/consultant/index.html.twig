@@ -35,19 +35,19 @@
 
 			<div class="card info-card-container">
 
-				<div class="info-card">
-					<div class="card info-approved-booking">
-					<h2>Voyages Confirmés</h2>
-						<a href="{{ path('booking_list', { status: 'approved' }) }}">
-							<img src="{{ asset('images/icons/check-2.png') }}" alt="Icone de confirmation">
-						</a>
-					</div>
-					<div class="card info-waiting-booking">
-						<h2>Voyages en Attente</h2>
-						<a href="{{ path('booking_list', { status: 'pending' }) }}">
-							<img src="{{ asset('images/icons/hourglass-2.png') }}" alt="Icone de réservation en attente">
-						</a>
-					</div>
+<div class="info-card">
+    <div class="card info-approved-booking">
+        <h2>Voyages Confirmés</h2>
+        <a href="{{ path('booking_list') }}?status=approved">
+            <img src="{{ asset('images/icons/check-2.png') }}" alt="Icone de confirmation">
+        </a>
+    </div>
+    <div class="card info-waiting-booking">
+        <h2>Voyages en Attente</h2>
+        <a href="{{ path('booking_list') }}?status=pending">
+            <img src="{{ asset('images/icons/hourglass-2.png') }}" alt="Icone de réservation en attente">
+        </a>
+    </div>
 					<div class="card info-total-booking">
 						<h2>Tous mes Voyages</h2>
 						<a href="{{ path('booking_list') }}">
@@ -120,7 +120,11 @@
 
 	</div>
 
-	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
-	<script src="{{ asset('js/pages/dashboard/dashboardChart.js') }}"></script>
-    <script src="{{ asset('js/pages/dashboard/dashboardControls.js') }}"></script>
+	
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+<script src="{{ asset('js/pages/dashboard/dashboardChart.js') }}"></script>
+<script src="{{ asset('js/pages/dashboard/dashboardControls.js') }}"></script>
+
+
 {% endblock %}

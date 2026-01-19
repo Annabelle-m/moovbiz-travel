@@ -35,7 +35,7 @@ class ProfileController extends AbstractController
             return $this->redirectToRoute('profile');
         }
 
-        return $this->render('user/profile_index.html.twig', [
+        return $this->render('profile/profile_index.html.twig', [
             'form' => $form->createView(),
             'user' => $user,
         ]);
@@ -63,7 +63,7 @@ class ProfileController extends AbstractController
             return $this->redirectToRoute('profile');
         }
 
-        return $this->render('user/profile_edit.html.twig', [
+        return $this->render('profile/profile_edit.html.twig', [
             'form' => $form->createView()
         ]);
     }
