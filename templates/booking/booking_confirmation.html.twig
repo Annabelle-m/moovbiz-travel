@@ -1,0 +1,52 @@
+{% extends 'dashboard/consultant/dashboard_layout.html.twig' %}
+
+{% block title %}Confirmation de réservation{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/booking/booking-confirmation.css') }}">
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="container">
+    <h1>Confirmation de réservation</h1>
+
+    <form action="{{ path('booking_save') }}" method="POST">
+
+        <div class="flight-card">
+            <h3>Vol Aller</h3>
+            <p>{{ outbound.airline }} - Vol {{ outbound.flightNumber }} | {{ outbound.departure }} → {{ outbound.arrival }} | Date: {{ outbound.date|date('Y-m-d') }} | Prix: €{{ outbound.price }}</p>
+
+            <div class="seat-selection">
+                {% for i in 1..outbound.totalSeats %}
+                    {% set occupied = i in outbound.occupiedSeats %}
+                    <input type="radio" id="outbound-seat-{{ i }}" name="outboundSeat" value="{{ i }}" {% if occupied %}disabled{% endif %}>
+                    <label for="outbound-seat-{{ i }}" class="seat {% if occupied %}occupied{% endif %}">{{ i }}</label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="flight-card">
+            <h3>Vol Retour</h3>
+            <p>{{ inbound.airline }} - Vol {{ inbound.flightNumber }} | {{ inbound.departure }} → {{ inbound.arrival }} | Date: {{ inbound.date|date('Y-m-d') }} | Prix: €{{ inbound.price }}</p>
+
+            <div class="seat-selection">
+                {% for i in 1..inbound.totalSeats %}
+                    {% set occupied = i in inbound.occupiedSeats %}
+                    <input type="radio" id="inbound-seat-{{ i }}" name="inboundSeat" value="{{ i }}" {% if occupied %}disabled{% endif %}>
+                    <label for="inbound-seat-{{ i }}" class="seat {% if occupied %}occupied{% endif %}">{{ i }}</label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <input type="hidden" name="outboundFlight" value="{{ outbound.flightNumber }}">
+        <input type="hidden" name="inboundFlight" value="{{ inbound.flightNumber }}">
+
+        <button type="submit">Confirmer la réservation</button>
+    </form>
+
+    {% if message is defined %}
+        <div class="confirmation-msg">{{ message }}</div>
+    {% endif %}
+</div>
+{% endblock %}

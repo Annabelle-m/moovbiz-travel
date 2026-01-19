@@ -98,7 +98,7 @@ public function results(Request $request, FlightSimulation $flightSimulation): R
         $returnDate = $request->request->get('date_return', (new \DateTime())->modify('+1 day')->format('Y-m-d'));
         $travelClass = $request->request->get('travel_class', 'economy');
 
-        // --- POUR TEST : on met des vols fictifs si FlightSimulation ne renvoie rien ---
+        // --- POUR TEST si FlightSimulation ne renvoie rien ---
         $flights = $flightSimulation->search($travelClass);
         if (empty($flights['outbounds'])) {
             $flights = [
@@ -144,5 +144,4 @@ public function results(Request $request, FlightSimulation $flightSimulation): R
     // Si accès direct via GET, on renvoie au formulaire
     return $this->redirectToRoute('new_booking_request');
 }
-
 }

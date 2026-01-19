@@ -14,9 +14,9 @@
     <h1>Résultats de recherche</h1>
     <p>
         De
-        <strong>{{ search.departure|capitalize }}</strong>
+        <strong>{{ search.departure|upper }}</strong>
         à
-        <strong>{{ search.arrival|capitalize }}</strong>,
+        <strong>{{ search.arrival|upper }}</strong>,
         du
         <strong>{{ search.departureDate ? search.departureDate|date('d F Y') : '—' }}</strong>
         au
@@ -26,11 +26,12 @@
     </p>
 
     {# ===================== ALLER ===================== #}
+    <div class="card">
     <h2>ALLER</h2>
     {% if outbounds is empty %}
         <p>Aucun vol aller trouvé.</p>
     {% else %}
-        <table border="1" cellpadding="6" cellspacing="0">
+        <table>
             <tr>
                 <th>Compagnie</th>
                 <th>Vol</th>
@@ -47,20 +48,21 @@
                     <td>{{ flight.arrivalTime }} - {{ search.arrival|capitalize }}</td>
                     <td>{{ flight.price }}</td>
                     <td>
-                        <button type="button" class="btn btn-success select-flight">Sélectionner</button>
+                        <button type="button" class="btn btn-primary select-flight">Sélectionner</button>
                     </td>
                 </tr>
             {% endfor %}
         </table>
     {% endif %}
-
+</div>
     {# ===================== RETOUR ===================== #}
+   <div class="card">
     {% if search.returnDate %}
         <h2>RETOUR</h2>
         {% if inbounds is empty %}
             <p>Aucun vol retour trouvé.</p>
         {% else %}
-            <table border="1" cellpadding="6" cellspacing="0">
+            <table>
                 <tr>
                     <th>Compagnie</th>
                     <th>Vol</th>
@@ -77,13 +79,14 @@
                         <td>{{ flight.arrivalReturnTime }} - {{ search.departure|capitalize }}</td>
                         <td>{{ flight.price }}</td>
                         <td>
-                            <button type="button" class="btn btn-success select-flight">Sélectionner</button>
+                            <button type="button" class="btn btn-primary select-flight">Sélectionner</button>
                         </td>
                     </tr>
                 {% endfor %}
             </table>
         {% endif %}
     {% endif %}
+    </div>
 
     {# ===================== SÉLECTION DE VOLS ===================== #}
     <div id="selected-flights" style="margin-top: 30px; display: none;">
@@ -98,7 +101,7 @@
             <p>Aucun vol retour sélectionné</p>
         </div>
 
-        <button type="button" id="validate-selection" class="btn btn-success mb-3">Confirmer ma sélection</button>
+        <button type="button" id="validate-selection" class="btn btn-primary mb-3">Confirmer ma sélection</button>
     </div>
 
     <script src="{{ asset('js/pages/booking/flightResults.js') }}"></script>

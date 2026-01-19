@@ -10,16 +10,6 @@ class FlightSimulation
      * @return array
      */
 
-        public function mapClass(string $formClass): string
-    {
-        $map = [
-            'economy' => 'Économique',
-            'premium' => 'Premium',
-            'business' => 'Affaires',
-        ];
-
-        return $map[$formClass] ?? 'Économique';
-    }
     // =============================
     // ===== VOLS ALLER =====
     // =============================
@@ -291,17 +281,26 @@ class FlightSimulation
     }
 
     // Filtrage par classe
-    public function search(string $travelClass): array
-    {
-        return [
-            'outbounds' => array_filter(
-                $this->getOutboundsFlights(),
-                fn ($flight) => $flight['travelClass'] === $travelClass
-            ),
-            'inbounds' => array_filter(
-                $this->getInboundsFlights(),
-                fn ($flight) => $flight['travelClass'] === $travelClass
-            ),
-        ];
-    }
+public function search(string $travelClass): array
+{
+    $map = [
+        'economy' => 'Économique',
+        'premium' => 'Premium',
+        'business' => 'Affaires',
+    ];
+
+    $className = $map[$travelClass] ?? $travelClass;
+
+    return [
+        'outbounds' => array_filter(
+            $this->getOutboundsFlights(),
+            fn ($flight) => $flight['travelClass'] === $className
+        ),
+        'inbounds' => array_filter(
+            $this->getInboundsFlights(),
+            fn ($flight) => $flight['travelClass'] === $className
+        ),
+    ];
+}
+
 }
