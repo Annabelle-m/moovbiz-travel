@@ -7,18 +7,13 @@
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/booking/travel-request.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
 {% endblock %}
 
-{% block main %}
+{% block dashboard_main %}
     <h1>Résultats de recherche</h1>
-
-    {# DEBUG TEMPORAIRE #}
-    {{ dump(search) }}
-    {{ dump(outbounds) }}
-    {{ dump(inbounds) }}
-
     <p>
-        Vol de
+        De
         <strong>{{ search.departure|capitalize }}</strong>
         à
         <strong>{{ search.arrival|capitalize }}</strong>,
@@ -107,4 +102,5 @@
     </div>
 
     <script src="{{ asset('js/pages/booking/flightResults.js') }}"></script>
+    <script src="{{ asset('js/pages/booking/travelRequest.js') }}"></script>
 {% endblock %}

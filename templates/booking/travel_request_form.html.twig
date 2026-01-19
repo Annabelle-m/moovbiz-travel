@@ -70,14 +70,12 @@
     </div>
 
     {# Classe #}
-    <div class="field half-width">
-        <label class="travel-request-form-label" for="travel_class">Classe de voyage</label>
-        <select id="travel_class" name="travel_class" required>
-            <option value="economy" selected>Économique</option>
-            <option value="premium">Premium</option>
-            <option value="business">Business</option>
-        </select>
-    </div>
+<select id="travel_class" name="travel_class" required>
+    <option value="economy" selected>Économique</option>
+    <option value="premium">Premium</option>
+    <option value="business">Business</option>
+</select>
+
 
     {# Actions #}
     <div class="form-actions">
@@ -96,8 +94,10 @@
 	</div>
 
 
-	<script src="{{ asset('js/pages/booking/travelRequest.js') }}"></script>
+
     <script src="{{ asset('js/pages/booking/flightSelection.js') }}"></script>
     <script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+    <script type="module" src="{{ asset('js/pages/travelRequest.js') }}"></script>
+
     
 {% endblock %}

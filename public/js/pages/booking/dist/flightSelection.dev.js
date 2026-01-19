@@ -1,5 +1,6 @@
 "use strict";
 
+console.log('lancement de flightSelection.js');
 document.addEventListener('DOMContentLoaded', function () {
   var selectedOutbound = null;
   var selectedInbound = null;

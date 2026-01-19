@@ -86,19 +86,42 @@ class BookingController extends AbstractController
         ]);
     }
 
-    #[Route('/results', name: 'booking_results', methods: ['GET'])]
-    public function results(Request $request, FlightSimulation $flightSimulation): Response
-    {
-        // Récupère les données du formulaire
-        $tripType = $request->request->get('trip_type');
-        $departure = $request->request->get('origin');
-        $arrival = $request->request->get('arrival');
-        $departureDate = $request->request->get('date_departure');
-        $returnDate = $request->request->get('date_return');
-        $travelClass = $request->request->get('travel_class');
+   #[Route('/results', name: 'booking_results', methods: ['GET', 'POST'])]
+public function results(Request $request, FlightSimulation $flightSimulation): Response
+{
+    if ($request->isMethod('POST')) {
+        // Récupération des données du formulaire
+        $tripType = $request->request->get('trip_type', 'roundtrip');
+        $departure = $request->request->get('origin', 'Paris');
+        $arrival = $request->request->get('arrival', 'Londres');
+        $departureDate = $request->request->get('date_departure', (new \DateTime())->format('Y-m-d'));
+        $returnDate = $request->request->get('date_return', (new \DateTime())->modify('+1 day')->format('Y-m-d'));
+        $travelClass = $request->request->get('travel_class', 'economy');
 
-        // Filtrer les vols simulés selon la classe
+        // --- POUR TEST : on met des vols fictifs si FlightSimulation ne renvoie rien ---
         $flights = $flightSimulation->search($travelClass);
+        if (empty($flights['outbounds'])) {
+            $flights = [
+                'outbounds' => [
+                    [
+                        'airline' => 'AirTest',
+                        'flightNumber' => 'AT123',
+                        'departureTime' => '10:00',
+                        'arrivalTime' => '12:00',
+                        'price' => '150€'
+                    ]
+                ],
+                'inbounds' => [
+                    [
+                        'airline' => 'AirTest',
+                        'flightNumber' => 'AT124',
+                        'returnTime' => '16:00',
+                        'arrivalReturnTime' => '18:00',
+                        'price' => '150€'
+                    ]
+                ]
+            ];
+        }
 
         // Prépare les données pour Twig
         $searchData = [
@@ -106,7 +129,7 @@ class BookingController extends AbstractController
             'departure' => $departure,
             'arrival' => $arrival,
             'departureDate' => new \DateTime($departureDate),
-            'returnDate' => new \DateTime($returnDate),
+            'returnDate' => $tripType === 'roundtrip' ? new \DateTime($returnDate) : null,
             'travelClass' => $travelClass,
         ];
 
@@ -114,7 +137,12 @@ class BookingController extends AbstractController
             'search' => $searchData,
             'outbounds' => $flights['outbounds'],
             'inbounds' => $tripType === 'roundtrip' ? $flights['inbounds'] : [],
-            'upcomingBookings' => [], 
+            'upcomingBookings' => [],
         ]);
     }
+
+    // Si accès direct via GET, on renvoie au formulaire
+    return $this->redirectToRoute('new_booking_request');
+}
+
 }

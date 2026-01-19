@@ -10,6 +10,16 @@ class FlightSimulation
      * @return array
      */
 
+        public function mapClass(string $formClass): string
+    {
+        $map = [
+            'economy' => 'Économique',
+            'premium' => 'Premium',
+            'business' => 'Affaires',
+        ];
+
+        return $map[$formClass] ?? 'Économique';
+    }
     // =============================
     // ===== VOLS ALLER =====
     // =============================

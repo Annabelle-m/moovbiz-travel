@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function () {
   tripTypeRadios.forEach(function (radio) {
     return radio.addEventListener('change', toggleReturn);
   }); // =============================
-  // LIMITES DES DATES + BLUR
+  // LIMITES DES DATES 
   // =============================
 
   var today = new Date().toISOString().split('T')[0];
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // AUTOCOMPLETE VILLES
   // =============================
 
-  var cities = ["Paris, (CDG)", "Paris, ORY (France)", "Lyon, LYS", "Marseille, MRS", "Nice (NCE)", "Bordeaux", "Toulouse", "Lille", "Nantes", "Strasbourg", "Montpellier", "Reims", "Biarritz", "Rome", "Tokyo", "New-York", "Londres", "Sydney", "Amsterdam", "Kuala Lumpur", "Los Angeles"];
+  var cities = ["Paris, France (CDG)", "Paris, France (ORY)", "Lyon, France (LYS)", "Marseille, France (MRS)", "Nice, France (NCE)", "Bordeaux, France (BOD)", "Toulouse, France (TLS)", "Lille, France (LIL)", "Nantes, France (NTE)", "Strasbourg, France (SXB)", "Montpellier, France (MPL)", "Biarritz, France (BIQ)", "Rome, Italie (FCO)", "Tokyo, Japon (HND)", "New-York, Etats-Unis (JFK)", "Londres, Royaume-Uni (LHR)", "Sydney, Australie (SYD)", "Amsterdam, Pays-Bas (AMS°", "Kuala Lumpur, Indonésie (KUL)", "Los Angeles, Etats-Unis (LAX)", "Istanbul, Turquie, (IST)", "Pékin, Chine (PEK)", "Hong-Kong, Chine (HKG)", "Bangkok, Thailande (BKK)", "Seoul, South Korea (ICN)", "San Francisco, Etats-Unis (SFO)", "Barcelona, Spain (BCN)", "Miami, Etats-Unis (MIA)", "Las Vegas, Etats-Unis (LAS)", "Francfurt, Allemagne (FRA", "Milan, Italie (MXP)"];
 
   function setupAutocomplete(inputId, listId) {
     var input = document.getElementById(inputId);

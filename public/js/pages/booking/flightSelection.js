@@ -1,3 +1,5 @@
+console.log('lancement de flightSelection.js');
+
 document.addEventListener('DOMContentLoaded', () => {
     let selectedOutbound = null;
     let selectedInbound = null;
