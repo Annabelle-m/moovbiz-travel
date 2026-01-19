@@ -10,8 +10,7 @@
 {% endblock %}
 
 {% block dashboard_main %}
-	<div
-		class="form-wrapper">
+	<div class="form-wrapper">
 
 		<!-- Header -->
 		<div class="travel-request-form-header">
@@ -70,15 +69,21 @@
     </div>
 
     {# Classe #}
-<select id="travel_class" name="travel_class" required>
-    <option value="economy" selected>Économique</option>
-    <option value="premium">Premium</option>
-    <option value="business">Business</option>
-</select>
-
+<div class="travel-request-form-grid">
+    <div class="field half-width">
+        <label class="travel-request-form-label" for="travel_class">
+            Classe de voyage
+        </label>
+        <select id="travel_class" name="travel_class" required>
+            <option value="economy" selected>Économique</option>
+            <option value="premium">Premium</option>
+            <option value="business">Business</option>
+        </select>
+    </div>
+</div>
 
     {# Actions #}
-    <div class="form-actions">
+    <div class="half-width" class="form-actions">
         <button type="submit" class="btn btn-primary">
             Rechercher
         </button>
@@ -97,7 +102,7 @@
 
     <script src="{{ asset('js/pages/booking/flightSelection.js') }}"></script>
     <script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-    <script type="module" src="{{ asset('js/pages/travelRequest.js') }}"></script>
+    <script type="module" src="{{ asset('js/pages/booking/travelRequest.js') }}"></script>
 
     
 {% endblock %}

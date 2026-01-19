@@ -1,0 +1,85 @@
+/* ============================= */
+/*        PAGE LOGIN             */
+/* ============================= */
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background-color: var(--bg-light);
+}
+
+/* ============================= */
+/*            CARD               */
+/* ============================= */
+
+.login-card {
+    background: var(--bg-form);
+    width: 100%;
+    max-width: 460px;
+    padding: 50px 60px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-medium);
+}
+
+/* ============================= */
+/*            TITRE              */
+/* ============================= */
+
+.login-title {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+/* ============================= */
+/*            FORM               */
+/* ============================= */
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-form .field {
+    margin-bottom: 30px;
+}
+
+/* ============================= */
+/*       OPTIONS LOGIN           */
+/* ============================= */
+
+.remember-me {
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+}
+
+.forgot-password {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+.forgot-password:hover {
+    text-decoration: underline;
+}
+
+/* ============================= */
+/*            BOUTON             */
+/* ============================= */
+
+
+/* ============================= */
+/*            ALERT              */
+/* ============================= */
+
+.alert-danger {
+    background-color: #ffe5e5;
+    color: #a10000;
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    margin-bottom: 30px;
+    font-size: 14px;
+}

@@ -14,14 +14,14 @@
 .travel-request-form-label {
     color: var(--primary);
     font-family: 'Nunito', sans-serif;
-    font-size: 16px;
+    font-size: 18px;
     margin-bottom: 10px;
     padding: 0 10px;;
 
 }
 
-.field.half-width {
-    width: 50%;
+.half-width {
+    width: 30%;
 }
 
 /* ----------------------------- */
@@ -29,10 +29,11 @@
 /* ----------------------------- */
 .travel-request-form-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr; /* 2 colonnes sur desktop */
-    gap: 20px;
+    grid-template-columns: 45% 45%;
+    gap: 10%;
     margin-bottom: 20px;
 }
+
 
 
 /* ----------------------------- */
@@ -46,7 +47,7 @@
 
 .radio-inline label {
     font-family: 'Nunito', sans-serif;
-    font-size: 16px;
+    font-size: 23px;
     color: var(--primary);
     cursor: pointer;
 }

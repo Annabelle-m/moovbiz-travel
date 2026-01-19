@@ -28,7 +28,7 @@
 
 body {
 	font-family: 'Nunito', sans-serif;
-	font-size: 16px;
+	font-size: 23px;
 	color: var(--text-main);
 	background-color: var(--bg-light);
 	margin: 0;
@@ -45,26 +45,25 @@ h4 {
 }
 
 h1 {
-	font-size: 36px;
+	font-size: 40px;
 }
 
 h2 {
-	font-size: 28px;
+	font-size: 35px;
 }
 
 h3 {
-	font-size: 22px;
+	font-size: 27px;
 }
 
 h4 {
-	font-size: 18px;
+	font-size: 23px;
 }
 
 p {
 	font-family: 'Nunito', sans-serif;
 	line-height: 1.6;
 	margin-bottom: 10px;
-	font-size: 20px;
 	color: var(--text-main);
 }
 
@@ -89,10 +88,11 @@ section {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	height: 44px;
+	height: 55px;
+	width: 220px;
 	padding: 0 24px;
 	font-family: 'Poppins', sans-serif;
-	font-size: 15px;
+	font-size: 20px;
 	border-radius: var(--radius-lg);
 	cursor: pointer;
 	border: none;
@@ -202,7 +202,7 @@ input[type="date"] {
 }
 
 .form-note {
-    font-size: 13px;
+    font-size: 14px;
     color: #666;
     margin-top: 16px;
 }
@@ -329,6 +329,17 @@ td {
 .reservation-status:hover {
     filter: brightness(1.1);
     cursor: default;
+}
+
+
+/* ============================= */
+/*            MODAL              */
+/* ============================= */
+.modal-backdrop.show {
+    backdrop-filter: blur(5px);
+}
+.modal-content {
+    background: rgba(255, 255, 255, 0.95);
 }
 
 

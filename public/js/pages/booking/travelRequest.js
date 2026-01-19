@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // =============================
     const cities = [
         "Paris, France (CDG)", "Paris, France (ORY)", "Lyon, France (LYS)", "Marseille, France (MRS)", "Nice, France (NCE)", "Bordeaux, France (BOD)", "Toulouse, France (TLS)",
-        "Lille, France (LIL)", "Nantes, France (NTE)", "Strasbourg, France (SXB)", "Montpellier, France (MPL)", "Biarritz, France (BIQ)", "Rome, Italie (FCO)", "Tokyo, Japon (HND)", "New-York, Etats-Unis (JFK)", "Londres, Royaume-Uni (LHR)", "Sydney, Australie (SYD)", "Amsterdam, Pays-Bas (AMS°", "Kuala Lumpur, Indonésie (KUL)", "Los Angeles, Etats-Unis (LAX)",
+        "Lille, France (LIL)", "Nantes, France (NTE)", "Strasbourg, France (SXB)", "Montpellier, France (MPL)", "Biarritz, France (BIQ)", "Rome, Italie (FCO)", "Tokyo, Japon (HND)", "New-York, Etats-Unis (JFK)", "Londres, Royaume-Uni (LHR)", "Sydney, Australie (SYD)", "Amsterdam, Pays-Bas (AMS)", "Kuala Lumpur, Indonésie (KUL)", "Los Angeles, Etats-Unis (LAX)",
         "Istanbul, Turquie, (IST)", "Pékin, Chine (PEK)", "Hong-Kong, Chine (HKG)", "Bangkok, Thailande (BKK)", "Seoul, South Korea (ICN)", "San Francisco, Etats-Unis (SFO)", "Barcelona, Spain (BCN)", "Miami, Etats-Unis (MIA)", "Las Vegas, Etats-Unis (LAS)", "Francfurt, Allemagne (FRA", "Milan, Italie (MXP)"
     ];
 

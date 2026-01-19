@@ -90,7 +90,6 @@
 	color: var(--bg-light);
 	text-decoration: none;
 	font-weight: 500;
-	font-size: 18px;
 	transition: background 0.4s ease, color 0.2s ease;
 }
 
@@ -120,7 +119,6 @@
 }
 
 .submenu a {
-	font-size: 14px;
 	padding: 8px 16px;
 	color: var(--text-secondary);
 }
@@ -149,7 +147,7 @@
 	background: transparent;
 	border: none;
 	color: white;
-	font-size: 14px;
+	font-size: 23px;
 	cursor: pointer;
 	padding: 0 8px;
 	line-height: 1;
