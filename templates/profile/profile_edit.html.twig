@@ -1,17 +1,17 @@
 {% extends 'dashboard/consultant/index.html.twig' %}
 
 {% block title %}
-    Modifier mon profil – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
+    Modifier mon profil – {{ app.user.lastName|upper }} {{ app.user.firstName|capitalize }}
 {% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
-    
 {% endblock %}
 
 {% block dashboard_main %}
-<h1>Modifier mes informations personnelles</h1>
+
+<h1>Mon profil</h1>
 {# ===== MODE LECTURE PROFIL ===== #}
 <div class="card profile-card" id="profile-read">
     <div class="profile-row">
@@ -32,43 +32,37 @@
     </div>
 </div>
 
-<br><br>
-<p>Vos informations personnelles renseignées ci-dessous, seront mises à jour:</p>
-{# ===== MODE MODIFICATION ===== #}
-<div class="card" id="profile-edit">
-        {{ form_start(form, {'action': path('profile_edit'), 'method': 'POST'}) }}
+<br>
+<h1>Modifier mes informations personnelles</h1>
+<p>Renseignez les informations à modifier :</p>
+{# ===== MODE EDIT===== #}
+<div class="card profile-card">
+    <form method="POST">
+        <div class="profile-row">
+            <label class="profile-label" for="phone">Téléphone :</label>
+            <input class="profile-value"  type="text" id="phone" name="phone" value="{{ user.phone ? '0' ~ user.phone : '' }}">
+        </div>
 
-    <div class="form-row">
-        {{ form_label(form.phone) }} 
-        {{ form_widget(form.phone) }}
-    </div>
+        <div class="profile-row">
+            <label class="profile-label" for="address">Adresse :</label>
+            <input class="profile-value"  type="text" id="address" name="address"  value="{{ user.address }}">
+        </div>
 
-    <div class="form-row">
-        {{ form_label(form.address) }}
-        {{ form_widget(form.address) }}
-    </div>
+        <div class="profile-row">
+            <label class="profile-label" for="zipCode">Code postal :</label>
+            <input class="profile-value"  type="text" id="zipCode" name="zipCode" value="{{ user.zipCode }}">
+        </div>
 
-    <div class="form-row">
-        {{ form_label(form.zipCode) }}
-        {{ form_widget(form.zipCode) }}
-    </div>
+        <div class="profile-row">
+            <label class="profile-label" for="city">Ville :</label>
+            <input class="profile-value" type="text" id="city" name="city"  value="{{ user.city }}">
+        </div>
 
-    <div class="form-row">
-        {{ form_label(form.city) }}
-        {{ form_widget(form.city) }}
-    </div>
-    </div>
-
-    <div class="form-buttons" style="margin-top: 15px;">
-        <button type="submit" class="btn btn-primary">Enregistrer</button>
-        <a href="{{ path('profile') }}" class="btn btn-secondary">Annuler</a>
-    </div>
-
-    {{ form_end(form) }}
-
-    
-
-    
+        <div class="form-actions mt-3">
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+            <a href="{{ path('profile') }}" class="btn btn-secondary">Annuler</a>
+        </div>
+    </form>
 </div>
 
 <script src="{{ asset('js/components/flashMessage.js') }}"></script>

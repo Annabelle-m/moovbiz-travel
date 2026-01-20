@@ -1,74 +1,76 @@
 {% extends 'dashboard/consultant/index.html.twig' %}
 
 {% block title %}
-    Mon profil – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
+	Mon profil –
+	{{ app.user.lastname|upper }}
+	{{ app.user.firstname|capitalize }}
 {% endblock %}
 
 {% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
 {% endblock %}
 
 {% block dashboard_main %}
-<h1 id="profile-title">Mon profil</h1>
+	<h1 id="profile-title">Mon profil</h1>
 
-{# ===== FLASH MESSAGES ===== #}
-{% for label, messages in app.flashes %}
-    {% for message in messages %}
-        <div class="flash-message {{ label }}">
-            {{ message }}
-        </div>
-    {% endfor %}
-{% endfor %}
+	{# ===== FLASH MESSAGES ===== #}
+	{% for label, messages in app.flashes %}
+		{% for message in messages %}
+			<div class="flash-message {{ label }}">
+				{{ message }}
+			</div>
+		{% endfor %}
+	{% endfor %}
 
-{# ===== MODE LECTURE PROFIL ===== #}
-<div class="card profile-card" id="profile-read">
-    <div class="profile-row">
-        <div class="profile-label">Nom :</div>
-        <div class="profile-value">{{ app.user.lastName|upper }}</div>
-    </div>
-    <div class="profile-row">
-        <div class="profile-label">Prénom :</div>
-        <div class="profile-value">{{ app.user.firstName|capitalize }}</div>
-    </div>
-    <div class="profile-row">
-        <div class="profile-label">Date de naissance :</div>
-        <div class="profile-value">{{ app.user.birthDate|date('d/m/Y') }}</div>
-    </div>
-    <div class="profile-row">
-        <div class="profile-label">Email :</div>
-        <div class="profile-value">{{ app.user.email }}</div>
-    </div>
-</div>
+	{# ===== MODE LECTURE PROFIL ===== #}
+	<div class="card profile-card" id="profile-read">
+		<div class="profile-row">
+			<div class="profile-label">Nom :</div>
+			<div class="profile-value">{{ app.user.lastName|upper }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Prénom :</div>
+			<div class="profile-value">{{ app.user.firstName|capitalize }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Date de naissance :</div>
+			<div class="profile-value">{{ app.user.birthDate|date('d/m/Y') }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Email :</div>
+			<div class="profile-value">{{ app.user.email }}</div>
+		</div>
+	</div>
 
-<br><br>
+	<br><br>
 
-<h1>Mes informations personnelles</h1>
+	<h1>Mes informations personnelles</h1>
 
-<div class="card profile-card" id="profile-read-info">
-    <div class="profile-row">
-        <div class="profile-label">Téléphone :</div>
-        <div class="profile-value">{{ '0' ~ app.user.phone }}</div>
-    </div>
-    <div class="profile-row">
-        <div class="profile-label">Adresse :</div>
-        <div class="profile-value">{{ app.user.address|capitalize }}</div>
-    </div>
-    <div class="profile-row">
-        <div class="profile-label">Code postal :</div>
-        <div class="profile-value">{{ app.user.zipCode }}</div>
-    </div>
-    <div class="profile-row">
-        <div class="profile-label">Ville :</div>
-        <div class="profile-value">{{ app.user.city|upper }}</div>
-    </div>
-    </div>
-    <div>
+	<div class="card profile-card" id="profile-read-info">
+		<div class="profile-row">
+			<div class="profile-label">Téléphone :</div>
+			<div class="profile-value">{{ '0' ~ app.user.phone }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Adresse :</div>
+			<div class="profile-value">{{ app.user.address|capitalize }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Code postal :</div>
+			<div class="profile-value">{{ app.user.zipCode }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Ville :</div>
+			<div class="profile-value">{{ app.user.city|upper }}</div>
+		</div>
+	</div>
+	<div>
 
-    <a href="{{ path('profile_edit') }}" class="btn btn-primary">Modifier</a>
-</div>
+		<a href="{{ path('profile_edit') }}" class="btn btn-primary">Modifier</a>
+	</div>
 
-<script src="{{ asset('js/components/flashMessage.js') }}"></script>
-<script src="{{ asset('js/components/profileToggle.js') }}"></script>
+	<script src="{{ asset('js/components/flashMessage.js') }}"></script>
+	<script src="{{ asset('js/components/profileToggle.js') }}"></script>
 {% endblock %}

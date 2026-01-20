@@ -12,59 +12,37 @@ use Symfony\Component\Routing\Annotation\Route;
 #[Route('/profile')]
 class ProfileController extends AbstractController
 {
-    /**
-     * Affiche et modifie le profil utilisateur
-     */
-    #[Route('/profile', name: 'profile')]
-    public function profile(Request $request, EntityManagerInterface $em): Response
+    #[Route('', name: 'profile')]
+    public function profile(): Response
     {
-        // Récupère l'utilisateur connecté
         $user = $this->getUser();
 
-        // Crée le formulaire lié à l'utilisateur
-        $form = $this->createForm(UserProfileType::class, $user);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($user);
-            $em->flush();
-
-            $this->addFlash('success', 'Vos informations ont été mises à jour.');
-
-            // Redirection pour éviter le resoumission du formulaire
-            return $this->redirectToRoute('profile');
-        }
-
         return $this->render('profile/profile_index.html.twig', [
-            'form' => $form->createView(),
             'user' => $user,
         ]);
     }
 
-    #[Route('/edit', name: 'profile_edit')]
-       public function edit(Request $request, EntityManagerInterface $entityManager): Response
-    {
-        /** @var User $user */
-        $user = $this->getUser();
+ #[Route('/edit', name: 'profile_edit')]
+public function edit(Request $request, EntityManagerInterface $em): Response
+{
+    $user = $this->getUser();
 
-        // Créer le formulaire avec les données actuelles
-        $form = $this->createForm(UserProfileType::class, $user);
-        $form->handleRequest($request);
+    if ($request->isMethod('POST')) {
+        $user->setPhone($request->request->get('phone'));
+        $user->setAddress($request->request->get('address'));
+        $user->setZipCode($request->request->get('zipCode'));
+        $user->setCity($request->request->get('city'));
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            // Enregistrer les modifications dans la base de données
-            $entityManager->persist($user);
-            $entityManager->flush();
+        $em->persist($user);
+        $em->flush();
 
-            // Ajouter un flash message
-            $this->addFlash('success', 'Vos informations ont bien été mises à jour.');
+        $this->addFlash('success', 'Vos informations ont été mises à jour.');
 
-            // Rediriger vers la page de lecture du profil
-            return $this->redirectToRoute('profile');
-        }
-
-        return $this->render('profile/profile_edit.html.twig', [
-            'form' => $form->createView()
-        ]);
+        return $this->redirectToRoute('profile');
     }
+
+    return $this->render('profile/profile_edit.html.twig', [
+        'user' => $user,
+    ]);
+}
 }
