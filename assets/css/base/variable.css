@@ -28,7 +28,7 @@
 
 body {
 	font-family: 'Nunito', sans-serif;
-	font-size: 23px;
+	font-size: 18px;
 	color: var(--text-main);
 	background-color: var(--bg-light);
 	margin: 0;
@@ -45,19 +45,19 @@ h4 {
 }
 
 h1 {
-	font-size: 40px;
+	font-size: 38px;
 }
 
 h2 {
-	font-size: 35px;
+	font-size: 30px;
 }
 
 h3 {
-	font-size: 27px;
+	font-size: 25px;
 }
 
 h4 {
-	font-size: 23px;
+	font-size: 20px;
 }
 
 p {

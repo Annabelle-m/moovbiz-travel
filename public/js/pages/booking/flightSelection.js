@@ -1,110 +1,87 @@
-// Récupérer tous les boutons de sélection de vol
-const selectButtons = document.querySelectorAll('.select-flight');
-const selectedFlightsDiv = document.getElementById('selected-flights');
-const selectedOutboundDiv = document.getElementById('selected-outbound');
-const selectedInboundDiv = document.getElementById('selected-inbound');
-const validateButton = document.getElementById('validate-selection');
+document.addEventListener('DOMContentLoaded', () => {
+    const selectButtons = document.querySelectorAll('.select-flight');
 
-// On simule un nombre de places pour chaque vol (tu peux remplacer par une vraie valeur depuis la BDD)
-const flightSeats = {};
+    const selectedFlightsContainer = document.getElementById('selected-flights');
+    const selectedOutbound = document.getElementById('selected-outbound');
+    const selectedInbound = document.getElementById('selected-inbound');
+    const inboundSection = document.querySelector('.card:nth-of-type(2)');
 
-// Initialisation des vols avec 5 places disponibles pour l'exemple
-document.querySelectorAll('tr[data-type]').forEach(tr => {
-    const flightNumber = tr.querySelector('td:nth-child(2)').textContent;
-    flightSeats[flightNumber] = 5; // nombre de places dispo
-});
+    // Champs cachés du formulaire
+    const airlineInput = document.getElementById('airline');
+    const flightNumberInput = document.getElementById('flightNumber');
+    const amountInput = document.getElementById('amount');
 
-// Objet pour stocker les vols sélectionnés
-const selectedFlights = {
-    outbound: null,
-    inbound: null
-};
+    let totalAmount = 0;
+    let outboundAmount = 0;
+    let inboundAmount = 0;
 
-// Fonction pour mettre à jour l'affichage
-function updateSelectionDisplay() {
-    if (selectedFlights.outbound) {
-        selectedOutboundDiv.innerHTML = `<p>${selectedFlights.outbound.airline} - Vol ${selectedFlights.outbound.flightNumber} | ${selectedFlights.outbound.departure} → ${selectedFlights.outbound.arrival} | Prix: €${selectedFlights.outbound.price}</p>`;
-    } else {
-        selectedOutboundDiv.innerHTML = '<p>Aucun vol aller sélectionné</p>';
-    }
+    selectButtons.forEach(button => {
+        button.addEventListener('click', (e) => {
+            const row = e.target.closest('tr');
+            const type = row.dataset.type;
 
-    if (selectedFlights.inbound) {
-        selectedInboundDiv.innerHTML = `<p>${selectedFlights.inbound.airline} - Vol ${selectedFlights.inbound.flightNumber} | ${selectedFlights.inbound.departure} → ${selectedFlights.inbound.arrival} | Prix: €${selectedFlights.inbound.price}</p>`;
-    } else {
-        selectedInboundDiv.innerHTML = '<p>Aucun vol retour sélectionné</p>';
-    }
+            const airline = row.children[0].textContent.trim();
+            const flightNumber = row.children[1].textContent.trim();
+            const priceText = row.children[5].textContent.trim();
 
-    selectedFlightsDiv.style.display = selectedFlights.outbound || selectedFlights.inbound ? 'block' : 'none';
-}
+            // Nettoyage du prix "120€" → 120
+            const price = parseFloat(priceText.replace('€', '').replace(',', '.'));
 
-// Ajouter l'événement sur tous les boutons
-selectButtons.forEach(button => {
-    button.addEventListener('click', () => {
-        const tr = button.closest('tr');
-        const flightNumber = tr.querySelector('td:nth-child(2)').textContent;
-        const type = tr.getAttribute('data-type');
+            const flightInfo = `
+                <p>
+                    <strong>Compagnie :</strong> ${airline}<br>
+                    <strong>Vol :</strong> ${flightNumber}<br>
+                    <strong>Départ :</strong> ${row.children[2].innerHTML}<br>
+                    <strong>Arrivée :</strong> ${row.children[3].innerHTML}<br>
+                    <strong>Classe :</strong> ${row.children[4].textContent}<br>
+                    <strong>Prix :</strong> ${priceText}
+                </p>
+            `;
 
-        // Vérifier si places dispo
-        if (flightSeats[flightNumber] <= 0) {
-            alert('Ce vol est complet.');
-            return;
-        }
+            if (type === 'outbound') {
+                selectedOutbound.innerHTML = `<h3>Vol aller sélectionné</h3>${flightInfo}`;
+                outboundAmount = price;
 
-        // Récupérer infos du vol
-        const flightData = {
-            flightNumber: flightNumber,
-            airline: tr.querySelector('td:nth-child(1)').textContent,
-            departure: tr.querySelector('td:nth-child(3)').textContent,
-            arrival: tr.querySelector('td:nth-child(4)').textContent,
-            price: tr.querySelector('td:nth-child(5)').textContent
-        };
+                // Champs backend (OBLIGATOIRES)
+                airlineInput.value = airline;
+                flightNumberInput.value = flightNumber;
 
-        // Enregistrer la sélection
-        if (type === 'outbound') {
-            selectedFlights.outbound = flightData;
-        } else if (type === 'inbound') {
-            selectedFlights.inbound = flightData;
-        }
+            } else if (type === 'inbound') {
+                selectedInbound.innerHTML = `<h3>Vol retour sélectionné</h3>${flightInfo}`;
+                inboundAmount = price;
+            }
 
-        updateSelectionDisplay();
-    });
-});
+            // Total
+            totalAmount = outboundAmount + inboundAmount;
+            amountInput.value = totalAmount.toFixed(2);
 
-// Confirmer la réservation
-validateButton.addEventListener('click', () => {
-    if (!selectedFlights.outbound || !selectedFlights.inbound) {
-        alert('Veuillez sélectionner un vol aller et un vol retour.');
-        return;
-    }
+            document.getElementById('selected-total').innerHTML =
+                `<h2>Total : ${totalAmount.toFixed(2)} €</h2>`;
 
-    // Décrémenter le nombre de places
-    flightSeats[selectedFlights.outbound.flightNumber]--;
-    flightSeats[selectedFlights.inbound.flightNumber]--;
+            // Affichage section sélection
+            selectedFlightsContainer.style.display = 'block';
 
-    // Si un vol n'a plus de place, on désactive le bouton et affiche Complet
-    document.querySelectorAll('tr[data-type]').forEach(tr => {
-        const flightNumber = tr.querySelector('td:nth-child(2)').textContent;
-        const button = tr.querySelector('.select-flight');
+            // Réinitialise les boutons du même type
+            selectButtons.forEach(btn => {
+                const btnRow = btn.closest('tr');
+                if (btnRow.dataset.type === type) {
+                    btn.disabled = false;
+                    btn.classList.remove('btn-secondary');
+                    btn.classList.add('btn-primary');
+                }
+            });
 
-        if (flightSeats[flightNumber] <= 0) {
+            // Désactive bouton sélectionné
             button.disabled = true;
-            button.textContent = 'Complet';
             button.classList.remove('btn-primary');
             button.classList.add('btn-secondary');
-        }
+
+            // Scroll intelligent
+            if (type === 'outbound' && inboundSection) {
+                inboundSection.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                selectedFlightsContainer.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
     });
-
-    // Ici tu peux envoyer les données vers Symfony pour enregistrer en BDD
-    // Exemple :
-    // fetch('/booking/save', {
-    //     method: 'POST',
-    //     headers: { 'Content-Type': 'application/json' },
-    //     body: JSON.stringify(selectedFlights)
-    // }).then(...)
-
-    alert('Réservation confirmée !');
-    // Réinitialiser la sélection
-    selectedFlights.outbound = null;
-    selectedFlights.inbound = null;
-    updateSelectionDisplay();
 });

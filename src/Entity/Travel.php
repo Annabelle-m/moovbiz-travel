@@ -26,8 +26,8 @@ class Travel
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $dateDeparture = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTime $dateReturn = null;
+   #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+private ?\DateTime $dateReturn = null;
 
     #[ORM\Column(length: 100)]
     private ?string $airline = null;

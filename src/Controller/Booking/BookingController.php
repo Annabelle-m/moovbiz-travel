@@ -3,6 +3,7 @@
 namespace App\Controller\Booking;
 
 use App\Entity\Booking;
+use App\Entity\Travel;
 use App\Enum\Status;
 use App\Service\FlightSimulation;
 use Doctrine\ORM\EntityManagerInterface;
@@ -58,7 +59,6 @@ class BookingController extends AbstractController
             ['departureDate' => 'DESC']
         );
 
-        // ===== Rendu du template avec toutes les données =====
         return $this->render('booking/booking_list.html.twig', [
             'upcomingBookings' => $upcomingBookings,
             'pastBookings' => $pastBookings,
@@ -86,62 +86,142 @@ class BookingController extends AbstractController
         ]);
     }
 
-   #[Route('/results', name: 'booking_results', methods: ['GET', 'POST'])]
-public function results(Request $request, FlightSimulation $flightSimulation): Response
-{
-    if ($request->isMethod('POST')) {
-        // Récupération des données du formulaire
-        $tripType = $request->request->get('trip_type', 'roundtrip');
-        $departure = $request->request->get('origin', 'Paris');
-        $arrival = $request->request->get('arrival', 'Londres');
-        $departureDate = $request->request->get('date_departure', (new \DateTime())->format('Y-m-d'));
-        $returnDate = $request->request->get('date_return', (new \DateTime())->modify('+1 day')->format('Y-m-d'));
-        $travelClass = $request->request->get('travel_class', 'economy');
+    #[Route('/results', name: 'booking_results', methods: ['GET', 'POST'])]
+    public function results(Request $request, FlightSimulation $flightSimulation): Response
+    {
+        if ($request->isMethod('POST')) {
+            // Récupération des données du formulaire
+            $tripType = $request->request->get('trip_type', 'roundtrip');
+            $departure = $request->request->get('origin', 'Paris');
+            $arrival = $request->request->get('arrival', 'Londres');
+            $departureDate = $request->request->get('date_departure', (new \DateTime())->format('Y-m-d'));
+            $returnDate = $request->request->get('date_return', '');
+            $travelClass = $request->request->get('travel_class', 'economy');
 
-        // --- POUR TEST si FlightSimulation ne renvoie rien ---
-        $flights = $flightSimulation->search($travelClass);
-        if (empty($flights['outbounds'])) {
-            $flights = [
-                'outbounds' => [
-                    [
-                        'airline' => 'AirTest',
-                        'flightNumber' => 'AT123',
-                        'departureTime' => '10:00',
-                        'arrivalTime' => '12:00',
-                        'price' => '150€'
+            // Simulation des vols
+            $flights = $flightSimulation->search($travelClass);
+            if (empty($flights['outbounds'])) {
+                $flights = [
+                    'outbounds' => [
+                        [
+                            'airline' => 'AirTest',
+                            'flightNumber' => 'AT123',
+                            'departureTime' => '10:00',
+                            'arrivalTime' => '12:00',
+                            'price' => '150€',
+                            'seatsAvailable' => 5
+                        ]
+                    ],
+                    'inbounds' => [
+                        [
+                            'airline' => 'AirTest',
+                            'flightNumber' => 'AT124',
+                            'returnTime' => '16:00',
+                            'arrivalReturnTime' => '18:00',
+                            'price' => '150€',
+                            'seatsAvailable' => 5
+                        ]
                     ]
-                ],
-                'inbounds' => [
-                    [
-                        'airline' => 'AirTest',
-                        'flightNumber' => 'AT124',
-                        'returnTime' => '16:00',
-                        'arrivalReturnTime' => '18:00',
-                        'price' => '150€'
-                    ]
-                ]
+                ];
+            }
+
+            $searchData = [
+                'tripType' => $tripType,
+                'departure' => $departure,
+                'arrival' => $arrival,
+                'departureDate' => new \DateTime($departureDate),
+                'returnDate' => $tripType === 'roundtrip' && $returnDate ? new \DateTime($returnDate) : null,
+                'travelClass' => $travelClass,
             ];
+
+            return $this->render('booking/booking_results.html.twig', [
+                'search' => $searchData,
+                'outbounds' => $flights['outbounds'],
+                'inbounds' => $tripType === 'roundtrip' ? $flights['inbounds'] : [],
+                'upcomingBookings' => [],
+            ]);
         }
 
-        // Prépare les données pour Twig
-        $searchData = [
-            'tripType' => $tripType,
-            'departure' => $departure,
-            'arrival' => $arrival,
-            'departureDate' => new \DateTime($departureDate),
-            'returnDate' => $tripType === 'roundtrip' ? new \DateTime($returnDate) : null,
-            'travelClass' => $travelClass,
-        ];
-
-        return $this->render('booking/booking_results.html.twig', [
-            'search' => $searchData,
-            'outbounds' => $flights['outbounds'],
-            'inbounds' => $tripType === 'roundtrip' ? $flights['inbounds'] : [],
-            'upcomingBookings' => [],
-        ]);
+        return $this->redirectToRoute('new_booking_request');
     }
 
-    // Si accès direct via GET, on renvoie au formulaire
-    return $this->redirectToRoute('new_booking_request');
-}
+    #[Route('/confirm', name: 'booking_confirm', methods: ['POST'])]
+    public function confirmBooking(Request $request, EntityManagerInterface $em): Response
+    {
+        $user = $this->getUser();
+        if (!$user) {
+            throw $this->createAccessDeniedException();
+        }
+
+        // === DONNÉES OBLIGATOIRES ===
+        $origin = $request->request->get('origin');
+        $destination = $request->request->get('destination');
+        $departureDate = $request->request->get('departureDate');
+        $returnDate = $request->request->get('returnDate');
+        $airline = $request->request->get('airline');
+        $flightNumber = $request->request->get('flightNumber');
+        $travelClass = $request->request->get('travelClass');
+        $amount = $request->request->get('amount');
+
+        // 🔒 Vérification strict
+        if (!$origin || !$destination || !$departureDate || !$airline || !$flightNumber || !$travelClass || !$amount) {
+            throw new \RuntimeException('Données de réservation incomplètes');
+        }
+
+        // ======================
+        // ===== TRAVEL =====
+        // ======================
+        $travel = new Travel();
+        $travel->setUser($user);
+        $travel->setOrigin((string)$origin);
+        $travel->setDestination((string)$destination);
+        $travel->setDateDeparture(new \DateTime($departureDate));
+
+        if (!empty($returnDate)) {
+            $travel->setDateReturn(new \DateTime($returnDate));
+        }
+
+        $travel->setAirline((string)$airline);
+        $travel->setFlightNumber((string)$flightNumber);
+        $travel->setTravelClass((string)$travelClass);
+        $travel->setAmount((string)$amount);
+        $travel->setCreatedAt(new \DateTimeImmutable());
+        $travel->setUpdatedAt(new \DateTimeImmutable());
+
+        // ===== STATUS SELON ROLE =====
+        if ($this->isGranted('ROLE_CONSULTANT')) {
+            $travel->setStatus(Status::PENDING);
+        } else {
+            $travel->setStatus(Status::APPROVED);
+        }
+
+        $em->persist($travel);
+
+        // ======================
+        // ===== BOOKING =====
+        // ======================
+        $booking = new Booking();
+        $booking->setUser($user);
+        $booking->setTravel($travel);
+        $booking->setDepartureDate(new \DateTimeImmutable($departureDate));
+
+        if (!empty($returnDate)) {
+            $booking->setReturnDate(new \DateTimeImmutable($returnDate));
+        }
+
+        $booking->setAirline((string)$airline);
+        $booking->setFlightNumber((string)$flightNumber);
+        $booking->setTravelClass((string)$travelClass);
+        $booking->setAmount((string)$amount);
+        $booking->setStatus($travel->getStatus());
+        $booking->setCreatedAt(new \DateTimeImmutable());
+        $booking->setUpdatedAt(new \DateTimeImmutable());
+
+        $em->persist($booking);
+        $em->flush();
+
+        $this->addFlash('success', 'Réservation enregistrée avec succès');
+
+        return $this->redirectToRoute('booking_list');
+    }
 }

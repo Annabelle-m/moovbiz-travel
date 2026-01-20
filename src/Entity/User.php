@@ -45,11 +45,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $city = null;
 
-    #[ORM\Column(type: "json")]
+    #[ORM\Column(type: 'json')]
     private array $roles = [];
 
     #[ORM\Column(type: 'float')]
-    private float $budget = 0; // valeur par défaut
+    private float $budget = 0;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
@@ -57,45 +57,33 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    #[ORM\Column(type: "boolean")]
-    private bool $isActive = false; // validation admin
+    #[ORM\Column(type: 'boolean')]
+    private bool $isActive = false;
 
-    #[ORM\Column(type: 'string', length: 64, nullable: true)]
+    #[ORM\Column(length: 64, nullable: true)]
     private ?string $resetToken = null;
 
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $resetTokenExpiresAt = null;
 
-
-    /**
-     * @var Collection<int, Expense>
-     */
-    #[ORM\OneToMany(targetEntity: Expense::class, mappedBy: 'user')]
+    #[ORM\OneToMany(mappedBy: 'user', targetEntity: Expense::class)]
     private Collection $expenses;
 
-    /**
-     * @var Collection<int, Policy>
-     */
-    #[ORM\OneToMany(targetEntity: Policy::class, mappedBy: 'user')]
+    #[ORM\OneToMany(mappedBy: 'user', targetEntity: Policy::class)]
     private Collection $policies;
 
-    /**
-     * @var Collection<int, Request>
-     */
-    #[ORM\OneToMany(targetEntity: TravelRequest::class, mappedBy: 'user')]
+    #[ORM\OneToMany(mappedBy: 'user', targetEntity: TravelRequest::class)]
     private Collection $requests;
 
-    /**
-     * @var Collection<int, Travel>
-     */
-    #[ORM\OneToMany(targetEntity: Travel::class, mappedBy: 'user')]
+    #[ORM\OneToMany(mappedBy: 'user', targetEntity: Travel::class)]
     private Collection $travels;
 
-    /**
-     * @var Collection<int, Booking>
-     */
-    #[ORM\OneToMany(targetEntity: Booking::class, mappedBy: 'user')]
+    #[ORM\OneToMany(mappedBy: 'user', targetEntity: Booking::class)]
     private Collection $bookings;
+
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?User $referentAdmin = null;
 
     public function __construct()
     {
@@ -108,20 +96,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->updatedAt = new \DateTimeImmutable();
     }
 
-    // ===== AUTHENTIFICATION =====
+    // ================= AUTH =================
+
     public function getUserIdentifier(): string
     {
-        return (string)$this->email;
+        return (string) $this->email;
     }
 
     public function getRoles(): array
     {
         $roles = $this->roles;
-
-        // Rôle USER par défaut
-        if (!in_array('ROLE_USER', $roles, true)) {
-            $roles[] = 'ROLE_USER';
-        }
+        $roles[] = 'ROLE_USER';
 
         return array_unique($roles);
     }
@@ -134,7 +119,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getPassword(): string
     {
-        return (string)$this->password;
+        return (string) $this->password;
     }
 
     public function setPassword(string $password): self
@@ -143,12 +128,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function eraseCredentials()
+    public function eraseCredentials(): void
     {
-        // effacer des données sensibles si nécessaire
     }
 
-    public function IsActive(): bool
+    // ================= STATUS =================
+
+    public function isActive(): bool
     {
         return $this->isActive;
     }
@@ -159,8 +145,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    // ================= GETTERS / SETTERS =================
 
-    // ===== GETTERS & SETTERS =====
     public function getId(): ?int
     {
         return $this->id;
@@ -171,10 +157,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->firstName;
     }
 
-    public function setFirstName(string $firstName): static
+    public function setFirstName(string $firstName): self
     {
         $this->firstName = $firstName;
-
         return $this;
     }
 
@@ -183,10 +168,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->lastName;
     }
 
-    public function setLastName(string $lastName): static
+    public function setLastName(string $lastName): self
     {
         $this->lastName = $lastName;
-
         return $this;
     }
 
@@ -195,10 +179,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->birthDate;
     }
 
-    public function setBirthDate(\DateTime $birthDate): static
+    public function setBirthDate(\DateTime $birthDate): self
     {
         $this->birthDate = $birthDate;
-
         return $this;
     }
 
@@ -207,268 +190,47 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->email;
     }
 
-    public function setEmail(string $email): static
+    public function setEmail(string $email): self
     {
         $this->email = $email;
-
         return $this;
     }
 
-    public function getPhone(): ?int
+    public function getReferentAdmin(): ?User
     {
-        return $this->phone;
+        return $this->referentAdmin;
     }
 
-    public function setPhone(?int $phone): static
+    public function setReferentAdmin(?User $admin): self
     {
-        $this->phone = $phone;
-
+        $this->referentAdmin = $admin;
         return $this;
     }
 
-    public function getAddress(): ?string
-    {
-        return $this->address;
-    }
+    // ================= RELATIONS =================
 
-    public function setAddress(?string $address): static
-    {
-        $this->address = $address;
-
-        return $this;
-    }
-
-    public function getZipCode(): ?string
-    {
-        return $this->zipCode;
-    }
-
-    public function setZipCode(?string $zipCode): static
-    {
-        $this->zipCode = $zipCode;
-
-        return $this;
-    }
-
-    public function getCity(): ?string
-    {
-        return $this->city;
-    }
-
-    public function setCity(?string $city): static
-    {
-        $this->city = $city;
-
-        return $this;
-    }
-
-    public function getBudget(): ?float
-    {
-        return $this->budget;
-    }
-
-    public function setBudget(float $budget): static
-    {
-        $this->budget = $budget;
-
-        return $this;
-    }
-
-    public function getCreatedAt(): ?\DateTimeImmutable
-    {
-        return $this->createdAt;
-    }
-
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
-    {
-        $this->createdAt = $createdAt;
-
-        return $this;
-    }
-
-    public function getUpdatedAt(): ?\DateTimeImmutable
-    {
-        return $this->updatedAt;
-    }
-
-    public function setUpdatedAt(\DateTimeImmutable $updatedAt): static
-    {
-        $this->updatedAt = $updatedAt;
-
-        return $this;
-    }
-
-    // Token
-    public function getResetToken(): ?string
-    {
-        return $this->resetToken;
-    }
-
-    public function setResetToken(?string $resetToken): self
-    {
-        $this->resetToken = $resetToken;
-        return $this;
-    }
-
-    // Expiration
-    public function getResetTokenExpiresAt(): ?\DateTimeInterface
-    {
-        return $this->resetTokenExpiresAt;
-    }
-
-    public function setResetTokenExpiresAt(?\DateTimeInterface $expiresAt): self
-    {
-        $this->resetTokenExpiresAt = $expiresAt;
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Expense>
-     */
+    /** @return Collection<int, Expense> */
     public function getExpenses(): Collection
     {
         return $this->expenses;
     }
 
-    public function addExpense(Expense $expense): static
+    public function addExpense(Expense $expense): self
     {
         if (!$this->expenses->contains($expense)) {
             $this->expenses->add($expense);
             $expense->setUser($this);
         }
-
         return $this;
     }
 
-    public function removeExpense(Expense $expense): static
+    public function removeExpense(Expense $expense): self
     {
         if ($this->expenses->removeElement($expense)) {
-            // set the owning side to null (unless already changed)
             if ($expense->getUser() === $this) {
                 $expense->setUser(null);
             }
         }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Policy>
-     */
-    public function getPolicies(): Collection
-    {
-        return $this->policies;
-    }
-
-    public function addPolicy(Policy $policy): static
-    {
-        if (!$this->policies->contains($policy)) {
-            $this->policies->add($policy);
-            $policy->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removePolicy(Policy $policy): static
-    {
-        if ($this->policies->removeElement($policy)) {
-            // set the owning side to null (unless already changed)
-            if ($policy->getUser() === $this) {
-                $policy->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Request>
-     */
-    public function getRequests(): Collection
-    {
-        return $this->requests;
-    }
-
-    public function addRequest(TravelRequest $request): static
-    {
-        if (!$this->requests->contains($request)) {
-            $this->requests->add($request);
-            $request->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeRequest(TravelRequest $request): static
-    {
-        if ($this->requests->removeElement($request)) {
-            // set the owning side to null (unless already changed)
-            if ($request->getUser() === $this) {
-                $request->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Travel>
-     */
-    public function getTravels(): Collection
-    {
-        return $this->travels;
-    }
-
-    public function addTravel(Travel $travel): static
-    {
-        if (!$this->travels->contains($travel)) {
-            $this->travels->add($travel);
-            $travel->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeTravel(Travel $travel): static
-    {
-        if ($this->travels->removeElement($travel)) {
-            // set the owning side to null (unless already changed)
-            if ($travel->getUser() === $this) {
-                $travel->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Booking>
-     */
-    public function getBookings(): Collection
-    {
-        return $this->bookings;
-    }
-
-    public function addBooking(Booking $booking): static
-    {
-        if (!$this->bookings->contains($booking)) {
-            $this->bookings->add($booking);
-            $booking->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeBooking(Booking $booking): static
-    {
-        if ($this->bookings->removeElement($booking)) {
-            // set the owning side to null (unless already changed)
-            if ($booking->getUser() === $this) {
-                $booking->setUser(null);
-            }
-        }
-
         return $this;
     }
 }
