@@ -5,79 +5,84 @@
 
 {% block stylesheets %}
 	<link rel="stylesheet" href="{{ asset('css/register/register.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
 {% endblock %}
 
 
 {% block body %}
-<div class="auth-page">
+	<div class="auth-page">
 
-    <div class="auth-card">
-        <h1 class="auth-title">Créer un compte</h1>
+		<div class="auth-card">
+			<h1 class="auth-title">Créer un compte</h1>
 
-        {{ form_start(registrationForm, { attr: { class: 'form' } }) }}
+			{{ form_start(registrationForm, { attr: { class: 'form' } }) }}
 
-            <div class="field floating-field">
-                {{ form_widget(registrationForm.firstName, {
+			<div class="field floating-field">
+				{{ form_widget(registrationForm.firstName, {
                     attr: { placeholder: ' ', class: 'input' }
                 }) }}
-                {{ form_label(registrationForm.firstName) }}
-                {{ form_errors(registrationForm.firstName) }}
-            </div>
+				{{ form_label(registrationForm.firstName) }}
+				{{ form_errors(registrationForm.firstName) }}
+			</div>
 
-            <div class="field floating-field">
-                {{ form_widget(registrationForm.lastName, {
+			<div class="field floating-field">
+				{{ form_widget(registrationForm.lastName, {
                     attr: { placeholder: ' ', class: 'input' }
                 }) }}
-                {{ form_label(registrationForm.lastName) }}
-                {{ form_errors(registrationForm.lastName) }}
-            </div>
+				{{ form_label(registrationForm.lastName) }}
+				{{ form_errors(registrationForm.lastName) }}
+			</div>
 
-            <div class="field floating-field">
-                {{ form_widget(registrationForm.birthDate, {
+			<div class="field floating-field">
+				{{ form_widget(registrationForm.birthDate, {
                     attr: { placeholder: ' ', class: 'input' }
                 }) }}
-                {{ form_label(registrationForm.birthDate) }}
-                {{ form_errors(registrationForm.birthDate) }}
-            </div>
+				{{ form_label(registrationForm.birthDate) }}
+				{{ form_errors(registrationForm.birthDate) }}
+			</div>
 
-            <div class="field floating-field">
-                {{ form_widget(registrationForm.email, {
+			<div class="field floating-field">
+				{{ form_widget(registrationForm.email, {
                     attr: { placeholder: ' ', class: 'input' }
                 }) }}
-                {{ form_label(registrationForm.email) }}
-                {{ form_errors(registrationForm.email) }}
-            </div>
+				{{ form_label(registrationForm.email) }}
+				{{ form_errors(registrationForm.email) }}
+			</div>
 
-            <div class="field floating-field">
-                {{ form_widget(registrationForm.plainPassword.first, {
+			<div class="field floating-field">
+				{{ form_widget(registrationForm.plainPassword.first, {
                     attr: { placeholder: ' ', class: 'input' }
                 }) }}
-                {{ form_label(registrationForm.plainPassword.first) }}
-                {{ form_errors(registrationForm.plainPassword.first) }}
-            </div>
+				{{ form_label(registrationForm.plainPassword.first) }}
+				{{ form_errors(registrationForm.plainPassword.first) }}
+			</div>
 
-            <div class="field floating-field">
-                {{ form_widget(registrationForm.plainPassword.second, {
+			<div class="field floating-field">
+				{{ form_widget(registrationForm.plainPassword.second, {
                     attr: { placeholder: ' ', class: 'input' }
                 }) }}
-                {{ form_label(registrationForm.plainPassword.second) }}
-                {{ form_errors(registrationForm.plainPassword.second) }}
-            </div>
+				{{ form_label(registrationForm.plainPassword.second) }}
+				{{ form_errors(registrationForm.plainPassword.second) }}
+			</div>
 
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">
-                    S’inscrire
-                </button>
-            </div>
+			<div class="form-actions">
+				<button type="submit" class="btn btn-primary">
+					S’inscrire
+				</button>
+			</div>
 
-        {{ form_end(registrationForm) }}
+			{{ form_end(registrationForm) }}
 
-        <p class="auth-footer">
-            Déjà un compte ?
-            <a href="{{ path('app_login') }}">Connectez-vous ici</a>
-        </p>
-    </div>
+			<p class="auth-footer">
+				Déjà un compte ?
+				<a href="{{ path('app_login') }}">Connectez-vous ici</a>
+			</p>
 
-</div>
-{% endblock %}
+			<p class="auth-footer">
+				<a href="{{ path('app_login') }}">Retour à la page d'accueil</a>
+			</p>
+
+
+		</div>
+
+	{% endblock %}

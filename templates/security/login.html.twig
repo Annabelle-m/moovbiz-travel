@@ -56,12 +56,26 @@
 				</button>
 
 				<div class="forgot-password">
-					<a href="#" >
+					<a href="#">
 						Mot de passe oublié ?
 					</a>
 				</div>
 
-			</form>
+
+			</form><br>
+
+			<p class="auth-footer">
+				Vous n'avez pas de compte ?
+				<a href="{{ path('app_register') }}">Connectez-vous ici</a>
+			</p>
+			<p class="auth-footer">
+				<a href="{{ path('app_home') }}">
+					Retour à la page d'accueil
+				</a>
+			</p>
 		</div>
+
 	</div>
+
+
 {% endblock %}
