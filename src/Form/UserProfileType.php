@@ -17,7 +17,6 @@ class UserProfileType extends AbstractType
         $builder
             ->add('phone', TextType::class, [
                 'label' => 'Téléphone',
-                'data' => '0' . $builder->getData()->getPhone(), // ajoute le zéro au début
             ])
             ->add('address', TextType::class, [
                 'label' => 'Adresse :',

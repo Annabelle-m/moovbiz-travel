@@ -50,6 +50,9 @@ private ?\DateTime $dateReturn = null;
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
+    #[ORM\Column(type: Types::INTEGER)]
+private ?int $seatsAvailable = 5;
+
     /**
      * @var Collection<int, Request>
      */
@@ -209,6 +212,23 @@ private ?\DateTime $dateReturn = null;
 
         return $this;
     }
+    
+    public function getSeatsAvailable(): ?int
+{
+    return $this->seatsAvailable;
+}
+
+public function setSeatsAvailable(int $seats): static
+{
+    $this->seatsAvailable = $seats;
+    return $this;
+}
+
+public function decrementSeats(int $count = 1): static
+{
+    $this->seatsAvailable = max(0, $this->seatsAvailable - $count);
+    return $this;
+}
 
     /**
      * @return Collection<int, Request>

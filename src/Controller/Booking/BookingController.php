@@ -163,7 +163,7 @@ class BookingController extends AbstractController
         $travelClass = $request->request->get('travelClass');
         $amount = $request->request->get('amount');
 
-        // 🔒 Vérification strict
+        // Vérification strict
         if (!$origin || !$destination || !$departureDate || !$airline || !$flightNumber || !$travelClass || !$amount) {
             throw new \RuntimeException('Données de réservation incomplètes');
         }
@@ -217,11 +217,33 @@ class BookingController extends AbstractController
         $booking->setCreatedAt(new \DateTimeImmutable());
         $booking->setUpdatedAt(new \DateTimeImmutable());
 
+        // Décrémentation des places
+        if ($travel->getSeatsAvailable() > 0) {
+            $travel->decrementSeats(1);
+        }
+
         $em->persist($booking);
         $em->flush();
 
         $this->addFlash('success', 'Réservation enregistrée avec succès');
 
-        return $this->redirectToRoute('booking_list');
+        return $this->redirectToRoute('booking_confirmation', [
+            'id' => $booking->getId(),
+        ]);
+    }
+
+    #[Route('/booking/{id}/confirmation', name: 'booking_confirmation')]
+    public function bookingConfirmation(
+        Booking $booking,
+        EntityManagerInterface $em
+    ): Response {
+        // Optionnel : sécurité
+        if ($booking->getUser() !== $this->getUser()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $this->render('booking/booking_confirmation.html.twig', [
+            'booking' => $booking,
+        ]);
     }
 }

@@ -16,7 +16,7 @@ class FlightSimulation
             ['airline'=>'Air Demo','flightNumber'=>'AD102','departureTime'=>'12:00','arrivalTime'=>'13:30','price'=>'140€','travelClass'=>'Économique','seatsAvailable'=>0],
             ['airline'=>'Air Demo','flightNumber'=>'AD103','departureTime'=>'14:00','arrivalTime'=>'16:00','price'=>'150€','travelClass'=>'Économique','seatsAvailable'=>3],
             ['airline'=>'Air Demo','flightNumber'=>'AD104','departureTime'=>'16:00','arrivalTime'=>'18:00','price'=>'130€','travelClass'=>'Économique','seatsAvailable'=>0],
-            ['airline'=>'Air Demo','flightNumber'=>'AD105','departureTime'=>'18:00','arrivalTime'=>'20:00','price'=>'160€','travelClass'=>'Économique','seatsAvailable'=>5],
+            ['airline'=>'Air Demo','flightNumber'=>'AD105','departureTime'=>'18:00','arrivalTime'=>'20:00','price'=>'160€','travelClass'=>'Économique','seatsAvailable'=>1],
 
             ['airline'=>'Premium Air','flightNumber'=>'PA201','departureTime'=>'10:30','arrivalTime'=>'11:30','price'=>'620€','travelClass'=>'Premium','seatsAvailable'=>2],
             ['airline'=>'Premium Air','flightNumber'=>'PA202','departureTime'=>'12:30','arrivalTime'=>'14:00','price'=>'540€','travelClass'=>'Premium','seatsAvailable'=>0],
@@ -39,7 +39,7 @@ class FlightSimulation
             ['airline'=>'SkyFly','flightNumber'=>'SF102','returnTime'=>'23:00','arrivalReturnTime'=>'00:30','price'=>'135€','travelClass'=>'Économique','seatsAvailable'=>0],
             ['airline'=>'SkyFly','flightNumber'=>'SF103','returnTime'=>'20:00','arrivalReturnTime'=>'21:30','price'=>'140€','travelClass'=>'Économique','seatsAvailable'=>5],
             ['airline'=>'SkyFly','flightNumber'=>'SF104','returnTime'=>'22:30','arrivalReturnTime'=>'23:30','price'=>'130€','travelClass'=>'Économique','seatsAvailable'=>0],
-            ['airline'=>'SkyFly','flightNumber'=>'SF105','returnTime'=>'19:00','arrivalReturnTime'=>'20:00','price'=>'150€','travelClass'=>'Économique','seatsAvailable'=>5],
+            ['airline'=>'SkyFly','flightNumber'=>'SF105','returnTime'=>'19:00','arrivalReturnTime'=>'20:00','price'=>'150€','travelClass'=>'Économique','seatsAvailable'=>1],
 
             ['airline'=>'AirLux','flightNumber'=>'AL201','returnTime'=>'21:30','arrivalReturnTime'=>'22:30','price'=>'625€','travelClass'=>'Premium','seatsAvailable'=>0],
             ['airline'=>'AirLux','flightNumber'=>'AL202','returnTime'=>'23:30','arrivalReturnTime'=>'00:45','price'=>'545€','travelClass'=>'Premium','seatsAvailable'=>5],

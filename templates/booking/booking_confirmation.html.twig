@@ -8,45 +8,59 @@
 {% endblock %}
 
 {% block dashboard_main %}
-<div class="container">
+<div class="container booking-confirmation">
+
     <h1>Confirmation de réservation</h1>
 
-    <form action="{{ path('booking_save') }}" method="POST">
+    <div class="card">
 
-        <div class="flight-card">
-            <h3>Vol Aller</h3>
-            <p>{{ outbound.airline }} - Vol {{ outbound.flightNumber }} | {{ outbound.departure }} → {{ outbound.arrival }} | Date: {{ outbound.date|date('Y-m-d') }} | Prix: €{{ outbound.price }}</p>
+        <h3>Détails du vol</h3>
 
-            <div class="seat-selection">
-                {% for i in 1..outbound.totalSeats %}
-                    {% set occupied = i in outbound.occupiedSeats %}
-                    <input type="radio" id="outbound-seat-{{ i }}" name="outboundSeat" value="{{ i }}" {% if occupied %}disabled{% endif %}>
-                    <label for="outbound-seat-{{ i }}" class="seat {% if occupied %}occupied{% endif %}">{{ i }}</label>
-                {% endfor %}
-            </div>
-        </div>
+        <p>
+            <strong>Compagnie :</strong> {{ booking.airline }}
+        </p>
 
-        <div class="flight-card">
-            <h3>Vol Retour</h3>
-            <p>{{ inbound.airline }} - Vol {{ inbound.flightNumber }} | {{ inbound.departure }} → {{ inbound.arrival }} | Date: {{ inbound.date|date('Y-m-d') }} | Prix: €{{ inbound.price }}</p>
+        <p>
+            <strong>Numéro de vol :</strong> {{ booking.flightNumber }}
+        </p>
 
-            <div class="seat-selection">
-                {% for i in 1..inbound.totalSeats %}
-                    {% set occupied = i in inbound.occupiedSeats %}
-                    <input type="radio" id="inbound-seat-{{ i }}" name="inboundSeat" value="{{ i }}" {% if occupied %}disabled{% endif %}>
-                    <label for="inbound-seat-{{ i }}" class="seat {% if occupied %}occupied{% endif %}">{{ i }}</label>
-                {% endfor %}
-            </div>
-        </div>
+        <p>
+            <strong>Date de départ :</strong>
+            {{ booking.departureDate|date('d/m/Y') }}
+        </p>
 
-        <input type="hidden" name="outboundFlight" value="{{ outbound.flightNumber }}">
-        <input type="hidden" name="inboundFlight" value="{{ inbound.flightNumber }}">
+        <p>
+            <strong>Date de retour :</strong>
+            {{ booking.returnDate|date('d/m/Y') }}
+        </p>
 
-        <button type="submit">Confirmer la réservation</button>
+        <p>
+            <strong>Classe :</strong> {{ booking.travelClass }}
+        </p>
+
+        <p>
+            <strong>Montant :</strong> {{ booking.amount }} €
+        </p>
+
+        <p>
+            <strong>Statut :</strong> {{ booking.status.value }}
+        </p>
+
+    </div>
+
+    <form method="post">
+        <input type="hidden" name="booking_id" value="{{ booking.id }}">
+
+        <button type="submit" class="btn btn-primary mt-4">
+            Confirmer la réservation
+        </button>
     </form>
 
     {% if message is defined %}
-        <div class="confirmation-msg">{{ message }}</div>
+        <div class="confirmation-msg mt-3">
+            {{ message }}
+        </div>
     {% endif %}
+
 </div>
 {% endblock %}
