@@ -95,8 +95,9 @@
                                 {{ booking.travel.destination }} - {{ booking.returnDate|date('d M Y') }}
                             </td>
                             <td class="status-cell" data-status="{{ booking.status.value }}">
-                                <span class="reservation-status {{ booking.status.value }}">
-                                    {{ booking.status.getFrenchTranslation() }}
+                                <a href="{{ path('booking_confirmation', {'id': booking.id}) }}" class="reservation-status {{ booking.status.value }}">
+                        {{ booking.status.getFrenchTranslation() }}
+                    </a>
                                 </span>
                             </td>
                         </tr>

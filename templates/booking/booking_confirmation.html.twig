@@ -1,6 +1,6 @@
 {% extends 'dashboard/consultant/dashboard_layout.html.twig' %}
 
-{% block title %}Confirmation de réservation{% endblock %}
+{% block title %}Détail de réservation{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -10,7 +10,7 @@
 {% block dashboard_main %}
 <div class="container booking-confirmation">
 
-    <h1>Confirmation de réservation</h1>
+    <h1>Confirmation de votre demande de réservation</h1>
 
     <div class="card">
 
@@ -46,15 +46,19 @@
             <strong>Statut :</strong> {{ booking.status.value }}
         </p>
 
+        {# ===== BOUTON CONFIRMER POUR ROLE_ADMIN ===== #}
+        {% if is_granted('ROLE_ADMIN') %}
+            <form method="post">
+                <input type="hidden" name="booking_id" value="{{ booking.id }}">
+
+                <button type="submit" class="btn btn-primary mt-4">
+                    Confirmer la réservation
+                </button>
+            </form>
+        {% endif %}
+
+
     </div>
-
-    <form method="post">
-        <input type="hidden" name="booking_id" value="{{ booking.id }}">
-
-        <button type="submit" class="btn btn-primary mt-4">
-            Confirmer la réservation
-        </button>
-    </form>
 
     {% if message is defined %}
         <div class="confirmation-msg mt-3">
@@ -63,4 +67,15 @@
     {% endif %}
 
 </div>
+
+        {# ===== LIEN RETOUR ===== #}
+        <div class="mt-3">
+            <a href="{{ path('booking_list') }}" >
+                Retour à mes réservations
+            </a>
+            <br>
+            <a href="{{ path('consultant_dashboard') }}" >
+                Retour à mon tableau de bord
+            </a>
+        </div>
 {% endblock %}

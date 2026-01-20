@@ -26,19 +26,19 @@
 <div class="reservation-toggle-switch">
     <div class="toggle-container">
         <div class="toggle-labels">
-<span id="upcoming-btn" class="toggle-label active" data-target="upcoming-reservations"
-      data-src-default="{{ asset('images/icons/airplane-grey-sf.png') }}"
-      data-src-active="{{ asset('images/icons/airplane-sf.png') }}">
-    <img src="{{ asset('images/icons/airplane-sf.png') }}" alt="Avion" class="toggle-icon">
-    À VENIR
-</span>
+            <span id="upcoming-btn" class="toggle-label active" data-target="upcoming-reservations"
+                  data-src-default="{{ asset('images/icons/airplane-grey-sf.png') }}"
+                  data-src-active="{{ asset('images/icons/airplane-sf.png') }}">
+                <img src="{{ asset('images/icons/airplane-sf.png') }}" alt="Avion" class="toggle-icon">
+                À VENIR
+            </span>
 
-<span id="past-btn" class="toggle-label" data-target="past-reservations"
-      data-src-default="{{ asset('images/icons/horloge-grey-sf.png') }}"
-      data-src-active="{{ asset('images/icons/horloge-sf.png') }}">
-    <img src="{{ asset('images/icons/horloge-grey-sf.png') }}" alt="Horloge" class="toggle-icon">
-    PASSÉS
-</span>
+            <span id="past-btn" class="toggle-label" data-target="past-reservations"
+                  data-src-default="{{ asset('images/icons/horloge-grey-sf.png') }}"
+                  data-src-active="{{ asset('images/icons/horloge-sf.png') }}">
+                <img src="{{ asset('images/icons/horloge-grey-sf.png') }}" alt="Horloge" class="toggle-icon">
+                PASSÉS
+            </span>
         </div>
         <div class="toggle-slider"></div>
     </div>
@@ -77,9 +77,10 @@
                 <div class="travel-info">
                     <span class="travel-class">Classe {{ booking.travelClass }}</span>
                     <span class="reservation-price">{{ booking.amount }} €</span>
-                    <div class="reservation-status {{ booking.status.value }}">
+                    {# STATUT CLIQUABLE #}
+                    <a href="{{ path('booking_confirmation', {'id': booking.id}) }}" class="reservation-status {{ booking.status.value }}">
                         {{ booking.status.getFrenchTranslation() }}
-                    </div>
+                    </a>
                 </div>
             </div>
         </div>
@@ -111,9 +112,9 @@
                 <div class="travel-info">
                     <span class="travel-class">Classe {{ booking.travelClass }}</span>
                     <span class="reservation-price">{{ booking.amount }} €</span>
-                    <div class="reservation-status {{ booking.status.value }}">
+                    <a href="{{ path('booking_confirmation', {'id': booking.id}) }}" class="reservation-status {{ booking.status.value }}">
                         {{ booking.status.getFrenchTranslation() }}
-                    </div>
+                    </a>
                 </div>
             </div>
         </div>
@@ -126,8 +127,12 @@
         <span class="page-info">Page 1/1</span>
         <button class="next-page btn btn-primary">Suivant</button>
     </div>
-
 </div>
+        <div class="mt-3">
+            <a href="{{ path('consultant_dashboard') }}">
+                Retour à mon tableau de bord
+            </a>
+        </div>
 
 {# ===== SCRIPTS ===== #}
 <script src="{{ asset('js/pages/booking/bookingToogle.js') }}"></script>
