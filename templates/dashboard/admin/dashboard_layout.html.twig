@@ -5,13 +5,14 @@
 	{{ app.user.lastname|upper }}
 	{{ app.user.firstname|capitalize}}
 {% endblock %}
+
 {% block stylesheets %}
 	{{ parent() }}
 	<link rel="stylesheet" href="{{ asset('css/dashboard/dashboard.css') }}">
-	<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
 	<link rel="stylesheet" href="{{ asset('css/base/sort.css') }}">
 	<link rel="stylesheet" href="{{ asset('css/base/pagination.css') }}">
-
+	<link rel="stylesheet" href="{{ asset('css/base/responsive.css') }}">
 {% endblock %}
 
 
@@ -23,14 +24,14 @@
 		{# ================= HEADER ================= #}
 		<header class="dashboard-header">
 			<div class="header-left">
-				<a href="{{ path('consultant_dashboard') }}">
+				<a href="{{ path('admin_dashboard') }}">
 					<img src="{{ asset('images/logos/moovbiz-logo-sf.png') }}" alt="Logo du site" class="logo-img">
 				</a>
 			</div>
 
 			<div class="header-right">
 				<a href="{{ path('profile') }}" class="user-avatar">
-					<img src="{{ asset('images/avatars/avatar_homme4.png') }}" alt="Profil utilisateur">
+					<img src="{{ asset('images/avatars/avatar_femme2.png') }}" alt="Profil utilisateur">
 				</a>
 			</div>
 		</header>
@@ -110,7 +111,7 @@
 							</ul>
 						</li>
 						<li>
-							<a href="">Budget</a>
+							<a href="{{ path('profile') }}">Statistiques</a>
 						</li>
 
 						<li>

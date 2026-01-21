@@ -1,86 +1,121 @@
-{% extends 'base.html.twig' %}
+{% extends 'dashboard/admin/dashboard_layout.html.twig' %}
 
 {% block title %}
-	Dashboard –
+	Tableau de bord –
 	{{ app.user.lastname|upper }}
 	{{ app.user.firstname|capitalize}}
 {% endblock %}
 
-{% block body %}
-	<div class="dashboard-container">
 
-		{# ==== HEADER ===== #}
+{% block body %}
+<div
+		class="dashboard-container">
+
+		{# ================= HEADER ================= #}
 		<header class="dashboard-header">
-			<div class="logo">
-				<img src="{{ asset('images/logo.png') }}" alt="Logo du site">
+			<div class="header-left">
+				<a href="{{ path('consultant_dashboard') }}">
+					<img src="{{ asset('images/logos/moovbiz-logo-sf.png') }}" alt="Logo du site" class="logo-img">
+				</a>
 			</div>
 
-			<div class="user-profile">
-				<a href="">
-					<img src="{{ asset('images/user_avatar.png') }}" alt="Profil" class="avatar"/>
+			<div class="header-right">
+				<a href="{{ path('profile') }}" class="user-avatar">
+					<img src="{{ asset('images/avatars/avatar_femme2.png') }}" alt="Profil utilisateur">
 				</a>
 			</div>
 		</header>
 
-		{# ==== SIDEBAR ===== #}
-		<div class="dashboard-content">
+		{# ================= LAYOUT ================= #}
+		<div
+			class="dashboard-layout">
+
+			{# ============== SIDEBAR ================= #}
 			<aside class="sidebar">
-				<nav>
+				<nav class="sidebar-nav">
 					<ul class="menu">
+
+						<li>
+							<a href="{{ path('consultant_dashboard') }}">Tableau de bord</a>
+						</li>
 						<li class="menu-item">
-							<a href="#" class="menu-toggle">Profils</a>
+							<div class="menu-link-container">
+								<a href="{{ path('booking_list') }}" class="menu-link">Voyages</a>
+								<button class="submenu-toggle">▼</button>
+							</div>
 							<ul class="submenu">
 								<li>
-									<a href="">Mon profil</a>
+									<a href="{{ path('new_booking_request') }}">
+										Réserver
+									</a>
 								</li>
 								<li>
-									<a href="">Gestion des profils société</a>
+									<a href="{{ path('booking_list') }}">
+										Mes réservations
+									</a>
+									<a href="">
+										Toutes les réservations
+									</a>
 								</li>
 							</ul>
 						</li>
 						<li class="menu-item">
-							<a href="#" class="menu-toggle">Voyages</a>
+							<div class="menu-link-container">
+								<a href="" class="menu-link">Notes de frais</a>
+								<button class="submenu-toggle">▼</button>
+							</div>
 							<ul class="submenu">
 								<li>
-									<a href="">Réserver</a>
+									<a href="">
+										Demande de remboursement
+									</a>
 								</li>
 								<li>
-									<a href="">Mes réservations</a>
+									<a href="">
+										Mes demandes
+									</a>
 								</li>
 								<li>
-									<a href="">Gestion des réservations société</a>
+									<a href="">
+										Toutes les demandes
+									</a>
 								</li>
 							</ul>
 						</li>
 						<li class="menu-item">
-							<a href="#" class="menu-toggle">Notes de frais</a>
+							<div class="menu-link-container">
+								<a href="" class="menu-link">Profil</a>
+								<button class="submenu-toggle">▼</button>
+							</div>
 							<ul class="submenu">
 								<li>
-									<a href="">Les notes de frais à valider</a>
+									<a href="">
+										Mon profil
+									</a>
 								</li>
 								<li>
-									<a href="">Les notes de frais société</a>
+									<a href="">
+										Tous les profils
+									</a>
 								</li>
 							</ul>
 						</li>
 						<li>
-							<a href="">Budget</a>
+							<a href="{{ path('profile') }}">Statistiques</a>
 						</li>
-												<li>
-							<a href="">Statistiques</a>
-						</li>
+
 						<li>
 							<a href="{{ path('app_logout') }}">Déconnexion</a>
 						</li>
+
 					</ul>
 				</nav>
 			</aside>
-
-{% block dashboard_main %}
 	<h1>Bonjour
 		{{ app.user.lastname|upper }}
-		{{ app.user.firstname|capitalize }}
+		{{ app.user.firstname|capitalize }} 
 	</h1>
+	<h2>Profil Administrateur</h2>
 	<p class="text-secondary">Voici un aperçu de vos dépenses et de vos prochains déplacements</p>
 
 	<div
@@ -145,7 +180,7 @@
         </div>
     </div>
 
-	{{ dump(upcomingBookings) }}
+
     {% if upcomingBookings is not empty %}
         <div class="table-wrapper">
             <table class="table" id="bookings-table">
@@ -195,13 +230,11 @@
 	<script src="{{ asset('js/pages/dashboard/dashboardChart.js') }}"></script>
     <script src="{{ asset('js/pages/dashboard/dashboardControls.js') }}"></script>
 	<script src="{{ asset('js/pages/booking/bookingSort.js') }}"></script>
+	
 
 
 
 
 {% endblock %}
+	
 
-	</div>
-
-
-	{% endblock %}

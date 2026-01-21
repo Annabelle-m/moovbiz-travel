@@ -12,7 +12,7 @@ final class AdminDashboardController extends AbstractController
     #[Route('/admin/dashboard', name: 'admin_dashboard')]
     public function dashboard(BookingRepository $bookingRepository): Response
     {
-        //$this->denyAccessUnlessGranted('ROLE_ADMIN'); 
+        $this->denyAccessUnlessGranted('ROLE_ADMIN'); 
 
         $user = $this->getUser();
 
