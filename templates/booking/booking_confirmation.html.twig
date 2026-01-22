@@ -1,81 +1,80 @@
 {% extends 'dashboard/consultant/dashboard_layout.html.twig' %}
 
-{% block title %}Détail de réservation{% endblock %}
+{% block title %}Détail de réservation
+{% endblock %}
 
 {% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/booking/booking-confirmation.css') }}">
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/booking/booking-confirmation.css') }}">
 {% endblock %}
 
 {% block dashboard_main %}
-<div class="container booking-confirmation">
-
-    <h1>Confirmation de votre demande de réservation</h1>
-
-    <div class="card">
-
-        <h3>Détails du vol</h3>
-
-        <p>
-            <strong>Compagnie :</strong> {{ booking.airline }}
-        </p>
-
-        <p>
-            <strong>Numéro de vol :</strong> {{ booking.flightNumber }}
-        </p>
-
-        <p>
-            <strong>Date de départ :</strong>
-            {{ booking.departureDate|date('d/m/Y') }}
-        </p>
-
-        <p>
-            <strong>Date de retour :</strong>
-            {{ booking.returnDate|date('d/m/Y') }}
-        </p>
-
-        <p>
-            <strong>Classe :</strong> {{ booking.travelClass }}
-        </p>
-
-        <p>
-            <strong>Montant :</strong> {{ booking.amount }} €
-        </p>
-
-        <p>
-            <strong>Statut :</strong> {{ booking.status.value }}
-        </p>
-
-        {# ===== BOUTON CONFIRMER POUR ROLE_ADMIN ===== #}
-        {% if is_granted('ROLE_ADMIN') %}
-            <form method="post">
-                <input type="hidden" name="booking_id" value="{{ booking.id }}">
-
-                <button type="submit" class="btn btn-primary mt-4">
-                    Confirmer la réservation
-                </button>
-            </form>
-        {% endif %}
-
-
-    </div>
-
-    {% if message is defined %}
-        <div class="confirmation-msg mt-3">
-            {{ message }}
-        </div>
-    {% endif %}
-
-</div>
-
-        {# ===== LIEN RETOUR ===== #}
-        <div class="mt-3">
-            <a href="{{ path('booking_list') }}" >
-                Retour à mes réservations
-            </a>
+	<div class="container booking-confirmation">
+		<h1>Confirmation de votre demande de réservation</h1>
+		<div class="card">
+			<h2>Détails du vol</h2>
             <br>
-            <a href="{{ path('consultant_dashboard') }}" >
-                Retour à mon tableau de bord
-            </a>
-        </div>
+			<p>
+				<strong>Compagnie :</strong>
+				{{ booking.airline }}</p>
+			<p>
+				<strong>Numéro de vol :</strong>
+				{{ booking.flightNumber }}
+			</p>
+			<p>
+				<strong>Date de départ :</strong>
+				{{ booking.departureDate|date('d/m/Y') }}
+			</p>
+			<p>
+				<strong>Date de retour :</strong>
+				{{ booking.returnDate|date('d/m/Y') }}
+			</p>
+			<p>
+				<strong>Classe :</strong>
+				{{ booking.travelClass }}
+			</p>
+			<p>
+				<strong>Montant :</strong>
+				{{ booking.amount }}
+				€
+			</p>
+			<p>
+				<strong>Statut :</strong>
+				{{ booking.status.value }}
+			</p>
+
+			
+
+			{# ===== BOUTON CONFIRMER POUR ROLE_ADMIN ===== #}
+			{% if is_granted('ROLE_ADMIN') %}
+				<form method="post">
+					<input type="hidden" name="booking_id" value="{{ booking.id }}">
+
+					<button type="submit" class="btn btn-primary mt-4">
+						Confirmer la réservation
+					</button>
+				</form>
+			{% endif %}
+
+
+		</div>
+
+		{% if message is defined %}
+			<div class="confirmation-msg mt-3">
+				{{ message }}
+			</div>
+		{% endif %}
+
+	</div>
+
+	{# ===== LIEN RETOUR ===== #}
+	<div class="mt-3">
+		<a href="{{ path('booking_list') }}">
+			Retour à mes réservations
+		</a>
+		<br>
+		<a href="{{ path('consultant_dashboard') }}">
+			Retour à mon tableau de bord
+		</a>
+	</div>
 {% endblock %}

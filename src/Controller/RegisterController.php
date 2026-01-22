@@ -38,11 +38,16 @@ final class RegisterController extends AbstractController
             $user->setIsActive(false);
             $user->setBudget(0);
 
+            // ===== Ajouter l'admin référent par défaut (ID 52) =====
+            $adminReferent = $em->getRepository(User::class)->find(52);
+            if ($adminReferent) {
+                $user->setReferentAdmin($adminReferent);
+            }
+
             // Persister en base
             $em->persist($user);
             $em->flush();
 
-            // Redirection vers la page login
             return $this->redirectToRoute('app_login');
         }
 

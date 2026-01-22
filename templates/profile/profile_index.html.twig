@@ -42,6 +42,17 @@
 			<div class="profile-label">Email :</div>
 			<div class="profile-value">{{ app.user.email }}</div>
 		</div>
+		<div class="profile-row">
+			<div class="profile-label">Référent :</div>
+			<div class="profile-value">
+				{% if app.user.referentAdmin %}
+					{{ app.user.referentAdmin.lastName|upper }}
+					{{ app.user.referentAdmin.firstName|capitalize }}
+				{% else %}
+					Non défini
+				{% endif %}
+			</div>
+		</div>
 	</div>
 
 	<br><br>

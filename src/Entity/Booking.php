@@ -42,6 +42,8 @@ class Booking
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
+
+
     // ===== RELATIONS =====
     #[ORM\ManyToOne(inversedBy: 'bookings')]
     #[ORM\JoinColumn(nullable: false)]

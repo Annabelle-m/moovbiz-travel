@@ -21,15 +21,11 @@ class SecurityController extends AbstractController
                 return $this->redirectToRoute('admin_dashboard');
             }
 
-            if (in_array('ROLE_TRAVELER', $roles, true)) {
-                return $this->redirectToRoute('traveller_dashboard');
-            }
-
             if (in_array('ROLE_CONSULTANT', $roles, true)) {
                 return $this->redirectToRoute('consultant_dashboard');
             }
 
-            // Par défaut pour ROLE_USER ou autres
+            // Par défaut 
             return $this->redirectToRoute('app_home');
         }
 
@@ -39,10 +35,13 @@ class SecurityController extends AbstractController
         // Dernier email saisi par l'utilisateur
         $lastUsername = $authenticationUtils->getLastUsername();
 
-        // Affichage de la page de login (modal inclus)
+        // Message erreur affiché
+        $errorMessage = $error ? "Adresse Email et/ou mot de passe incorrect" : null;
+
+        
         return $this->render('security/login.html.twig', [
+            'errorMessage' => $errorMessage,
             'last_username' => $lastUsername,
-            'error' => $error,
         ]);
     }
 

@@ -102,7 +102,6 @@
 										<a href="{{ path('booking_confirmation', {'id': booking.id}) }}" class="reservation-status {{ booking.status.value }}">
 											{{ booking.status.getFrenchTranslation() }}
 										</a>
-
 									</td>
 								</tr>
 							{% endfor %}
@@ -115,7 +114,6 @@
 					<span id="pageInfo"></span>
 					<button id="nextPage" class="btn btn-primary">Suivant</button>
 				</div>
-
 
 			{% else %}
 				<p>Aucune réservation à venir.</p>
