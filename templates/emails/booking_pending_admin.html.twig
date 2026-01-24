@@ -8,8 +8,8 @@
 <ul>
     <li><strong>Client :</strong> {{ booking.user.firstName }} {{ booking.user.lastName }}</li>
     <li><strong>Email :</strong> {{ booking.user.email }}</li>
-    <li><strong>Ville de départ :</strong> {{ booking.origin }}</li>
-    <li><strong>Ville d'arrivée :</strong> {{ booking.destination }}</li>
+    <li><strong>Ville de départ :</li>
+    <li><strong>Ville d'arrivée :</li>
     <li><strong>Date de départ :</strong> {{ booking.departureDate|date('d/m/Y') }}</li>
     {% if booking.returnDate %}
         <li><strong>Date de retour :</strong> {{ booking.returnDate|date('d/m/Y') }}</li>
@@ -22,6 +22,6 @@
 </ul>
 
 <p>Merci de vous connecter à votre tableau de bord pour approuver ou refuser cette réservation :</p>
-<p><a href="{{ url('admin_booking_list') }}">Accéder au tableau de bord</a></p>
+<p><a href="{{ url('booking_list') }}">Accéder au tableau de bord</a></p>
 
 <p>Cordialement,<br>L'équipe MBT</p>
