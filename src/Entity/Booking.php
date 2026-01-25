@@ -15,6 +15,12 @@ class Booking
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column(length: 100)]
+    private ?string $destination = null;
+
+    #[ORM\Column(length: 100)]
+    private ?string $origin = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $departureDate = null;
 
@@ -49,15 +55,37 @@ class Booking
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
 
-    #[ORM\ManyToOne(inversedBy: 'bookings')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Travel $travel = null;
 
     // ===== GETTERS ET SETTERS =====
 
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getDestination(): ?string
+    {
+        return $this->destination;
+    }
+
+    public function setDestination(string $destination): static
+    {
+        $this->destination = $destination;
+
+        return $this;
+    }
+
+    public function getOrigin(): ?string
+    {
+        return $this->origin;
+    }
+
+
+    public function setOrigin(string $origin): static
+    {
+        $this->origin = $origin;
+
+        return $this;
     }
 
     public function getDepartureDate(): ?\DateTimeImmutable
@@ -170,14 +198,4 @@ class Booking
         return $this;
     }
 
-    public function getTravel(): ?Travel
-    {
-        return $this->travel;
-    }
-
-    public function setTravel(?Travel $travel): static
-    {
-        $this->travel = $travel;
-        return $this;
-    }
 }

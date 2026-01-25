@@ -1,116 +1,13 @@
 {% extends 'dashboard/admin/dashboard_layout.html.twig' %}
 
 {% block title %}
-	Tableau de bord –
+	Tableau de bord Admin –
 	{{ app.user.lastname|upper }}
-	{{ app.user.firstname|capitalize}}
+	{{ app.user.firstname|capitalize }}
 {% endblock %}
 
 
-{% block body %}
-<div
-		class="dashboard-container">
-
-		{# ================= HEADER ================= #}
-		<header class="dashboard-header">
-			<div class="header-left">
-				<a href="{{ path('consultant_dashboard') }}">
-					<img src="{{ asset('images/logos/moovbiz-logo-sf.png') }}" alt="Logo du site" class="logo-img">
-				</a>
-			</div>
-
-			<div class="header-right">
-				<a href="{{ path('profile') }}" class="user-avatar">
-					<img src="{{ asset('images/avatars/avatar_femme2.png') }}" alt="Profil utilisateur">
-				</a>
-			</div>
-		</header>
-
-		{# ================= LAYOUT ================= #}
-		<div
-			class="dashboard-layout">
-
-			{# ============== SIDEBAR ================= #}
-			<aside class="sidebar">
-				<nav class="sidebar-nav">
-					<ul class="menu">
-
-						<li>
-							<a href="{{ path('consultant_dashboard') }}">Tableau de bord</a>
-						</li>
-						<li class="menu-item">
-							<div class="menu-link-container">
-								<a href="{{ path('booking_list') }}" class="menu-link">Voyages</a>
-								<button class="submenu-toggle">▼</button>
-							</div>
-							<ul class="submenu">
-								<li>
-									<a href="{{ path('new_booking_request') }}">
-										Réserver
-									</a>
-								</li>
-								<li>
-									<a href="{{ path('booking_list') }}">
-										Mes réservations
-									</a>
-									<a href="">
-										Toutes les réservations
-									</a>
-								</li>
-							</ul>
-						</li>
-						<li class="menu-item">
-							<div class="menu-link-container">
-								<a href="" class="menu-link">Notes de frais</a>
-								<button class="submenu-toggle">▼</button>
-							</div>
-							<ul class="submenu">
-								<li>
-									<a href="">
-										Demande de remboursement
-									</a>
-								</li>
-								<li>
-									<a href="">
-										Mes demandes
-									</a>
-								</li>
-								<li>
-									<a href="">
-										Toutes les demandes
-									</a>
-								</li>
-							</ul>
-						</li>
-						<li class="menu-item">
-							<div class="menu-link-container">
-								<a href="" class="menu-link">Profil</a>
-								<button class="submenu-toggle">▼</button>
-							</div>
-							<ul class="submenu">
-								<li>
-									<a href="">
-										Mon profil
-									</a>
-								</li>
-								<li>
-									<a href="">
-										Tous les profils
-									</a>
-								</li>
-							</ul>
-						</li>
-						<li>
-							<a href="{{ path('profile') }}">Statistiques</a>
-						</li>
-
-						<li>
-							<a href="{{ path('app_logout') }}">Déconnexion</a>
-						</li>
-
-					</ul>
-				</nav>
-			</aside>
+{% block dashboard_main %}
 	<h1>Bonjour
 		{{ app.user.lastname|upper }}
 		{{ app.user.firstname|capitalize }} 
@@ -130,7 +27,7 @@
 				<div class="budget-card">
 					<div class="budget-info">
 						<p class="text-secondary">Dépenses effectuées / budget total</p>
-						<div class="budget-amount">8 200 € / 12 000 €</div>
+						<div class="budget-amount">12 350 € / 45 000 €</div>
 					</div>
 					<div class="budget-chart-container">
 						<canvas id="budgetChart"></canvas>
@@ -142,9 +39,9 @@
 
 				<div class="info-card">
 					<div class="card info-approved-booking">
-					<h2>Voyages Confirmés</h2>
+					<h2>Profil en attente</h2>
 						<a href="">
-							<img src="{{ asset('images/icons/check-2.png') }}" alt="Icone de confirmation">
+							<img src="{{ asset('images/icons/user_waiting.png') }}" alt="Icone d'utilisateur en attente">
 						</a>
 					</div>
 					<div class="card info-waiting-booking">

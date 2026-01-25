@@ -1,43 +1,41 @@
-/* ============================= */
-/*        TABLETTES & MOBILES    */
-/* ============================= */
-
-/* ----------------------------- */
-/*           TABLETTES           */
-/*        (max-width: 1024px)    */
-/* ----------------------------- */
-@media (max-width: 1024px) {
-
-    /* Header / Hero */
-    header {
-        padding: 50px 20px;
-    }
-
-    header h1 {
-        font-size: 2rem;
-    }
-
-    header p {
-        font-size: 1rem;
-    }
-
-    /* Navbar */
-    .navbar-nav .nav-link {
-        margin: 0 10px;
-    }
-
-    /* Lead image */
-    .lead-img {
-        width: 350px;
-    }
-}
-
 /* ----------------------------- */
 /*            MOBILES            */
 /*        (max-width: 767px)     */
 /* ----------------------------- */
 @media (max-width: 767px) {
+    /* ----------------------------- */
+    /* variable mobile              */
+    /* ----------------------------- */
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
 
+	.main-content {
+		padding: 16px;         
+		overflow-x: hidden;    
+	}
+
+    .btn {
+        height: 40px;
+        width: auto;
+        padding: 0 14px;
+        font-size: 14px;
+        border-radius: 18px;
+    }
+
+
+    	.card {
+		width: 100%;
+		margin-bottom: 16px;
+		border-radius: var(--radius-md);
+	}
+
+
+    /* ----------------------------- */
+    /* page d'accueil                */
+    /* ----------------------------- */
     /* Navbar */
     .navbar-brand img {
         height: 100px;
@@ -111,103 +109,143 @@
     /* ----------------------------- */
     /* Dashboard mobile              */
     /* ----------------------------- */
-    .dashboard-container {
-        flex-direction: column;
-    }
-
-    .dashboard-header {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 20px;
-    }
-
-    .dashboard-header .logo-img {
-        height: 60px;
+    .sidebar-toggle {
+        display: block;
     }
 
     .sidebar {
-        width: 100%;
-        display: flex;
-        overflow-x: auto;
-        padding: 10px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        z-index: 99998;
     }
 
-    .sidebar-nav .menu {
-        display: flex;
-        flex-direction: row;
-        gap: 15px;
-        list-style: none;
-        padding: 0;
-        margin: 0;
+    body.sidebar-open .sidebar {
+        transform: translateX(0);
     }
 
-    .sidebar-nav .menu li {
-        margin-bottom: 0;
+    .info-card {
+        gap: 12px;
     }
 
-    .sidebar-nav .menu a {
-        color: var(--primary);
-        text-decoration: none;
-        font-weight: 500;
+    .info-card img {
+        width: 40px;
+        height: 40px;
     }
 
-    .sidebar-nav .menu a:hover {
-        color: var(--secondary);
+    .info-card h2 {
+        display: none;
     }
 
-    .main-content {
-        padding: 20px;
-    }
+	/* Cache l’en-tête du tableau */
+	table thead {
+		display: none;
+	}
 
-    /* Réservation / cartes */
-    .reservation-card {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
+	/* Structure en cartes */
+	table,
+	tbody,
+	tr {
+		display: block;
+		width: 100%;
+        background-color: #fff;
+	}
 
-    .reservation-left,
-    .reservation-right {
-        flex: 1 1 100%;
-    }
+	tr {
+		background: #fff;
+		margin-bottom: 12px;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-light);
+		padding: 12px;
+	}
 
-    .reservation-right .travel-info {
-        flex-direction: column;
-        align-items: flex-start;
+	/* Cellules alignées à gauche */
+	td {
+		display: block;
+		padding: 6px 0;
+		border: none;
+		font-size: 14px;
+		text-align: left;     
+	}
+
+	/* SUPPRESSION DES LABELS (Départ / Retour / Statut) */
+	td::before {
+		display: none;
+	}
+
+	/* Statut aligné à gauche aussi */
+	.status-cell {
+		justify-content: flex-start;
+	}
+
+	/* Badge plus compact */
+	.reservation-status {
+		font-size: 12px;
+		padding: 6px 10px;
+		margin-top: 4px;
+	}
+    
+
+	/* Carte profil */
+	.profile-card {
+		padding: 16px;
+	}
+
+	/* Chaque ligne devient un bloc */
+	.profile-row {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+		margin-bottom: 16px;
+	}
+
+	/* Label */
+	.profile-label {
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--text-secondary);
+	}
+
+	/* Valeur */
+	.profile-value {
+		font-size: 15px;
+		color: var(--text-main);
+		word-break: break-word;
+	}
+
+
+    /* ----------------------------- */
+    /* Pagination mobile           */
+    /* ----------------------------- */
+    .pagination-controls {
         gap: 6px;
+        margin-top: 10px;
+        flex-wrap: nowrap;
     }
 
-    /* Toggle */
-    .reservation-toggle-switch {
-        max-width: 220px;
+    .pagination-controls button {
+        padding: 4px 8px;
+        /* TRÈS IMPORTANT */
+        font-size: 12px;
+        min-width: auto;
+        /* empêche les gros boutons */
+        height: 32px;
+        line-height: 1;
     }
 
-    .toggle-container {
-        height: 55px;
+    .pagination-controls span#pageInfo {
+        font-size: 11px;
     }
 
-    .toggle-labels {
-        font-size: 16px;
-    }
+
 }
 
-/* ----------------------------- */
-/*           EXTRA MOBILES        */
-/*       (max-width: 576px)       */
-/* ----------------------------- */
-@media (max-width: 576px) {
-    .auth-card {
-        padding: 40px 25px;
-    }
 
-    .lead-img {
-        width: 100%;
-        margin: 0 auto;
-    }
-
-    /* Footer */
-    footer p,
-    footer small {
-        text-align: center;
+@media (min-width: 769px) {
+    .sidebar-toggle {
+        display: none;
     }
 }

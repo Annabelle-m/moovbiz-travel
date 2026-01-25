@@ -30,10 +30,6 @@ class TravelRequest
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
 
-    #[ORM\ManyToOne(inversedBy: 'requests')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Travel $travel = null;
-
     public function getId(): ?int
     {
         return $this->id;
@@ -99,15 +95,4 @@ class TravelRequest
         return $this;
     }
 
-    public function getTravel(): ?Travel
-    {
-        return $this->travel;
-    }
-
-    public function setTravel(?Travel $travel): static
-    {
-        $this->travel = $travel;
-
-        return $this;
-    }
 }

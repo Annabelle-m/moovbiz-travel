@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   setupAutocomplete('origin', 'origin_list');
-  setupAutocomplete('arrival', 'arrival_list'); // =============================
+  setupAutocomplete('destination', 'destination_list'); // =============================
   // SUBMIT FORMULAIRE
   // =============================
 

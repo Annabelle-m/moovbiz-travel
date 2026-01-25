@@ -1,9 +1,9 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}
-	Dashboard –
+	Tableau de bord Admin –
 	{{ app.user.lastname|upper }}
-	{{ app.user.firstname|capitalize}}
+	{{ app.user.firstname|capitalize }}
 {% endblock %}
 
 {% block stylesheets %}
@@ -12,84 +12,82 @@
 	<link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
 	<link rel="stylesheet" href="{{ asset('css/base/sort.css') }}">
 	<link rel="stylesheet" href="{{ asset('css/base/pagination.css') }}">
-	<link rel="stylesheet" href="{{ asset('css/base/responsive.css') }}">
 {% endblock %}
 
-
 {% block body %}
-
 	<div
 		class="dashboard-container">
 
 		{# ================= HEADER ================= #}
-		<header class="dashboard-header">
-			<div class="header-left">
+		<header class="dashboard-header d-flex align-items-center justify-content-between px-3">
+			<div class="d-flex align-items-center gap-3">
 				<a href="{{ path('admin_dashboard') }}">
-					<img src="{{ asset('images/logos/moovbiz-logo-sf.png') }}" alt="Logo du site" class="logo-img">
+					<img src="{{ asset('images/logos/moovbiz-logo-sf.png') }}" class="logo-img" alt="Logo">
 				</a>
 			</div>
 
-			<div class="header-right">
-				<a href="{{ path('profile') }}" class="user-avatar">
-					<img src="{{ asset('images/avatars/avatar_femme2.png') }}" alt="Profil utilisateur">
-				</a>
-			</div>
+			<a href="{{ path('profile') }}" class="user-avatar">
+				<img src="{{ asset('images/avatars/avatar_homme4.png') }}" alt="Profil utilisateur">
+			</a>
 		</header>
 
 		{# ================= LAYOUT ================= #}
 		<div
-			class="dashboard-layout">
+			class="dashboard-layout d-flex">
 
 			{# ============== SIDEBAR ================= #}
-			<aside class="sidebar">
+			<aside class="sidebar" id="sidebar">
 				<nav class="sidebar-nav">
 					<ul class="menu">
 
 						<li>
-							<a href="{{ path('consultant_dashboard') }}">Tableau de bord</a>
+							<a href="{{ path('admin_dashboard') }}">Tableau de bord</a>
 						</li>
+
 						<li class="menu-item">
 							<div class="menu-link-container">
-								<a href="{{ path('booking_index') }}" class="menu-link">Voyages</a>
-								<button class="submenu-toggle">▼</button>
+								<a href="#" class="menu-link">Gestion des voyages</a>
+								<button class="submenu-toggle">◀</button>
 							</div>
 							<ul class="submenu">
 								<li>
-									<a href="{{ path('new_booking_request') }}">
-										Réserver
-									</a>
+									<a href="#">Réserver</a>
 								</li>
 								<li>
-									<a href="{{ path('booking_list') }}">
-										Mes réservations
-									</a>
-									<a href="">
-										Toutes les réservations
-									</a>
+									<a href="#">Mes réservations</a>
+								</li>
+								<li>
+									<a href="#">Réservations en attente</a>
+								</li>
+								<li>
+									<a href="#">Réservations entreprise</a>
 								</li>
 							</ul>
 						</li>
-						
+
 						<li class="menu-item">
 							<div class="menu-link-container">
-								<a href="" class="menu-link">Profil</a>
-								<button class="submenu-toggle">▼</button>
+								<a href="#" class="menu-link">Gestion des profils</a>
+								<button class="submenu-toggle">◀</button>
 							</div>
 							<ul class="submenu">
 								<li>
-									<a href="">
-										Mon profil
-									</a>
+									<a href="#">Création de profil</a>
 								</li>
 								<li>
-									<a href="">
-										Tous les profils
-									</a>
+									<a href="#">Mon profil</a>
+								</li>
+								<li>
+									<a href="#">Profils en attente</a>
+								</li>
+								<li>
+									<a href="#">Profils entreprise</a>
 								</li>
 							</ul>
 						</li>
+
 						<li>
-							<a href="">Budget</a>
+							<a href="{{ path('profile') }}">Budget</a>
 						</li>
 
 						<li>
@@ -100,13 +98,20 @@
 				</nav>
 			</aside>
 
-			{# ============== MAIN CONTENT ============== #}
-			<main class="main-content">
-				{% block dashboard_main %}{% endblock %}
+			<button id="sidebarToggle" class="sidebar-toggle">▶</button>
+
+			{# ============== MAIN CONTENT ================= #}
+			<main class="main-content container-fluid">
+				<div class="row">
+					<div class="col-12">
+						{% block dashboard_main %}{% endblock %}
+					</div>
+				</div>
 			</main>
 
 		</div>
 	</div>
 
 
+	<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
 {% endblock %}

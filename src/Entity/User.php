@@ -75,9 +75,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: TravelRequest::class)]
     private Collection $requests;
 
-    #[ORM\OneToMany(mappedBy: 'user', targetEntity: Travel::class)]
-    private Collection $travels;
-
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: Booking::class)]
     private Collection $bookings;
 
@@ -90,7 +87,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->expenses = new ArrayCollection();
         $this->policies = new ArrayCollection();
         $this->requests = new ArrayCollection();
-        $this->travels = new ArrayCollection();
         $this->bookings = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
         $this->updatedAt = new \DateTimeImmutable();

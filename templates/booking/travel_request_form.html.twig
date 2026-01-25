@@ -10,99 +10,82 @@
 {% endblock %}
 
 {% block dashboard_main %}
-	<div class="form-wrapper">
+<div class="form-wrapper">
 
-		<!-- Header -->
-		<div class="travel-request-form-header">
-			<h1>Nouvelle demande<span>*</span>
-			</h1>
-			<p class="travel-request-form-title ">
-				Renseignez les informations de votre déplacement professionnel
-			</p>
-		</div>
-
-		<!-- Formulaire -->
-<form id="travelRequestForm" class="form" method="POST" action="{{ path('booking_results') }}">
-
-    {# Type de vol #}
-    <div class="travel-request-form-grid">
-        <div class="field">
-            <div class="radio-inline">
-                <label>
-                    Aller-retour
-					<input type="radio" name="trip_type" value="roundtrip" checked>
-                </label>
-                <label>
-					Aller simple
-                    <input type="radio" name="trip_type" value="oneway">
-                </label>
-            </div>
-        </div>
-    </div>
-
-    {# Villes (floating labels) #}
-    <div class="travel-request-form-grid">
-        <div class="field floating-field">
-            <input type="text" id="origin" name="origin" placeholder=" " required>
-            <label for="origin">Départ de</label>
-			<ul id="origin_list" class="autocomplete-list"></ul>
-        </div>
-
-        <div class="field floating-field">
-            <input type="text" id="arrival" name="arrival" placeholder=" " required>
-            <label for="arrival">Arrivée à</label>
-			<ul id="arrival_list" class="autocomplete-list"></ul>
-        </div>
-    </div>
-
-    {# Dates (labels classiques) #}
-    <div class="travel-request-form-grid">
-        <div class="field">
-            <label class="travel-request-form-label" for="date_departure">Date de départ</label>
-            <input type="date" id="date_departure" name="date_departure" required>
-        </div>
-
-        <div class="field" id="return_date_group">
-            <label class="travel-request-form-label" for="date_return">Date de retour</label>
-            <input type="date" id="date_return" name="date_return" required>
-        </div>
-    </div>
-
-    {# Classe #}
-<div class="travel-request-form-grid">
-    <div class="field half-width">
-        <label class="travel-request-form-label" for="travel_class">
-            Classe de voyage
-        </label>
-        <select id="travel_class" name="travel_class" required>
-            <option value="economy" selected>Économique</option>
-            <option value="premium">Premium</option>
-            <option value="business">Business</option>
-        </select>
-    </div>
-</div>
-
-    {# Actions #}
-    <div class="half-width" class="form-actions">
-        <button type="submit" class="btn btn-primary">
-            Rechercher
-        </button>
-    </div>
-
-    <p class="form-note">
-        * Attention : votre statut vous permet uniquement de consulter les vols.
-        Vous pourrez envoyer votre demande de réservation ultérieurement.
-    </p>
-
-</form>
-
+	<div class="travel-request-form-header">
+		<h1>Nouvelle demande<span>*</span></h1>
+		<p class="travel-request-form-title">
+			Renseignez les informations de votre déplacement professionnel
+		</p>
 	</div>
 
+	<form id="travelRequestForm" class="form" method="POST" action="{{ path('booking_results') }}">
 
+		{# Type de vol #}
+		<div class="travel-request-form-grid">
+			<div class="field">
+				<div class="radio-inline">
+					<label>
+						Aller-retour
+						<input type="radio" name="trip_type" value="roundtrip" checked>
+					</label>
+					<label>
+						Aller simple
+						<input type="radio" name="trip_type" value="oneway">
+					</label>
+				</div>
+			</div>
+		</div>
 
-    <script src="{{ asset('js/pages/booking/flightSelection.js') }}"></script>
-    <script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-    <script type="module" src="{{ asset('js/pages/booking/travelRequest.js') }}"></script>
+		{# Villes #}
+		<div class="travel-request-form-grid">
+			<div class="field floating-field">
+				<input type="text" id="origin" name="origin" placeholder=" " required>
+				<label for="origin">Départ de</label>
+				<ul id="origin_list" class="autocomplete-list"></ul>
+			</div>
 
-    
+			<div class="field floating-field">
+				<input type="text" id="destination" name="destination" placeholder=" " required>
+				<label for="destination">Arrivée à</label>
+				<ul id="destination_list" class="autocomplete-list"></ul>
+			</div>
+		</div>
+
+		{# Dates #}
+		<div class="travel-request-form-grid">
+			<div class="field">
+				<label for="date_departure">Date de départ</label>
+				<input type="date" id="date_departure" name="date_departure" required>
+			</div>
+
+			<div class="field" id="return_date_group">
+				<label for="date_return">Date de retour</label>
+				<input type="date" id="date_return" name="date_return">
+			</div>
+		</div>
+
+		{# Classe #}
+		<div class="travel-request-form-grid">
+			<div class="field half-width">
+				<label for="travel_class">Classe de voyage</label>
+				<select id="travel_class" name="travel_class" required>
+					<option value="economy" selected>Économique</option>
+					<option value="premium">Premium</option>
+					<option value="business">Business</option>
+				</select>
+			</div>
+		</div>
+
+		{# Submit #}
+		<div class="half-width form-actions">
+			<button type="submit" class="btn btn-primary">
+				Rechercher
+			</button>
+		</div>
+
+	</form>
+</div>
+
+<script type="module" src="{{ asset('js/pages/booking/travelRequest.js') }}"></script>
 {% endblock %}

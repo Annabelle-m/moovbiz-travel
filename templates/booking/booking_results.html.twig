@@ -14,14 +14,15 @@
 <h1>Résultats de recherche</h1>
 
 <p>
-    De <strong>{{ search.departure|upper }}</strong>
-    à <strong>{{ search.arrival|upper }}</strong>,
+    De <strong>{{ search.origin|upper }}</strong>
+    à <strong>{{ search.destination|upper }}</strong>,
     du <strong>{{ search.departureDate|date('d F Y') }}</strong>
     {% if search.returnDate %}
         au <strong>{{ search.returnDate|date('d F Y') }}</strong>
     {% endif %}
     en classe <strong>{{ search.travelClass|capitalize }}</strong>
 </p>
+
 
 {# ===================== ALLER ===================== #}
 <div class="card">
@@ -53,8 +54,8 @@
                 >
                     <td>{{ flight.airline }}</td>
                     <td>{{ flight.flightNumber }}</td>
-                    <td>{{ search.departure }}<br>{{ flight.departureTime }}</td>
-                    <td>{{ search.arrival }}<br>{{ flight.arrivalTime }}</td>
+                    <td>{{ search.origin }}<br>{{ flight.departureTime }}</td>
+                    <td>{{ search.destination }}<br>{{ flight.arrivalTime }}</td>
                     <td>{{ flight.travelClass }}</td>
                     <td>{{ flight.price }}</td>
                     <td>
@@ -74,7 +75,7 @@
 </div>
 
 {# ===================== RETOUR ===================== #}
-{% if search.returnDate %}
+{% if search.tripType == 'roundtrip'%}
 <div class="card">
     <h2>RETOUR</h2>
 
@@ -104,8 +105,8 @@
                 >
                     <td>{{ flight.airline }}</td>
                     <td>{{ flight.flightNumber }}</td>
-                    <td>{{ search.arrival }}<br>{{ flight.returnTime }}</td>
-                    <td>{{ search.departure }}<br>{{ flight.arrivalReturnTime }}</td>
+                    <td>{{ search.destination }}<br>{{ flight.returnTime }}</td>
+                    <td>{{ search.origin }}<br>{{ flight.arrivalReturnTime }}</td>
                     <td>{{ flight.travelClass }}</td>
                     <td>{{ flight.price }}</td>
                     <td>
@@ -146,9 +147,9 @@
     </div>
 
     {# ===================== FORM ===================== #}
-    <form id="booking-form" method="POST" action="{{ path('booking_confirm') }}">
-        <input type="hidden" name="origin" value="{{ search.departure }}">
-        <input type="hidden" name="destination" value="{{ search.arrival }}">
+    <form id="booking-form" method="GET" action="{{ path('booking_selection') }}">
+        <input type="hidden" name="origin" value="{{ search.origin }}">
+        <input type="hidden" name="destination" value="{{ search.destination }}">
         <input type="hidden" name="departureDate" value="{{ search.departureDate|date('Y-m-d') }}">
         <input type="hidden" name="returnDate" value="{{ search.returnDate ? search.returnDate|date('Y-m-d') : '' }}">
         <input type="hidden" name="travelClass" value="{{ search.travelClass }}">
