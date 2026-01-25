@@ -14,10 +14,10 @@ class TravelSearchType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('departure', TextType::class, [
+            ->add('origin', TextType::class, [
                 'label' => 'Ville de départ',
             ])
-            ->add('arrival', TextType::class, [
+            ->add('destination', TextType::class, [
                 'label' => 'Ville d’arrivée',
             ])
             ->add('departureDate', DateType::class, [

@@ -2,18 +2,9 @@
 
 namespace App\Controller\Booking;
 
-use App\Entity\Booking;
-use App\Entity\Travel;
-use App\Enum\Status;
-use App\Service\FlightSimulation;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Email;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/booking')]
 class BookingController extends AbstractController

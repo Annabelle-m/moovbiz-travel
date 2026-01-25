@@ -66,15 +66,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $resetTokenExpiresAt = null;
 
-    #[ORM\OneToMany(mappedBy: 'user', targetEntity: Expense::class)]
-    private Collection $expenses;
-
-    #[ORM\OneToMany(mappedBy: 'user', targetEntity: Policy::class)]
-    private Collection $policies;
-
-    #[ORM\OneToMany(mappedBy: 'user', targetEntity: TravelRequest::class)]
-    private Collection $requests;
-
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: Booking::class)]
     private Collection $bookings;
 
@@ -84,9 +75,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __construct()
     {
-        $this->expenses = new ArrayCollection();
-        $this->policies = new ArrayCollection();
-        $this->requests = new ArrayCollection();
         $this->bookings = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
         $this->updatedAt = new \DateTimeImmutable();
@@ -274,32 +262,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setReferentAdmin(?User $admin): self
     {
         $this->referentAdmin = $admin;
-        return $this;
-    }
-
-    // ================= RELATIONS =================
-
-    public function getExpenses(): Collection
-    {
-        return $this->expenses;
-    }
-
-    public function addExpense(Expense $expense): self
-    {
-        if (!$this->expenses->contains($expense)) {
-            $this->expenses->add($expense);
-            $expense->setUser($this);
-        }
-        return $this;
-    }
-
-    public function removeExpense(Expense $expense): self
-    {
-        if ($this->expenses->removeElement($expense)) {
-            if ($expense->getUser() === $this) {
-                $expense->setUser(null);
-            }
-        }
         return $this;
     }
 }

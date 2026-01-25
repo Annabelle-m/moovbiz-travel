@@ -67,7 +67,7 @@
              data-status="{{ booking.status.value }}">
             <div class="reservation-left">
                 <div class="reservation-tripType">Aller-retour</div>
-                <div class="reservation-route">{{ booking.travel.origin }} → {{ booking.travel.destination }}</div>
+                <div class="reservation-route">{{ booking.origin }} → {{ booking.destination }}</div>
                 <div class="reservation-dates">{{ booking.departureDate|date('d M Y') }} - {{ booking.returnDate|date('d M Y') }}</div>
                 <div class="reservation-meta">
                     <span class="flight">{{ booking.airline }} - {{ booking.flightNumber }}</span>
