@@ -1,5 +1,6 @@
 "use strict";
 
+console.log('flightSelection.js chargé');
 document.addEventListener('DOMContentLoaded', function () {
   var selectButtons = document.querySelectorAll('.select-flight');
   var selectedFlightsContainer = document.getElementById('selected-flights');
@@ -28,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
         selectedOutbound.innerHTML = "<h3>Vol aller s\xE9lectionn\xE9</h3>".concat(flightInfo);
         outboundAmount = price; // Champs backend (OBLIGATOIRES)
 
-        airlineInput.value = airline;
+        if (airlineInput) airlineInput.value = airline;
         flightNumberInput.value = flightNumber;
       } else if (type === 'inbound') {
         selectedInbound.innerHTML = "<h3>Vol retour s\xE9lectionn\xE9</h3>".concat(flightInfo);
@@ -66,5 +67,21 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       }
     });
+  });
+});
+document.querySelectorAll('.select-flight').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var row = this.closest('tr');
+    var type = row.dataset.type;
+
+    if (type === 'outbound') {
+      document.getElementById('outboundAirline').value = row.dataset.airline;
+      document.getElementById('outboundFlightNumber').value = row.dataset.flightNumber;
+      document.getElementById('departureTime').value = row.cells[2].innerText;
+      document.getElementById('arrivalTime').value = row.cells[3].innerText;
+    }
+
+    document.getElementById('amount').value = row.dataset.amount;
+    document.getElementById('selected-flights').style.display = 'block';
   });
 });

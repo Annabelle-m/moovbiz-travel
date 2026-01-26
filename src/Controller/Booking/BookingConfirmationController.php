@@ -37,6 +37,35 @@ class BookingConfirmationController extends AbstractController
         $em->persist($booking);
         $em->flush();
 
+        // ===== Envoi d'email selon le statut =====
+        if ($booking->getStatus() === Status::APPROVED) {
+            // Email au client
+            $email = (new Email())
+                ->from('noreply@mbt.fr')
+                ->to($booking->getUser()->getEmail())
+                ->subject('Confirmation de votre réservation')
+                ->html($this->renderView('emails/booking_confirmation.html.twig', [
+                    'booking' => $booking,
+                    'user' => $booking->getUser(),
+                ]));
+
+            $mailer->send($email);
+        } elseif ($booking->getStatus() === Status::PENDING) {
+            // Email à l'admin référent du profil
+            $adminReferent = $booking->getUser()->getReferentAdmin();
+
+            if ($adminReferent) {
+                $email = (new Email())
+                    ->from('noreply@mbt.fr')
+                    ->to($adminReferent->getEmail())
+                    ->subject('Nouvelle réservation à valider')
+                    ->html($this->renderView('emails/booking_pending_admin.html.twig', [
+                        'booking' => $booking
+                    ]));
+
+                $mailer->send($email);
+            }
+        }
 
         // ===== Affichage confirmation réservation =====
         return $this->render('booking/booking_confirmation.html.twig', [

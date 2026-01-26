@@ -90,12 +90,12 @@
 							{% for booking in upcomingBookings %}
 								<tr>
 									<td data-departure="{{ booking.departureDate|date('Y-m-d') }}">
-										{{ booking.origin }}
+										{{ booking.departureCity }}
 										-
 										{{ booking.departureDate|date('d M Y') }}
 									</td>
 									<td>
-										{{ booking.destination }}
+										{{ booking.returnCity }}
 										-
 										{{ booking.returnDate|date('d M Y') }}
 									</td>

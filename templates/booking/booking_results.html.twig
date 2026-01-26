@@ -1,169 +1,180 @@
 {% extends 'dashboard/consultant/dashboard_layout.html.twig' %}
 
 {% block title %}
-    Résultat de recherche
+	Résultat de recherche
 {% endblock %}
 
 {% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/booking/travel-request.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/booking/travel-request.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
 {% endblock %}
 
 {% block dashboard_main %}
-<h1>Résultats de recherche</h1>
+	<h1>Résultats de recherche</h1>
 
-<p>
-    De <strong>{{ search.origin|upper }}</strong>
-    à <strong>{{ search.destination|upper }}</strong>,
-    du <strong>{{ search.departureDate|date('d F Y') }}</strong>
-    {% if search.returnDate %}
-        au <strong>{{ search.returnDate|date('d F Y') }}</strong>
-    {% endif %}
-    en classe <strong>{{ search.travelClass|capitalize }}</strong>
-</p>
+	<p>
+		De
+		<strong>{{ search.departureCity|upper }}</strong>
+		à
+		<strong>{{ search.arrivalCity|upper }}</strong>,
+						    du
+		<strong>{{ search.departureDate|date('d F Y') }}</strong>
+		{% if search.returnDate %}
+			au
+			<strong>{{ search.returnDate|date('d F Y') }}</strong>
+		{% endif %}
+		en classe
+		<strong>{{ search.travelClass|capitalize }}</strong>
+	</p>
+
+	{# ===================== ALLER ===================== #}
+	<div class="card">
+		<h2>ALLER</h2>
+
+		{% if outbounds is empty %}
+			<p>Aucun vol aller trouvé.</p>
+		{% else %}
+			<table>
+				<thead>
+					<tr>
+						<th>Compagnie</th>
+						<th>Vol</th>
+						<th>Départ</th>
+						<th>Arrivée</th>
+						<th>Classe</th>
+						<th>Prix</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for flight in outbounds %}
+						<tr data-type="outbound" data-airline="{{ flight.outboundAirline }}" data-flight-number="{{ flight.outboundFlightNumber }}" data-amount="{{ flight.amount|replace({'€':''}) }}" data-seats="{{ flight.seatsAvailable }}">
+							<td>{{ flight.outboundAirline }}</td>
+							<td>{{ flight.outboundFlightNumber }}</td>
+							<td>{{ search.departureCity }}<br>{{ flight.departureTime }}</td>
+							<td>{{ search.arrivalCity }}<br>{{ flight.arrivalTime }}</td>
+							<td>{{ flight.travelClass }}</td>
+							<td>{{ flight.amount }}</td>
+							<td>
+								<button type="button" class="btn select-flight {{ flight.seatsAvailable == 0 ? 'btn-secondary' : 'btn-primary' }}" {% if flight.seatsAvailable == 0 %} disabled {% endif %}>
+									{{ flight.seatsAvailable == 0 ? 'COMPLET' : 'Sélectionner' }}
+								</button>
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		{% endif %}
+	</div>
+
+	{# ===================== RETOUR ===================== #}
+	{% if search.returnDate %}
+		<div class="card">
+			<h2>RETOUR</h2>
+
+			{% if inbounds is empty %}
+				<p>Aucun vol retour trouvé.</p>
+			{% else %}
+				<table>
+					<thead>
+						<tr>
+							<th>Compagnie</th>
+							<th>Vol</th>
+							<th>Départ</th>
+							<th>Arrivée</th>
+							<th>Classe</th>
+							<th>Prix</th>
+							<th></th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for flight in inbounds %}
+							<tr data-type="inbound" data-airline="{{ flight.inboundAirline }}" data-flight-number="{{ flight.inboundFlightNumber }}" data-amount="{{ flight.amount|replace({'€':''}) }}" data-seats="{{ flight.seatsAvailable }}">
+								<td>{{ flight.inboundAirline }}</td>
+								<td>{{ flight.inboundFlightNumber }}</td>
+								<td>{{ search.arrivalCity }}<br>{{ flight.returnTime }}</td>
+								<td>{{ search.departureCity }}<br>{{ flight.arrivalReturnTime }}</td>
+								<td>{{ flight.travelClass }}</td>
+								<td>{{ flight.amount }}</td>
+								<td>
+									<button type="button" class="btn select-flight {{ flight.seatsAvailable == 0 ? 'btn-secondary' : 'btn-primary' }}" {% if flight.seatsAvailable == 0 %} disabled {% endif %}>
+										{{ flight.seatsAvailable == 0 ? 'COMPLET' : 'Sélectionner' }}
+									</button>
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			{% endif %}
+		</div>
+	{% endif %}
+
+	{# ===================== SÉLECTION ===================== #}
+	<div id="selected-flights" style="margin-top:30px; display:none;">
+		<h2>Votre sélection</h2>
+
+		<div id="selected-outbound" data-amount="0">
+			<h3>Vol aller</h3>
+			<p>Aucun vol sélectionné</p>
+		</div>
+
+		{% if search.returnDate %}
+			<div id="selected-inbound" data-amount="0">
+				<h3>Vol retour</h3>
+				<p>Aucun vol sélectionné</p>
+			</div>
+		{% endif %}
+
+		<div id="selected-total">
+			<h2>Total : —</h2>
+		</div>
+
+		{# ===================== FORM ===================== #}
+		<form
+			id="booking-form" method="POST" action="{{ path('booking_selection') }}">
+
+			{# ===== ALLER ===== #}
+			<input type="hidden" name="departureCity" value="{{ search.departureCity }}">
+			<input type="hidden" name="arrivalCity" value="{{ search.arrivalCity }}">
+
+			<input type="hidden" name="departureDate" value="{{ search.departureDate|date('Y-m-d') }}">
+			<input type="hidden" name="departureTime" id="departureTime">
+
+			<input type="hidden" name="arrivalDate" value="{{ search.departureDate|date('Y-m-d') }}">
+			<input type="hidden" name="arrivalTime" id="arrivalTime">
+
+			<input type="hidden" name="outboundAirline" id="outboundAirline">
+			<input
+			type="hidden" name="outboundFlightNumber" id="outboundFlightNumber">
+
+			{# ===== RETOUR ===== #}
+			{% if search.returnDate %}
+				<input type="hidden" name="returnCity" value="{{ search.arrivalCity }}">
+				<input type="hidden" name="arrivalReturnCity" value="{{ search.departureCity }}">
+
+				<input type="hidden" name="returnDate" value="{{ search.returnDate|date('Y-m-d') }}">
+				<input type="hidden" name="returnTime" id="returnTime">
+
+				<input type="hidden" name="arrivalReturnDate" value="{{ search.returnDate|date('Y-m-d') }}">
+				<input type="hidden" name="arrivalReturnTime" id="arrivalReturnTime">
+
+				<input type="hidden" name="inboundAirline" id="inboundAirline">
+				<input type="hidden" name="inboundFlightNumber" id="inboundFlightNumber">
+			{% endif %}
+
+			{# ===== COMMUN ===== #}
+			<input type="hidden" name="travelClass" value="{{ search.travelClass }}">
+			<input type="hidden" name="amount" id="amount">
+			<input type="hidden" id="airline" name="airline">
 
 
-{# ===================== ALLER ===================== #}
-<div class="card">
-    <h2>ALLER</h2>
+			<button type="submit" class="btn btn-primary">
+				Confirmer ma sélection
+			</button>
+		</form>
+	</div>
 
-    {% if outbounds is empty %}
-        <p>Aucun vol aller trouvé.</p>
-    {% else %}
-        <table>
-            <thead>
-                <tr>
-                    <th>Compagnie</th>
-                    <th>Vol</th>
-                    <th>Départ</th>
-                    <th>Arrivée</th>
-                    <th>Classe</th>
-                    <th>Prix</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for flight in outbounds %}
-                <tr
-                    data-type="outbound"
-                    data-airline="{{ flight.airline }}"
-                    data-flight-number="{{ flight.flightNumber }}"
-                    data-price="{{ flight.price|replace({'€':''}) }}"
-                    data-seats="{{ flight.seatsAvailable }}"
-                >
-                    <td>{{ flight.airline }}</td>
-                    <td>{{ flight.flightNumber }}</td>
-                    <td>{{ search.origin }}<br>{{ flight.departureTime }}</td>
-                    <td>{{ search.destination }}<br>{{ flight.arrivalTime }}</td>
-                    <td>{{ flight.travelClass }}</td>
-                    <td>{{ flight.price }}</td>
-                    <td>
-                        <button
-                            type="button"
-                            class="btn select-flight {{ flight.seatsAvailable == 0 ? 'btn-secondary' : 'btn-primary' }}"
-                            {% if flight.seatsAvailable == 0 %}disabled{% endif %}
-                        >
-                            {{ flight.seatsAvailable == 0 ? 'COMPLET' : 'Sélectionner' }}
-                        </button>
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    {% endif %}
-</div>
-
-{# ===================== RETOUR ===================== #}
-{% if search.tripType == 'roundtrip'%}
-<div class="card">
-    <h2>RETOUR</h2>
-
-    {% if inbounds is empty %}
-        <p>Aucun vol retour trouvé.</p>
-    {% else %}
-        <table>
-            <thead>
-                <tr>
-                    <th>Compagnie</th>
-                    <th>Vol</th>
-                    <th>Départ</th>
-                    <th>Arrivée</th>
-                    <th>Classe</th>
-                    <th>Prix</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for flight in inbounds %}
-                <tr
-                    data-type="inbound"
-                    data-airline="{{ flight.airline }}"
-                    data-flight-number="{{ flight.flightNumber }}"
-                    data-price="{{ flight.price|replace({'€':''}) }}"
-                    data-seats="{{ flight.seatsAvailable }}"
-                >
-                    <td>{{ flight.airline }}</td>
-                    <td>{{ flight.flightNumber }}</td>
-                    <td>{{ search.destination }}<br>{{ flight.returnTime }}</td>
-                    <td>{{ search.origin }}<br>{{ flight.arrivalReturnTime }}</td>
-                    <td>{{ flight.travelClass }}</td>
-                    <td>{{ flight.price }}</td>
-                    <td>
-                        <button
-                            type="button"
-                            class="btn select-flight {{ flight.seatsAvailable == 0 ? 'btn-secondary' : 'btn-primary' }}"
-                            {% if flight.seatsAvailable == 0 %}disabled{% endif %}
-                        >
-                            {{ flight.seatsAvailable == 0 ? 'COMPLET' : 'Sélectionner' }}
-                        </button>
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    {% endif %}
-</div>
-{% endif %}
-
-{# ===================== SÉLECTION ===================== #}
-<div id="selected-flights" style="margin-top:30px; display:none;">
-    <h2>Votre sélection</h2>
-
-    <div id="selected-outbound" data-price="0">
-        <h3>Vol aller</h3>
-        <p>Aucun vol sélectionné</p>
-    </div>
-
-    {% if search.returnDate %}
-    <div id="selected-inbound" data-price="0">
-        <h3>Vol retour</h3>
-        <p>Aucun vol sélectionné</p>
-    </div>
-    {% endif %}
-
-    <div id="selected-total">
-        <h2>Total : —</h2>
-    </div>
-
-    {# ===================== FORM ===================== #}
-    <form id="booking-form" method="GET" action="{{ path('booking_selection') }}">
-        <input type="hidden" name="origin" value="{{ search.origin }}">
-        <input type="hidden" name="destination" value="{{ search.destination }}">
-        <input type="hidden" name="departureDate" value="{{ search.departureDate|date('Y-m-d') }}">
-        <input type="hidden" name="returnDate" value="{{ search.returnDate ? search.returnDate|date('Y-m-d') : '' }}">
-        <input type="hidden" name="travelClass" value="{{ search.travelClass }}">
-
-        <input type="hidden" name="airline" id="airline">
-        <input type="hidden" name="flightNumber" id="flightNumber">
-        <input type="hidden" name="amount" id="amount">
-
-        <button type="submit" class="btn btn-primary">
-            Confirmer ma sélection
-        </button>
-    </form>
-</div>
-
-<script src="{{ asset('js/pages/booking/flightSelection.js') }}"></script>
-<script src="{{ asset('js/components/flashMessage.js') }}"></script>
+	<script src="{{ asset('js/pages/booking/flightSelection.js') }}" defer></script>
+	<script src="{{ asset('js/components/flashMessage.js') }}"></script>
 {% endblock %}

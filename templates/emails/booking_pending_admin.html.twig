@@ -2,26 +2,46 @@
 
 <p>Bonjour,</p>
 
-<p>Une nouvelle réservation a été effectuée et est en attente de validation.</p>
+<p>
+	Une nouvelle réservation est en attente de validation.
+</p>
 
-<h3>Détails de la réservation :</h3>
+<h3>Détails de la réservation</h3>
+
 <ul>
-    <li><strong>Client :</strong> {{ booking.user.firstName }} {{ booking.user.lastName }}</li>
-    <li><strong>Email :</strong> {{ booking.user.email }}</li>
-    <li><strong>Ville de départ :</li>
-    <li><strong>Ville d'arrivée :</li>
-    <li><strong>Date de départ :</strong> {{ booking.departureDate|date('d/m/Y') }}</li>
-    {% if booking.returnDate %}
-        <li><strong>Date de retour :</strong> {{ booking.returnDate|date('d/m/Y') }}</li>
-    {% endif %}
-    <li><strong>Compagnie :</strong> {{ booking.airline }}</li>
-    <li><strong>Numéro de vol :</strong> {{ booking.flightNumber }}</li>
-    <li><strong>Classe :</strong> {{ booking.travelClass }}</li>
-    <li><strong>Montant :</strong> {{ booking.amount }} €</li>
-    <li><strong>Statut :</strong> {{ booking.status.getFrenchTranslation() }}</li>
+	<li><strong>Client :</strong> {{ user.firstName }} {{ user.lastName }}</li>
+	<li><strong>Email :</strong> {{ user.email }}</li>
+
+	<li><strong>Départ :</strong> {{ booking.departureCity }}</li>
+	<li><strong>Arrivée :</strong> {{ booking.arrivalCity }}</li>
+	<li><strong>Date de départ :</strong> {{ booking.departureDate|date('d/m/Y') }}</li>
+
+	{% if booking.returnDate %}
+		<li><strong>Date de retour :</strong> {{ booking.returnDate|date('d/m/Y') }}</li>
+	{% endif %}
+
+	<li><strong>Compagnie (aller) :</strong> {{ booking.outboundAirline }}</li>
+	<li><strong>Vol (aller) :</strong> {{ booking.outboundFlightNumber }}</li>
+
+	{% if booking.inboundAirline %}
+		<li><strong>Compagnie (retour) :</strong> {{ booking.inboundAirline }}</li>
+		<li><strong>Vol (retour) :</strong> {{ booking.inboundFlightNumber }}</li>
+	{% endif %}
+
+	<li><strong>Classe :</strong> {{ booking.travelClass }}</li>
+	<li><strong>Montant :</strong> {{ booking.amount }} €</li>
+	<li><strong>Statut :</strong> {{ booking.status.value }}</li>
 </ul>
 
-<p>Merci de vous connecter à votre tableau de bord pour approuver ou refuser cette réservation :</p>
-<p><a href="{{ url('booking_list') }}">Accéder au tableau de bord</a></p>
+<p>
+	Merci de vous connecter à votre tableau de bord pour valider cette réservation :
+</p>
 
-<p>Cordialement,<br>L'équipe MBT</p>
+<p>
+	<a href="{{ url('booking_list') }}">Accéder au tableau de bord</a>
+</p>
+
+<p>
+	Cordialement,<br>
+	L’équipe MBT
+</p>

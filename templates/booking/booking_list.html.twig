@@ -67,10 +67,10 @@
              data-status="{{ booking.status.value }}">
             <div class="reservation-left">
                 <div class="reservation-tripType">Aller-retour</div>
-                <div class="reservation-route">{{ booking.origin }} → {{ booking.destination }}</div>
+                <div class="reservation-route">{{ booking.departureCity }} → {{ booking.arrivalCity }}</div>
                 <div class="reservation-dates">{{ booking.departureDate|date('d M Y') }} - {{ booking.returnDate|date('d M Y') }}</div>
                 <div class="reservation-meta">
-                    <span class="flight">{{ booking.airline }} - {{ booking.flightNumber }}</span>
+                    <span class="flight">{{ booking.OutboundAirline }} - {{ booking.outboundFlightNumber }}</span>
                 </div>
             </div>
             <div class="reservation-right">
@@ -102,10 +102,10 @@
              data-departure="{{ booking.departureDate|date('Y-m-d') }}"
              data-status="{{ booking.status.value }}">
             <div class="reservation-left">
-                <div class="reservation-route">{{ booking.travel.origin }} → {{ booking.travel.destination }}</div>
+                <div class="reservation-route">{{ booking.departureCity }} → {{ booking.arrivalCity }}</div>
                 <div class="reservation-dates">Aller-retour · {{ booking.departureDate|date('d M Y') }} - {{ booking.returnDate|date('d M Y') }}</div>
                 <div class="reservation-meta">
-                    <span class="flight">{{ booking.airline }} - {{ booking.flightNumber }}</span>
+                    <span class="flight">{{ booking.outboundAirline }} - {{ booking.outboundFlightNumber }}</span>
                 </div>
             </div>
             <div class="reservation-right">

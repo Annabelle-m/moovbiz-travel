@@ -97,8 +97,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  setupAutocomplete('origin', 'origin_list');
-  setupAutocomplete('destination', 'destination_list'); // =============================
+  setupAutocomplete('departureCity', 'departureCity_list');
+  setupAutocomplete('arrivalCity', 'arrivalCity_list'); // =============================
   // SUBMIT FORMULAIRE
   // =============================
 

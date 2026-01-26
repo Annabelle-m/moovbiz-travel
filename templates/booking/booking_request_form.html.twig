@@ -1,0 +1,93 @@
+{% extends 'dashboard/consultant/index.html.twig' %}
+
+{% block title %}
+	Demande de nouvelle réservation
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/booking/travel-request.css') }}">
+{% endblock %}
+
+{% block dashboard_main %}
+	<div class="form-wrapper">
+
+		<div class="travel-request-form-header">
+			<h1>Nouvelle demande<span>*</span>
+			</h1>
+			<p class="travel-request-form-title">
+				Renseignez les informations de votre déplacement professionnel
+			</p>
+		</div>
+
+		<form
+			id="travelRequestForm" class="form" method="POST" action="{{ path('booking_results') }}">
+
+			{# Type de vol #}
+			<div class="travel-request-form-grid">
+				<div class="field">
+					<div class="radio-inline">
+						<label>
+							Aller-retour
+							<input type="radio" name="trip_type" value="roundtrip" checked>
+						</label>
+						<label>
+							Aller simple
+							<input type="radio" name="trip_type" value="oneway">
+						</label>
+					</div>
+				</div>
+			</div>
+
+			{# Villes #}
+			<div class="travel-request-form-grid">
+				<div class="field floating-field">
+					<input type="text" id="departureCity" name="departureCity" placeholder=" " required>
+					<label for="departureCity">Départ de</label>
+					<ul id="departureCity_list" class="autocomplete-list"></ul>
+				</div>
+
+				<div class="field floating-field">
+					<input type="text" id="arrivalCity" name="arrivalCity" placeholder=" " required>
+					<label for="arrivalCity">Arrivée à</label>
+					<ul id="arrivalCity_list" class="autocomplete-list"></ul>
+				</div>
+			</div>
+
+			{# Dates #}
+			<div class="travel-request-form-grid">
+				<div class="field">
+					<label for="departureDate">Date de départ</label>
+					<input type="date" id="departureDate" name="departureDate" required>
+				</div>
+
+				<div class="field" id="return_date_group">
+					<label for="returnDate">Date de retour</label>
+					<input type="date" id="returnDate" name="returnDate">
+				</div>
+			</div>
+
+			{# Classe #}
+			<div class="travel-request-form-grid">
+				<div class="field half-width">
+					<label for="travelClass">Classe de voyage</label>
+					<select id="travelClass" name="travelClass" required>
+						<option value="Économique" selected>Économique</option>
+						<option value="Premium">Premium</option>
+						<option value="Affaires">Affaires</option>
+					</select>
+				</div>
+			</div>
+
+			{# Submit #}
+			<div class="half-width form-actions">
+				<button type="submit" class="btn btn-primary">
+					Rechercher
+				</button>
+			</div>
+
+		</form>
+	</div>
+
+	<script type="module" src="{{ asset('js/pages/booking/bookingRequest.js') }}"></script>
+{% endblock %}

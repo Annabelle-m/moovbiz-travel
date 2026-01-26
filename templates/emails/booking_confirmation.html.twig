@@ -1,22 +1,36 @@
 <h2>Confirmation de votre réservation</h2>
 
-<p>Bonjour {{ booking.getUser().getFirstName().getLastName() }},</p>
+<p>
+	Bonjour {{ user.firstName }} {{ user.lastName }},
+</p>
 
-<p>Votre demande de réservation a été enregistrée avec succès.</p>
+<p>
+	Votre réservation a été <strong>confirmée</strong>.
+</p>
 
 <ul>
-    <li><strong>Ville de départ :</strong> {{ booking.origin }}</li>
-    <li><strong>Ville d'arrivée :</strong> {{ booking.destination }}</li>
-    <li><strong>Date de départ :</strong> {{ booking.departureDate|date('d/m/Y') }}</li>
-    <li><strong>Date de retour :</strong> {{ booking.returnDate|date('d/m/Y') }}</li>
-    <li><strong>Compagnie :</strong> {{ booking.airline }}</li>
-    <li><strong>Numéro de vol :</strong> {{ booking.flightNumber }}</li>
-    <li><strong>Classe :</strong> {{ booking.travelClass }}</li>
-    <li><strong>Statut :</strong> {{ booking.status.getFrenchTranslation() }}</li>
-    <li><strong>Montant :</strong> {{ booking.amount }} €</li>
+	<li><strong>Départ :</strong> {{ booking.departureCity }}</li>
+	<li><strong>Arrivée :</strong> {{ booking.arrivalCity }}</li>
+	<li><strong>Date de départ :</strong> {{ booking.departureDate|date('d/m/Y') }}</li>
+
+	{% if booking.returnDate %}
+		<li><strong>Date de retour :</strong> {{ booking.returnDate|date('d/m/Y') }}</li>
+	{% endif %}
+
+	<li><strong>Compagnie (aller) :</strong> {{ booking.outboundAirline }}</li>
+	<li><strong>Vol (aller) :</strong> {{ booking.outboundFlightNumber }}</li>
+
+	{% if booking.inboundAirline %}
+		<li><strong>Compagnie (retour) :</strong> {{ booking.inboundAirline }}</li>
+		<li><strong>Vol (retour) :</strong> {{ booking.inboundFlightNumber }}</li>
+	{% endif %}
+
+	<li><strong>Classe :</strong> {{ booking.travelClass }}</li>
+	<li><strong>Montant :</strong> {{ booking.amount }} €</li>
+	<li><strong>Statut :</strong> {{ booking.status.value }}</li>
 </ul>
 
-<p> Un email vous sera envoyé dès que votre demande sera confirmé par votre référent<p>
-<br>
-<p>Merci pour votre confiance,</p>
-<p>L’équipe MBT</p>
+<p>
+	Merci pour votre confiance,<br>
+	L’équipe MBT
+</p>
