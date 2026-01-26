@@ -6,8 +6,8 @@ document.addEventListener('DOMContentLoaded', function () {
   // =============================
   var tripTypeRadios = document.querySelectorAll('input[name="trip_type"]');
   var returnDateGroup = document.getElementById('return_date_group');
-  var departureDate = document.getElementById('date_departure');
-  var returnDate = document.getElementById('date_return');
+  var departureDate = document.getElementById('departureDate');
+  var returnDate = document.getElementById('returnDate');
   var form = document.getElementById('travelRequestForm'); // =============================
   // TOGGLE ALLER / RETOUR
   // =============================

@@ -15,14 +15,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_CONSULTANT')]
 class BookingSelectionController extends AbstractController
 {
-    #[Route('/selection', name: 'booking_selection', methods: ['GET','POST'])]
-    public function selection(
-        Request $request,
-        EntityManagerInterface $em
-    ): Response {
+    #[Route('/selection', name: 'booking_selection', methods: ['POST'])]
+    public function selection(Request $request, EntityManagerInterface $em): Response
+    {
         /** @var \App\Entity\User $user */
         $user = $this->getUser();
-
         if (!$user) {
             throw $this->createAccessDeniedException();
         }
@@ -30,117 +27,87 @@ class BookingSelectionController extends AbstractController
         /* =============================
            DONNÉES FORMULAIRE
         ============================== */
-        $departureCity      = $request->request->get('departureCity');
-        $arrivalCity        = $request->request->get('arrivalCity');
-        $departureDateInput = $request->request->get('departureDate');
-        $returnDateInput    = $request->request->get('returnDate');
-        $travelClass        = $request->request->get('travelClass');
+        $departureCity   = $request->request->get('departureCity');
+        $arrivalCity     = $request->request->get('arrivalCity');
+        $departureDate   = $request->request->get('departureDate');
+        $returnDate      = $request->request->get('returnDate');
+        $travelClass     = $request->request->get('travelClass');
+        $amount          = $request->request->get('amount') ?? '0';
 
         /* =============================
-           DONNÉES VOL (FlightSimulation)
+           DONNÉES VOL (SIMULATION)
         ============================== */
         $outboundAirline      = $request->request->get('outboundAirline');
         $outboundFlightNumber = $request->request->get('outboundFlightNumber');
-        $departureTimeInput   = $request->request->get('departureTime');
-        $arrivalTimeInput     = $request->request->get('arrivalTime');
+        $departureTime        = trim($request->request->get('departureTime'));
+        $arrivalTime          = trim($request->request->get('arrivalTime'));
 
         $inboundAirline       = $request->request->get('inboundAirline');
         $inboundFlightNumber  = $request->request->get('inboundFlightNumber');
-        $returnTimeInput      = $request->request->get('returnTime');
-        $arrivalReturnTimeInput = $request->request->get('arrivalReturnTime');
-
-        $amount = $request->request->get('amount');
+        $returnTime           = $request->request->get('returnTime')
+            ? trim($request->request->get('returnTime'))
+            : null;
+        $arrivalReturnTime    = $request->request->get('arrivalReturnTime')
+            ? trim($request->request->get('arrivalReturnTime'))
+            : null;
 
         /* =============================
-           VALIDATION FORMULAIRE
+           VALIDATIONS MINIMALES
         ============================== */
         if (
             !$departureCity ||
             !$arrivalCity ||
-            !$departureDateInput ||
+            !$departureDate ||
             !$travelClass
         ) {
-           dd($request->request->all());
-
+            throw new \RuntimeException('Données de réservation incomplètes');
         }
 
-        /* =============================
-           VALIDATION MÉTIER : VOL ALLER
-        ============================== */
         if (
-            empty($outboundAirline) ||
-            empty($outboundFlightNumber) ||
-            empty($departureTimeInput) ||
-            empty($arrivalTimeInput)
+            !$outboundAirline ||
+            !$outboundFlightNumber ||
+            !$departureTime ||
+            !$arrivalTime
         ) {
             throw new \RuntimeException('Veuillez sélectionner un vol aller');
         }
 
         /* =============================
-           DATES
-        ============================== */
-        $departureDate = new \DateTimeImmutable($departureDateInput);
-        $arrivalDate   = new \DateTimeImmutable($departureDateInput);
-
-        /* =============================
            CRÉATION BOOKING
         ============================== */
         $booking = new Booking();
-
         $booking->setUser($user);
 
-        /* ===== ALLER ===== */
+        // ===== ALLER =====
         $booking->setDepartureCity($departureCity);
         $booking->setArrivalCity($arrivalCity);
-
-        $booking->setDepartureDate($departureDate);
-        $booking->setArrivalDate($arrivalDate);
-
-        $booking->setDepartureTime(new \DateTimeImmutable($departureTimeInput));
-        $booking->setArrivalTime(new \DateTimeImmutable($arrivalTimeInput));
-
+        $booking->setDepartureDate(new \DateTimeImmutable($departureDate));
+        $booking->setArrivalDate(new \DateTimeImmutable($departureDate));
+        $booking->setDepartureTime($departureTime);
+        $booking->setArrivalTime($arrivalTime);
         $booking->setOutboundAirline($outboundAirline);
         $booking->setOutboundFlightNumber($outboundFlightNumber);
 
-        /* ===== RETOUR (OPTIONNEL) ===== */
-        if ($returnDateInput) {
-
-            $returnDate = new \DateTimeImmutable($returnDateInput);
-
-            // règle métier : arrivalCity = returnCity
+        // ===== RETOUR (OPTIONNEL) =====
+        if ($returnDate) {
             $booking->setReturnCity($arrivalCity);
             $booking->setArrivalReturnCity($departureCity);
-
-            $booking->setReturnDate($returnDate);
-            $booking->setArrivalReturnDate($returnDate);
-
-            if ($returnTimeInput) {
-                $booking->setReturnTime(new \DateTimeImmutable($returnTimeInput));
-            }
-
-            if ($arrivalReturnTimeInput) {
-                $booking->setArrivalReturnTime(new \DateTimeImmutable($arrivalReturnTimeInput));
-            }
-
-            if ($inboundAirline) {
-                $booking->setInboundAirline($inboundAirline);
-            }
-
-            if ($inboundFlightNumber) {
-                $booking->setInboundFlightNumber($inboundFlightNumber);
-            }
+            $booking->setReturnDate(new \DateTimeImmutable($returnDate));
+            $booking->setArrivalReturnDate(new \DateTimeImmutable($returnDate));
+            $booking->setReturnTime($returnTime);
+            $booking->setArrivalReturnTime($arrivalReturnTime);
+            $booking->setInboundAirline($inboundAirline);
+            $booking->setInboundFlightNumber($inboundFlightNumber);
         }
 
-        /* ===== AUTRES ===== */
+        // ===== AUTRES =====
         $booking->setTravelClass($travelClass);
-        $booking->setAmount($amount ?? '0');
-
+        $booking->setAmount($amount);
         $booking->setStatus(
             $this->isGranted('ROLE_ADMIN')
                 ? Status::APPROVED
                 : Status::PENDING
         );
-
         $booking->setCreatedAt(new \DateTimeImmutable());
         $booking->setUpdatedAt(new \DateTimeImmutable());
 

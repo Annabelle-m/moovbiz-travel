@@ -9,8 +9,8 @@
 <h3>Détails de la réservation</h3>
 
 <ul>
-	<li><strong>Client :</strong> {{ user.firstName }} {{ user.lastName }}</li>
-	<li><strong>Email :</strong> {{ user.email }}</li>
+	<li><strong>Client :</strong> {{ booking.user.firstName }} {{ booking.user.lastName }}</li>
+	<li><strong>Email :</strong> {{ booking.user.email }}</li>
 
 	<li><strong>Départ :</strong> {{ booking.departureCity }}</li>
 	<li><strong>Arrivée :</strong> {{ booking.arrivalCity }}</li>

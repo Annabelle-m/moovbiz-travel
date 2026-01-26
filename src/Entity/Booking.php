@@ -21,8 +21,8 @@ class Booking
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $departureDate = null;
 
-  #[ORM\Column(type: Types::TIME_IMMUTABLE, nullable: true)]
-private ?\DateTimeImmutable $departureTime = null;
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $departureTime = null;
 
 
     #[ORM\Column(length: 100)]
@@ -31,8 +31,8 @@ private ?\DateTimeImmutable $departureTime = null;
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $arrivalDate = null;
 
-#[ORM\Column(type: Types::TIME_IMMUTABLE, nullable: true)]
-private ?\DateTimeImmutable $arrivalTime = null;
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $arrivalTime = null;
 
     #[ORM\Column(length: 50)]
     private ?string $outboundAirline = null;
@@ -40,31 +40,29 @@ private ?\DateTimeImmutable $arrivalTime = null;
     #[ORM\Column(length: 50)]
     private ?string $outboundFlightNumber = null;
 
-#[ORM\Column(length: 100, nullable: true)]
-private ?string $returnCity = null;
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $returnCity = null;
 
-#[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-private ?\DateTimeImmutable $returnDate = null;
-
-
-   #[ORM\Column(type: Types::TIME_IMMUTABLE, nullable: true)]
-private ?\DateTimeImmutable $returnTime = null;
-
-#[ORM\Column(length: 100, nullable: true)]
-private ?string $arrivalReturnCity = null;
-
-#[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-private ?\DateTimeImmutable $arrivalReturnDate = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $returnDate = null;
 
 
-  #[ORM\Column(type: Types::TIME_IMMUTABLE, nullable: true)]
-private ?\DateTimeImmutable $arrivalReturnTime = null;
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $returnTime = null;
 
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $arrivalReturnCity = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $arrivalReturnDate = null;
+
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $arrivalReturnTime = null;
+
+    #[ORM\Column(length: 50, nullable: true)]
     private ?string $inboundAirline = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 50, nullable: true)]
     private ?string $inboundFlightNumber = null;
 
     #[ORM\Column(length: 50)]
@@ -91,6 +89,7 @@ private ?\DateTimeImmutable $arrivalReturnTime = null;
 
 
     // ===== GETTERS ET SETTERS =====
+    // ==================== DEPART ====================
     public function getId(): ?int
     {
         return $this->id;
@@ -118,16 +117,18 @@ private ?\DateTimeImmutable $arrivalReturnTime = null;
         return $this;
     }
 
-    public function getDepartureTime(): ?\DateTimeImmutable
+    public function getDepartureTime(): ?string
     {
         return $this->departureTime;
     }
 
-    public function setDepartureTime(?\DateTimeImmutable $departureTime): self
+    public function setDepartureTime(?string $departureTime): self
     {
         $this->departureTime = $departureTime;
         return $this;
     }
+
+    // ==================== ARRIVEE ====================
 
     public function getArrivalCity(): ?string
     {
@@ -151,16 +152,18 @@ private ?\DateTimeImmutable $arrivalReturnTime = null;
         return $this;
     }
 
-    public function getArrivalTime(): ?\DateTimeImmutable
+    public function getArrivalTime(): ?string
     {
         return $this->arrivalTime;
     }
 
-    public function setArrivalTime(?\DateTimeImmutable $arrivalTime): self
+    public function setArrivalTime(?string $arrivalTime): self
     {
         $this->arrivalTime = $arrivalTime;
         return $this;
     }
+
+    // ==================== VOL ALLER ====================
 
     public function getOutboundAirline(): ?string
     {
@@ -184,6 +187,7 @@ private ?\DateTimeImmutable $arrivalReturnTime = null;
         return $this;
     }
 
+    // ==================== RETOUR ====================
 
     public function getReturnCity(): ?string
     {
@@ -207,12 +211,12 @@ private ?\DateTimeImmutable $arrivalReturnTime = null;
         return $this;
     }
 
-    public function getReturnTime(): ?\DateTimeImmutable
+    public function getReturnTime(): ?string
     {
         return $this->returnTime;
     }
 
-    public function setReturnTime(?\DateTimeImmutable $returnTime): self
+    public function setReturnTime(?string $returnTime): self
     {
         $this->returnTime = $returnTime;
         return $this;
@@ -240,16 +244,18 @@ private ?\DateTimeImmutable $arrivalReturnTime = null;
         return $this;
     }
 
-    public function getArrivalReturnTime(): ?\DateTimeImmutable
+    public function getArrivalReturnTime(): ?string
     {
         return $this->arrivalReturnTime;
     }
 
-    public function setArrivalReturnTime(?\DateTimeImmutable $arrivalReturnTime): self
+    public function setArrivalReturnTime(?string $arrivalReturnTime): self
     {
         $this->arrivalReturnTime = $arrivalReturnTime;
         return $this;
     }
+
+    // ==================== VOL RETOUR ====================
 
     public function getInboundAirline(): ?string
     {
@@ -273,6 +279,7 @@ private ?\DateTimeImmutable $arrivalReturnTime = null;
         return $this;
     }
 
+    // ==================== AUTRES ====================
 
     public function getTravelClass(): ?string
     {
