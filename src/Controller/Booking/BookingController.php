@@ -16,12 +16,6 @@ class BookingController extends AbstractController
         return $this->render('booking/booking_index.html.twig');
     }
 
-    #[Route('/new', name: 'new_booking')]
-    public function new(): Response
-    {
-        return $this->render('booking/new_booking.html.twig');
-    }
-
     #[Route('/request', name: 'new_booking_request')]
     public function newBookingRequest(): Response
     {

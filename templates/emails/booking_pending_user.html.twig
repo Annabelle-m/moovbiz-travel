@@ -11,11 +11,23 @@
 
 <ul>
     <li><strong>Départ :</strong> {{ booking.departureCity }}</li>
-    <li><strong>Arrivée :</strong> {{ booking.arrivalCity }}</li>
     <li><strong>Date de départ :</strong> {{ booking.departureDate|date('d/m/Y') }}</li>
+    <li><strong>Heure de départ :</strong> {{ booking.departureTime }}</li>
+     <li><strong>Arrivée :</strong> {{ booking.arrivalCity }}</li>
+    <li><strong>Date d'arrivée:</strong> {{ booking.arrivalDate|date('d/m/Y') }}</li>
+    <li><strong>Heure d'arrivée :</strong> {{ booking.arrivalTime }}</li>
+    <li><strong>Compagnie :</strong> {{ booking.outboundAirline }}</li>
+    <li><strong>Numéro de vol :</strong> {{ booking.outboundFlightNumber }}</li>
 
     {% if booking.returnDate %}
+        <li><strong>Départ :</strong> {{ booking.returnCity }}</li>
         <li><strong>Date de retour :</strong> {{ booking.returnDate|date('d/m/Y') }}</li>
+        <li><strong>Heure de départ :</strong> {{ booking.returnTime }}</li>
+        <li><strong>Arrivée :</strong> {{ booking.arrivalReturnCity }}</li>
+        <li><strong>Date d'arrivée:</strong> {{ booking.arrivalReturnDate|date('d/m/Y') }}</li>
+        <li><strong>Heure d'arrivée :</strong> {{ booking.arrivalReturnTime }}</li>
+        <li><strong>Compagnie :</strong> {{ booking.inboundAirline }}</li>
+        <li><strong>Numéro de vol :</strong> {{ booking.inboundFlightNumber }}</li>
     {% endif %}
 
     <li><strong>Classe :</strong> {{ booking.travelClass }}</li>
