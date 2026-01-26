@@ -1,0 +1,32 @@
+<h2>Réservation en attente de validation</h2>
+
+<p>
+    Bonjour {{ booking.user.firstName }} {{ booking.user.lastName }},
+</p>
+
+<p>
+    Votre réservation a bien été enregistrée mais elle est actuellement
+    <strong>en attente de validation</strong>.
+</p>
+
+<ul>
+    <li><strong>Départ :</strong> {{ booking.departureCity }}</li>
+    <li><strong>Arrivée :</strong> {{ booking.arrivalCity }}</li>
+    <li><strong>Date de départ :</strong> {{ booking.departureDate|date('d/m/Y') }}</li>
+
+    {% if booking.returnDate %}
+        <li><strong>Date de retour :</strong> {{ booking.returnDate|date('d/m/Y') }}</li>
+    {% endif %}
+
+    <li><strong>Classe :</strong> {{ booking.travelClass }}</li>
+    <li><strong>Montant :</strong> {{ booking.amount }} €</li>
+</ul>
+
+<p>
+    Vous serez informé(e) dès que la réservation sera validée.
+</p>
+
+<p>
+    Cordialement,<br>
+    L’équipe MBT
+</p>
