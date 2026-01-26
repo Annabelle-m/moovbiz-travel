@@ -1,157 +1,194 @@
-// bookingControls.js
 document.addEventListener('DOMContentLoaded', () => {
 
-    const STATUS_ORDER = ['approved', 'pending', 'cancelled', 'rejected'];
+    /* ==================================================
+       CONFIG
+    ================================================== */
     const ROWS_PER_PAGE = 5;
-    const sortSelect = document.getElementById('sortSelect');
+    const STATUS_ORDER = ['approved', 'pending', 'cancelled', 'rejected'];
 
-    // ====== TOGGLE ======
-    const upcomingBtn = document.getElementById('upcoming-btn');
-    const pastBtn = document.getElementById('past-btn');
+    /* ==================================================
+       ELEMENTS DOM
+    ================================================== */
     const upcomingContainer = document.getElementById('upcoming-reservations');
     const pastContainer = document.getElementById('past-reservations');
 
-    function showSection(section) {
-        if (section === 'upcoming') {
-            upcomingContainer.style.display = 'block';
-            pastContainer.style.display = 'none';
-            upcomingBtn.classList.add('active');
-            pastBtn.classList.remove('active');
-        } else {
-            upcomingContainer.style.display = 'none';
-            pastContainer.style.display = 'block';
-            upcomingBtn.classList.remove('active');
-            pastBtn.classList.add('active');
-        }
-        // On déclenche le tri sur la section visible pour mettre la page à jour
-        const event = new Event('change');
-        sortSelect.dispatchEvent(event);
+    const cards = upcomingContainer
+        ? Array.from(upcomingContainer.querySelectorAll('.reservation-card'))
+        : [];
+
+    const sortSelect = document.getElementById('sortSelect');
+    const prevBtn = document.querySelector('.prev-page');
+    const nextBtn = document.querySelector('.next-page');
+    const pageInfo = document.querySelector('.page-info');
+
+    const upcomingBtn = document.getElementById('upcoming-btn');
+    const pastBtn = document.getElementById('past-btn');
+    const toggleContainer = document.querySelector('.toggle-container');
+
+    if (!upcomingContainer) return;
+
+    /* ==================================================
+       MESSAGE "AUCUNE RÉSERVATION"
+    ================================================== */
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'no-bookings';
+    emptyMessage.textContent = 'Aucune réservation pour le moment.';
+    emptyMessage.style.display = 'none';
+    upcomingContainer.appendChild(emptyMessage);
+
+    /* ==================================================
+       STATE
+    ================================================== */
+    let orderedCards = [...cards];
+    let currentPage = 1;
+
+    /* ==================================================
+       UTILS
+    ================================================== */
+    function reorderDOM(list) {
+        list.forEach(card => upcomingContainer.appendChild(card));
     }
 
-    upcomingBtn.addEventListener('click', () => showSection('upcoming'));
-    pastBtn.addEventListener('click', () => showSection('past'));
+    function totalPages() {
+        return Math.max(1, Math.ceil(orderedCards.length / ROWS_PER_PAGE));
+    }
 
-    // ====== INIT SECTION ======
-    function initSection(container) {
-        const prevBtn = container.querySelector('.prev-page');
-        const nextBtn = container.querySelector('.next-page');
-        const pageInfo = container.querySelector('.page-info');
-        const cards = Array.from(container.querySelectorAll('.reservation-card'));
+    function render() {
+        cards.forEach(card => (card.style.display = 'none'));
 
-        let currentPage = 1;
-        let filteredCards = [...cards];
+        orderedCards.forEach((card, index) => {
+            if (
+                index >= (currentPage - 1) * ROWS_PER_PAGE &&
+                index < currentPage * ROWS_PER_PAGE
+            ) {
+                card.style.display = '';
+            }
+        });
 
-        function totalPages() {
-            return Math.max(1, Math.ceil(filteredCards.length / ROWS_PER_PAGE));
+        // 🔹 MESSAGE VIDE
+        emptyMessage.style.display =
+            orderedCards.length === 0 ? 'block' : 'none';
+
+        pageInfo.textContent = `Page ${currentPage} / ${totalPages()}`;
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages();
+    }
+
+    /* ==================================================
+       TRI / FILTRES
+    ================================================== */
+    function applyFilter(value) {
+
+        // PAR DÉFAUT : date de création (ordre backend)
+        if (!value) {
+            orderedCards = [...cards];
         }
 
-        function renderPage() {
-            // Affiche seulement les cartes de la page
-            filteredCards.forEach((card, index) => {
-                card.style.display =
-                    index >= (currentPage - 1) * ROWS_PER_PAGE &&
-                    index < currentPage * ROWS_PER_PAGE
-                        ? 'flex'
-                        : 'none';
-            });
+        // TRI PAR DATE DE DÉPART
+        else if (value === 'departure') {
+            orderedCards = [...cards].sort((a, b) =>
+                a.dataset.departure.localeCompare(b.dataset.departure)
+            );
+        }
 
-            // Masque toutes les cartes qui ne sont pas dans le filtre
+        // TRI PAR STATUT (REGROUPEMENT STRICT)
+        else if (value === 'status') {
+
+            const groups = {
+                approved: [],
+                pending: [],
+                cancelled: [],
+                rejected: []
+            };
+
             cards.forEach(card => {
-                if (!filteredCards.includes(card)) {
-                    card.style.display = 'none';
+                const status = card.dataset.status;
+                if (groups[status]) {
+                    groups[status].push(card);
                 }
             });
 
-            pageInfo.textContent = `Page ${currentPage} / ${totalPages()}`;
-            prevBtn.disabled = currentPage === 1;
-            nextBtn.disabled = currentPage === totalPages();
+            Object.values(groups).forEach(group => {
+                group.sort((a, b) =>
+                    a.dataset.departure.localeCompare(b.dataset.departure)
+                );
+            });
+
+            orderedCards = [
+                ...groups.approved,
+                ...groups.pending,
+                ...groups.cancelled,
+                ...groups.rejected
+            ];
         }
 
-        function applySort(value) {
-            let base = [...cards];
-
-            switch (value) {
-                case 'departure':
-                    filteredCards = base.sort((a, b) =>
-                        a.dataset.departure.localeCompare(b.dataset.departure)
-                    );
-                    break;
-
-                case 'status':
-                    filteredCards = base.sort((a, b) => {
-                        const diff = STATUS_ORDER.indexOf(a.dataset.status) - STATUS_ORDER.indexOf(b.dataset.status);
-                        if (diff !== 0) return diff;
-                        return a.dataset.departure.localeCompare(b.dataset.departure);
-                    });
-                    break;
-
-                case 'approved':
-                case 'pending':
-                case 'cancelled':
-                case 'rejected':
-                    filteredCards = base
-                        .filter(card => card.dataset.status === value)
-                        .sort((a, b) => a.dataset.departure.localeCompare(b.dataset.departure));
-                    break;
-
-                default:
-                    filteredCards = base;
-            }
-
-            currentPage = 1;
-            renderPage();
+        // FILTRE PAR STATUT UNIQUE
+        else if (STATUS_ORDER.includes(value)) {
+            orderedCards = cards
+                .filter(card => card.dataset.status === value)
+                .sort((a, b) =>
+                    a.dataset.departure.localeCompare(b.dataset.departure)
+                );
         }
 
-        prevBtn.addEventListener('click', () => {
-            if (currentPage > 1) {
-                currentPage--;
-                renderPage();
-            }
-        });
-
-        nextBtn.addEventListener('click', () => {
-            if (currentPage < totalPages()) {
-                currentPage++;
-                renderPage();
-            }
-        });
-
-        return applySort;
+        reorderDOM(orderedCards);
+        currentPage = 1;
+        render();
     }
 
-    // ====== INITIALISATION DES DEUX SECTIONS ======
-    const applyUpcomingSort = initSection(upcomingContainer);
-    const applyPastSort = initSection(pastContainer);
-
-    // ====== TRI GLOBAL ======
-    sortSelect.addEventListener('change', e => {
-        const value = e.target.value;
-
-        if (upcomingContainer.style.display !== 'none') {
-            applyUpcomingSort(value);
-        } else {
-            applyPastSort(value);
+    /* ==================================================
+       PAGINATION
+    ================================================== */
+    prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
+            render();
         }
     });
 
-    // ====== GESTION DU PARAMÈTRE URL ======
-    const params = new URLSearchParams(window.location.search);
-    const statusFromUrl = params.get('status')?.toLowerCase(); // normalise en minuscules
-
-    showSection('upcoming'); // section par défaut à venir
-
-    if (statusFromUrl && STATUS_ORDER.includes(statusFromUrl)) {
-        // applique directement le filtre sur la section visible
-        sortSelect.value = statusFromUrl;
-        if (upcomingContainer.style.display !== 'none') {
-            applyUpcomingSort(statusFromUrl);
-        } else {
-            applyPastSort(statusFromUrl);
+    nextBtn.addEventListener('click', () => {
+        if (currentPage < totalPages()) {
+            currentPage++;
+            render();
         }
-    } else {
-        // Tri par défaut si pas de paramètre URL
-        sortSelect.value = 'departure';
-        sortSelect.dispatchEvent(new Event('change'));
+    });
+
+    /* ==================================================
+       TRI SELECT
+    ================================================== */
+    sortSelect.addEventListener('change', e => {
+        applyFilter(e.target.value);
+    });
+
+    /* ==================================================
+       TOGGLE GOOGLE (À VENIR / PASSÉES)
+       ⚠️ INCHANGÉ (fonctionne déjà)
+    ================================================== */
+    function showUpcoming() {
+        upcomingBtn.classList.add('active');
+        pastBtn.classList.remove('active');
+        toggleContainer.classList.remove('past-active');
+
+        upcomingContainer.style.display = 'block';
+        if (pastContainer) pastContainer.style.display = 'none';
     }
 
+    function showPast() {
+        pastBtn.classList.add('active');
+        upcomingBtn.classList.remove('active');
+        toggleContainer.classList.add('past-active');
+
+        if (pastContainer) pastContainer.style.display = 'block';
+        upcomingContainer.style.display = 'none';
+    }
+
+    upcomingBtn.addEventListener('click', showUpcoming);
+    pastBtn.addEventListener('click', showPast);
+
+    /* ==================================================
+       INIT
+    ================================================== */
+    showUpcoming();
+    reorderDOM(cards);
+    render();
 });

@@ -8,140 +8,172 @@ function _iterableToArray(iter) { if (Symbol.iterator in Object(iter) || Object.
 
 function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) { for (var i = 0, arr2 = new Array(arr.length); i < arr.length; i++) { arr2[i] = arr[i]; } return arr2; } }
 
-// bookingControls.js
 document.addEventListener('DOMContentLoaded', function () {
-  var STATUS_ORDER = ['approved', 'pending', 'cancelled', 'rejected'];
+  /* ==================================================
+     CONFIG
+  ================================================== */
   var ROWS_PER_PAGE = 5;
-  var sortSelect = document.getElementById('sortSelect'); // ====== TOGGLE ======
+  var STATUS_ORDER = ['approved', 'pending', 'cancelled', 'rejected'];
+  /* ==================================================
+     ELEMENTS DOM
+  ================================================== */
 
-  var upcomingBtn = document.getElementById('upcoming-btn');
-  var pastBtn = document.getElementById('past-btn');
   var upcomingContainer = document.getElementById('upcoming-reservations');
   var pastContainer = document.getElementById('past-reservations');
+  var cards = upcomingContainer ? Array.from(upcomingContainer.querySelectorAll('.reservation-card')) : [];
+  var sortSelect = document.getElementById('sortSelect');
+  var prevBtn = document.querySelector('.prev-page');
+  var nextBtn = document.querySelector('.next-page');
+  var pageInfo = document.querySelector('.page-info');
+  var upcomingBtn = document.getElementById('upcoming-btn');
+  var pastBtn = document.getElementById('past-btn');
+  var toggleContainer = document.querySelector('.toggle-container');
+  if (!upcomingContainer) return;
+  /* ==================================================
+     MESSAGE "AUCUNE RÉSERVATION"
+  ================================================== */
 
-  function showSection(section) {
-    if (section === 'upcoming') {
-      upcomingContainer.style.display = 'block';
-      pastContainer.style.display = 'none';
-      upcomingBtn.classList.add('active');
-      pastBtn.classList.remove('active');
-    } else {
-      upcomingContainer.style.display = 'none';
-      pastContainer.style.display = 'block';
-      upcomingBtn.classList.remove('active');
-      pastBtn.classList.add('active');
-    } // Déclenche le tri sur la section visible
+  var emptyMessage = document.createElement('p');
+  emptyMessage.className = 'no-bookings';
+  emptyMessage.textContent = 'Aucune réservation pour le moment.';
+  emptyMessage.style.display = 'none';
+  upcomingContainer.appendChild(emptyMessage);
+  /* ==================================================
+     STATE
+  ================================================== */
 
+  var orderedCards = _toConsumableArray(cards);
 
-    var event = new Event('change');
-    sortSelect.dispatchEvent(event);
+  var currentPage = 1;
+  /* ==================================================
+     UTILS
+  ================================================== */
+
+  function reorderDOM(list) {
+    list.forEach(function (card) {
+      return upcomingContainer.appendChild(card);
+    });
   }
 
-  upcomingBtn.addEventListener('click', function () {
-    return showSection('upcoming');
+  function totalPages() {
+    return Math.max(1, Math.ceil(orderedCards.length / ROWS_PER_PAGE));
+  }
+
+  function render() {
+    cards.forEach(function (card) {
+      return card.style.display = 'none';
+    });
+    orderedCards.forEach(function (card, index) {
+      if (index >= (currentPage - 1) * ROWS_PER_PAGE && index < currentPage * ROWS_PER_PAGE) {
+        card.style.display = '';
+      }
+    }); // 🔹 MESSAGE VIDE
+
+    emptyMessage.style.display = orderedCards.length === 0 ? 'block' : 'none';
+    pageInfo.textContent = "Page ".concat(currentPage, " / ").concat(totalPages());
+    prevBtn.disabled = currentPage === 1;
+    nextBtn.disabled = currentPage === totalPages();
+  }
+  /* ==================================================
+     TRI / FILTRES
+  ================================================== */
+
+
+  function applyFilter(value) {
+    // PAR DÉFAUT : date de création (ordre backend)
+    if (!value) {
+      orderedCards = _toConsumableArray(cards);
+    } // TRI PAR DATE DE DÉPART
+    else if (value === 'departure') {
+        orderedCards = _toConsumableArray(cards).sort(function (a, b) {
+          return a.dataset.departure.localeCompare(b.dataset.departure);
+        });
+      } // TRI PAR STATUT (REGROUPEMENT STRICT)
+      else if (value === 'status') {
+          var groups = {
+            approved: [],
+            pending: [],
+            cancelled: [],
+            rejected: []
+          };
+          cards.forEach(function (card) {
+            var status = card.dataset.status;
+
+            if (groups[status]) {
+              groups[status].push(card);
+            }
+          });
+          Object.values(groups).forEach(function (group) {
+            group.sort(function (a, b) {
+              return a.dataset.departure.localeCompare(b.dataset.departure);
+            });
+          });
+          orderedCards = [].concat(_toConsumableArray(groups.approved), _toConsumableArray(groups.pending), _toConsumableArray(groups.cancelled), _toConsumableArray(groups.rejected));
+        } // FILTRE PAR STATUT UNIQUE
+        else if (STATUS_ORDER.includes(value)) {
+            orderedCards = cards.filter(function (card) {
+              return card.dataset.status === value;
+            }).sort(function (a, b) {
+              return a.dataset.departure.localeCompare(b.dataset.departure);
+            });
+          }
+
+    reorderDOM(orderedCards);
+    currentPage = 1;
+    render();
+  }
+  /* ==================================================
+     PAGINATION
+  ================================================== */
+
+
+  prevBtn.addEventListener('click', function () {
+    if (currentPage > 1) {
+      currentPage--;
+      render();
+    }
   });
-  pastBtn.addEventListener('click', function () {
-    return showSection('past');
-  }); // ====== INIT SECTION ======
-
-  function initSection(container) {
-    var prevBtn = container.querySelector('.prev-page');
-    var nextBtn = container.querySelector('.next-page');
-    var pageInfo = container.querySelector('.page-info');
-    var cards = Array.from(container.querySelectorAll('.reservation-card'));
-    var currentPage = 1;
-
-    var filteredCards = _toConsumableArray(cards);
-
-    function totalPages() {
-      return Math.max(1, Math.ceil(filteredCards.length / ROWS_PER_PAGE));
+  nextBtn.addEventListener('click', function () {
+    if (currentPage < totalPages()) {
+      currentPage++;
+      render();
     }
-
-    function renderPage() {
-      // Affiche seulement les cartes de la page
-      filteredCards.forEach(function (card, index) {
-        card.style.display = index >= (currentPage - 1) * ROWS_PER_PAGE && index < currentPage * ROWS_PER_PAGE ? 'flex' : 'none';
-      }); // Masque toutes les cartes non filtrées
-
-      cards.forEach(function (card) {
-        if (!filteredCards.includes(card)) {
-          card.style.display = 'none';
-        }
-      });
-      pageInfo.textContent = "Page ".concat(currentPage, " / ").concat(totalPages());
-      prevBtn.disabled = currentPage === 1;
-      nextBtn.disabled = currentPage === totalPages();
-    }
-
-    function applySort(value) {
-      var base = _toConsumableArray(cards);
-
-      switch (value) {
-        case 'departure':
-          filteredCards = base.sort(function (a, b) {
-            return a.dataset.departure.localeCompare(b.dataset.departure);
-          });
-          break;
-
-        case 'status':
-          filteredCards = base.sort(function (a, b) {
-            var diff = STATUS_ORDER.indexOf(a.dataset.status) - STATUS_ORDER.indexOf(b.dataset.status);
-            if (diff !== 0) return diff;
-            return a.dataset.departure.localeCompare(b.dataset.departure);
-          });
-          break;
-
-        case 'approved':
-        case 'pending':
-        case 'cancelled':
-        case 'rejected':
-          filteredCards = base.filter(function (card) {
-            return card.dataset.status === value;
-          }).sort(function (a, b) {
-            return a.dataset.departure.localeCompare(b.dataset.departure);
-          });
-          break;
-
-        default:
-          filteredCards = base;
-      }
-
-      currentPage = 1;
-      renderPage();
-    }
-
-    prevBtn.addEventListener('click', function () {
-      if (currentPage > 1) {
-        currentPage--;
-        renderPage();
-      }
-    });
-    nextBtn.addEventListener('click', function () {
-      if (currentPage < totalPages()) {
-        currentPage++;
-        renderPage();
-      }
-    });
-    return applySort;
-  } // ====== INITIALISATION DES DEUX SECTIONS ======
-
-
-  var applyUpcomingSort = initSection(upcomingContainer);
-  var applyPastSort = initSection(pastContainer); // ====== TRI GLOBAL ======
+  });
+  /* ==================================================
+     TRI SELECT
+  ================================================== */
 
   sortSelect.addEventListener('change', function (e) {
-    var value = e.target.value;
+    applyFilter(e.target.value);
+  });
+  /* ==================================================
+     TOGGLE GOOGLE (À VENIR / PASSÉES)
+     ⚠️ INCHANGÉ (fonctionne déjà)
+  ================================================== */
 
-    if (upcomingContainer.style.display !== 'none') {
-      applyUpcomingSort(value);
-    } else {
-      applyPastSort(value);
-    }
-  }); // ====== INITIALISATION ======
+  function showUpcoming() {
+    upcomingBtn.classList.add('active');
+    pastBtn.classList.remove('active');
+    toggleContainer.classList.remove('past-active');
+    upcomingContainer.style.display = 'block';
+    if (pastContainer) pastContainer.style.display = 'none';
+  }
 
-  showSection('upcoming'); // Affiche à venir par défaut
+  function showPast() {
+    pastBtn.classList.add('active');
+    upcomingBtn.classList.remove('active');
+    toggleContainer.classList.add('past-active');
+    if (pastContainer) pastContainer.style.display = 'block';
+    upcomingContainer.style.display = 'none';
+  }
 
-  sortSelect.value = 'departure'; // Tri par défaut sur départ
+  upcomingBtn.addEventListener('click', showUpcoming);
+  pastBtn.addEventListener('click', showPast);
+  /* ==================================================
+     INIT
+  ================================================== */
 
-  sortSelect.dispatchEvent(new Event('change'));
+  showUpcoming();
+  reorderDOM(cards);
+  render();
 });

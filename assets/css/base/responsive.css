@@ -107,15 +107,53 @@
     /*                  BOOKING LIST                    */
     /* ================================================= */
 
-    .reservation-card {
-        flex-direction: column;
-        gap: 16px;
-        padding: 16px;
+    .reservation-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
     }
 
-    .reservation-right .travel-info {
-        flex-direction: column;
-        gap: 8px;
+    /* FORCE CHAQUE BLOC SUR SA PROPRE LIGNE */
+    .reservation-grid > div {
+        grid-column: 1 / -1;
+    }
+
+    /* Ajustements visuels */
+    .reservation-route {
+        font-size: 20px;
+    }
+
+    .reservation-dates,
+    .reservation-class  {
+        font-size: 15px;
+    }
+
+    .reservation-price {
+        font-size: 18px;
+        justify-content: flex-end;
+    }
+
+    .reservation-status-wrapper {
+        justify-content: center;
+        margin-top: 6px;
+    }
+
+        .reservation-toggle-switch {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .toggle-container {
+        height: 56px;
+        max-width: 260px;
+    }
+
+    .toggle-labels {
+        font-size: 14px;
+    }
+
+    .toggle-icon {
+        width: 16px;
+        height: 16px;
     }
 
     /* ================================================= */

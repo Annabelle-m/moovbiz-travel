@@ -5,47 +5,198 @@
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/booking/booking.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/base/sort.css') }}">
 {% endblock %}
 
 {% block dashboard_main %}
+
+{% set months = {
+    '01': 'Janvier',
+    '02': 'Février',
+    '03': 'Mars',
+    '04': 'Avril',
+    '05': 'Mai',
+    '06': 'Juin',
+    '07': 'Juillet',
+    '08': 'Août',
+    '09': 'Septembre',
+    '10': 'Octobre',
+    '11': 'Novembre',
+    '12': 'Décembre'
+} %}
+
 <div class="container">
 
-<h1>Mes réservations</h1>
+    {# ================= HEADER ================= #}
+    <div class="card">
 
-<div class="reservations-container">
+        <h1>Mes réservations</h1>
 
-{% for booking in upcomingBookings %}
-    <div class="reservation-card d-flex flex-column flex-md-row gap-3">
+        {# ===== TOGGLE SWITCH ===== #}
+        <div class="reservation-toggle-switch mt-4">
+            <div class="toggle-container">
+                <div class="toggle-labels">
 
-        <div class="reservation-left flex-fill">
-            <div class="reservation-route">
-                {{ booking.departureCity }} → {{ booking.arrivalCity }}
-            </div>
-            <div class="reservation-dates">
-                {{ booking.departureDate|date('d M Y') }} - {{ booking.returnDate|date('d M Y') }}
+                    <span id="upcoming-btn"
+                          class="toggle-label active">
+                        <img src="{{ asset('images/icons/airplane-sf.png') }}"
+                             alt="Avion"
+                             class="toggle-icon">
+                        À VENIR
+                    </span>
+
+                    <span id="past-btn"
+                          class="toggle-label">
+                        <img src="{{ asset('images/icons/horloge-grey-sf.png') }}"
+                             alt="Horloge"
+                             class="toggle-icon">
+                        PASSÉES
+                    </span>
+
+                </div>
+                <div class="toggle-slider"></div>
             </div>
         </div>
 
-        <div class="reservation-right d-flex flex-column justify-content-center gap-2">
-            <span class="reservation-price">{{ booking.amount }} €</span>
-            <a href="{{ path('booking_confirmation', {'id': booking.id}) }}"
-               class="reservation-status {{ booking.status.value }}">
-                {{ booking.status.getFrenchTranslation() }}
-            </a>
+        {# ===== TRI ===== #}
+        <div class="table-header mt-3">
+            <div class="sort-container">
+                <label for="sortSelect">Trier par :</label>
+                <select id="sortSelect">
+                    <option value="">Date de création</option>
+                    <option value="departure">Date de départ</option>
+                    <option value="status">Statut</option>
+                    <option value="approved">Confirmé</option>
+                    <option value="pending">En attente</option>
+                    <option value="cancelled">Annulé</option>
+                    <option value="rejected">Refusé</option>
+                </select>
+            </div>
+        </div>
+
+        {# ================= RÉSERVATIONS À VENIR ================= #}
+        <div id="upcoming-reservations" class="reservations-container mt-4">
+
+            {% for booking in upcomingBookings %}
+                <div class="reservation-card reservation-grid"
+                     data-departure="{{ booking.departureDate|date('Y-m-d') }}"
+                     data-status="{{ booking.status.value }}">
+
+                    <div class="reservation-route">
+                        {{ booking.departureCity }} → {{ booking.arrivalCity }}
+                    </div>
+
+                    <div class="reservation-separator"></div>
+
+                    <div class="reservation-dates">
+                        {{ booking.departureDate|date('d') }}
+                        {{ months[booking.departureDate|date('m')] }}
+                        {{ booking.departureDate|date('Y') }}
+                        -
+                        {{ booking.returnDate|date('d') }}
+                        {{ months[booking.returnDate|date('m')] }}
+                        {{ booking.returnDate|date('Y') }}
+                        <br>
+                        {{ booking.outboundAirline }} | {{ booking.outboundFlightNumber }}
+                    </div>
+
+                    <div class="reservation-class">
+                        {{ booking.travelClass }}
+                    </div>
+
+                    <div class="reservation-price">
+                        {{ booking.amount }} €
+                    </div>
+
+                    <div class="reservation-status-wrapper">
+                        <a href="{{ path('booking_confirmation', {'id': booking.id}) }}"
+                           class="reservation-status {{ booking.status.value }}">
+                            {{ booking.status.getFrenchTranslation() }}
+                        </a>
+                    </div>
+
+                </div>
+            {% else %}
+                <p class="no-bookings">
+                    Aucune réservation pour le moment.
+                </p>
+            {% endfor %}
+
+        </div>
+
+        {# ================= RÉSERVATIONS PASSÉES ================= #}
+        <div id="past-reservations"
+             class="reservations-container mt-4"
+             style="display:none;">
+
+            {% for booking in pastBookings %}
+                <div class="reservation-card reservation-grid"
+                     data-departure="{{ booking.departureDate|date('Y-m-d') }}"
+                     data-status="{{ booking.status.value }}">
+
+                    <div class="reservation-route">
+                        {{ booking.departureCity }} → {{ booking.arrivalCity }}
+                    </div>
+
+                    <div class="reservation-separator"></div>
+
+                    <div class="reservation-dates">
+                        {{ booking.departureDate|date('d') }}
+                        {{ months[booking.departureDate|date('m')] }}
+                        {{ booking.departureDate|date('Y') }}
+                        -
+                        {{ booking.returnDate|date('d') }}
+                        {{ months[booking.returnDate|date('m')] }}
+                        {{ booking.returnDate|date('Y') }}
+                        <br>
+                        {{ booking.outboundAirline }} | {{ booking.outboundFlightNumber }}
+                    </div>
+
+                    <div class="reservation-class">
+                        {{ booking.travelClass }}
+                    </div>
+
+                    <div class="reservation-price">
+                        {{ booking.amount }} €
+                    </div>
+
+                    <div class="reservation-status-wrapper">
+                        <a href="{{ path('booking_confirmation', {'id': booking.id}) }}"
+                           class="reservation-status {{ booking.status.value }}">
+                            {{ booking.status.getFrenchTranslation() }}
+                        </a>
+                    </div>
+
+                </div>
+            {% else %}
+                <p class="no-bookings">
+                    Aucune réservation pour le moment.
+                </p>
+            {% endfor %}
+
+        </div>
+
+        {# ================= PAGINATION ================= #}
+        <div class="pagination-controls">
+            <button class="prev-page btn btn-primary" disabled>Précédent</button>
+            <span class="page-info">Page 1 / 1</span>
+            <button class="next-page btn btn-primary">Suivant</button>
         </div>
 
     </div>
-{% else %}
-    <p>Aucune réservation.</p>
-{% endfor %}
-
-
 
 </div>
-				<div class="pagination-controls">
-					<button id="prevPage" class="btn btn-primary" disabled>Précédent</button>
-					<span id="pageInfo"></span>
-					<button id="nextPage" class="btn btn-primary">Suivant</button>
-				</div>
+
+{# ===== LIEN RETOUR DASHBOARD ===== #}
+<div class="mt-4">
+    <a href="{{ path('consultant_dashboard') }}" class="link-primary">
+        ← Retour au tableau de bord
+    </a>
 </div>
+
+{# ================= SCRIPTS ================= #}
+<script src="{{ asset('js/pages/booking/bookingControls.js') }}"></script>
+<script src="{{ asset('js/components/flashMessage.js') }}"></script>
+<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+
 {% endblock %}

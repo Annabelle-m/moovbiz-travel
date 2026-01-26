@@ -42,17 +42,23 @@
 			<h2>Détails du voyage</h2>
 
 			{# ===== VOL ALLER ===== #}
-			<h3>Vol aller : {{ booking.departureDate|date('d') }} {{ months[booking.departureDate|date('m')] }}{{ booking.departureDate|date('Y') }} </h3>
+			<h3>Vol aller :
+				{{ booking.departureDate|date('d') }} {{ months[booking.departureDate|date('m')] }} {{ booking.departureDate|date('Y') }}
+			</h3>
 			<ul class="list-unstyled">
 
 				<li>
 					<strong>Départ :</strong>
-					{{ booking.departureCity }} à {{ booking.departureTime|slice(-5)}}
+					{{ booking.departureCity }}
+					à
+					{{ booking.departureTime|slice(-5)}}
 				</li>
 
 				<li>
 					<strong>Arrivée :</strong>
-					{{ booking.arrivalCity }} à {{ booking.arrivalTime|slice(-5) }}
+					{{ booking.arrivalCity }}
+					à
+					{{ booking.arrivalTime|slice(-5) }}
 				</li>
 
 				<li>
@@ -70,16 +76,22 @@
 			{% if booking.returnDate %}
 				<hr>
 
-				<h3>Vol retour : {{ booking.returnDate|date('d') }}{{ months[booking.returnDate|date('m')] }}{{ booking.returnDate|date('Y') }} </h3>
+				<h3>Vol retour :
+					{{ booking.returnDate|date('d') }} {{ months[booking.returnDate|date('m')] }} {{ booking.returnDate|date('Y') }}
+				</h3>
 				<ul class="list-unstyled">
 
 					<li>
 						<strong>Départ :</strong>
-						{{ booking.returnCity }} à {{ booking.returnTime|slice(-5)}}
+						{{ booking.returnCity }}
+						à
+						{{ booking.returnTime|slice(-5)}}
 					</li>
-                    <li>
+					<li>
 						<strong>Arrivée :</strong>
-						{{ booking.arrivalReturnCity }} à {{ booking.arrivalReturnTime|slice(-5)}}
+						{{ booking.arrivalReturnCity }}
+						à
+						{{ booking.arrivalReturnTime|slice(-5)}}
 					</li>
 					<li>
 						<strong>Compagnie :</strong>
@@ -146,6 +158,12 @@
 				</a>
 			</div>
 
+		</div>
+		{# ===== LIEN RETOUR DASHBOARD ===== #}
+		<div class="mt-4">
+			<a href="{{ path('consultant_dashboard') }}" class="link-primary">
+				← Retour au tableau de bord
+			</a>
 		</div>
 	</div>
 {% endblock %}
