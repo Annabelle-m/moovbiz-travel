@@ -13,21 +13,21 @@ class FlightSimulation
     {
         return [
             ['outboundAirline' => 'Air Demo', 'outboundFlightNumber' => 'AD101', 'departureTime' => '10:00', 'arrivalTime' => '11:00', 'amount' => '120€', 'travelClass' => 'Économique', 'seatsAvailable' => 5],
-            ['outboundAirline' => 'Air Demo', 'outboundFlightNumber' => 'AD102', 'departureTime' => '12:00', 'arrivalTime' => '13:30', 'amount' => '140€', 'travelClass' => 'Économique', 'seatsAvailable' => 0],
+            ['outboundAirline' => 'Air Code', 'outboundFlightNumber' => 'AD102', 'departureTime' => '12:00', 'arrivalTime' => '13:30', 'amount' => '140€', 'travelClass' => 'Économique', 'seatsAvailable' => 0],
             ['outboundAirline' => 'Air Demo', 'outboundFlightNumber' => 'AD103', 'departureTime' => '14:00', 'arrivalTime' => '16:00', 'amount' => '150€', 'travelClass' => 'Économique', 'seatsAvailable' => 3],
-            ['outboundAirline' => 'Air Demo', 'outboundFlightNumber' => 'AD104', 'departureTime' => '16:00', 'arrivalTime' => '18:00', 'amount' => '130€', 'travelClass' => 'Économique', 'seatsAvailable' => 0],
+            ['outboundAirline' => 'Trip Air ', 'outboundFlightNumber' => 'AD104', 'departureTime' => '16:00', 'arrivalTime' => '18:00', 'amount' => '130€', 'travelClass' => 'Économique', 'seatsAvailable' => 0],
             ['outboundAirline' => 'Air Demo', 'outboundFlightNumber' => 'AD105', 'departureTime' => '18:00', 'arrivalTime' => '20:00', 'amount' => '160€', 'travelClass' => 'Économique', 'seatsAvailable' => 1],
 
             ['outboundAirline' => 'Premium Air', 'outboundFlightNumber' => 'PA201', 'departureTime' => '10:30', 'arrivalTime' => '11:30', 'amount' => '620€', 'travelClass' => 'Premium', 'seatsAvailable' => 2],
-            ['outboundAirline' => 'Premium Air', 'outboundFlightNumber' => 'PA202', 'departureTime' => '12:30', 'arrivalTime' => '14:00', 'amount' => '540€', 'travelClass' => 'Premium', 'seatsAvailable' => 0],
+            ['outboundAirline' => 'Code Premium', 'outboundFlightNumber' => 'PA202', 'departureTime' => '12:30', 'arrivalTime' => '14:00', 'amount' => '540€', 'travelClass' => 'Premium', 'seatsAvailable' => 0],
             ['outboundAirline' => 'Premium Air', 'outboundFlightNumber' => 'PA203', 'departureTime' => '14:30', 'arrivalTime' => '16:30', 'amount' => '650€', 'travelClass' => 'Premium', 'seatsAvailable' => 5],
-            ['outboundAirline' => 'Premium Air', 'outboundFlightNumber' => 'PA204', 'departureTime' => '16:30', 'arrivalTime' => '18:30', 'amount' => '730€', 'travelClass' => 'Premium', 'seatsAvailable' => 0],
+            ['outboundAirline' => 'Airline Prem', 'outboundFlightNumber' => 'PA204', 'departureTime' => '16:30', 'arrivalTime' => '18:30', 'amount' => '730€', 'travelClass' => 'Premium', 'seatsAvailable' => 0],
             ['outboundAirline' => 'Premium Air', 'outboundFlightNumber' => 'PA205', 'departureTime' => '18:30', 'arrivalTime' => '20:30', 'amount' => '560€', 'travelClass' => 'Premium', 'seatsAvailable' => 3],
 
-            ['outboundAirline' => 'Business Air', 'outboundFlightNumber' => 'BA301', 'departureTime' => '09:00', 'arrivalTime' => '10:00', 'amount' => '900€', 'travelClass' => 'Affaires', 'seatsAvailable' => 0],
+            ['outboundAirline' => 'Businnes Trip', 'outboundFlightNumber' => 'BA301', 'departureTime' => '09:00', 'arrivalTime' => '10:00', 'amount' => '900€', 'travelClass' => 'Affaires', 'seatsAvailable' => 0],
             ['outboundAirline' => 'Business Air', 'outboundFlightNumber' => 'BA302', 'departureTime' => '11:00', 'arrivalTime' => '12:30', 'amount' => '820€', 'travelClass' => 'Affaires', 'seatsAvailable' => 5],
             ['outboundAirline' => 'Business Air', 'outboundFlightNumber' => 'BA303', 'departureTime' => '13:00', 'arrivalTime' => '15:00', 'amount' => '950€', 'travelClass' => 'Affaires', 'seatsAvailable' => 2],
-            ['outboundAirline' => 'Business Air', 'outboundFlightNumber' => 'BA304', 'departureTime' => '15:00', 'arrivalTime' => '17:00', 'amount' => '830€', 'travelClass' => 'Affaires', 'seatsAvailable' => 0],
+            ['outboundAirline' => 'Air Bus', 'outboundFlightNumber' => 'BA304', 'departureTime' => '15:00', 'arrivalTime' => '17:00', 'amount' => '830€', 'travelClass' => 'Affaires', 'seatsAvailable' => 0],
             ['outboundAirline' => 'Business Air', 'outboundFlightNumber' => 'BA305', 'departureTime' => '17:00', 'arrivalTime' => '19:00', 'amount' => '960€', 'travelClass' => 'Affaires', 'seatsAvailable' => 5],
         ];
     }

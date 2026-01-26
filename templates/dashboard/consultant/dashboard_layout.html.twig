@@ -7,37 +7,41 @@ Dashboard – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/dashboard/dashboard.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/base/variable.css') }}">
     <link rel="stylesheet" href="{{ asset('css/base/sort.css') }}">
     <link rel="stylesheet" href="{{ asset('css/base/pagination.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/base/responsive.css') }}">
 {% endblock %}
 
 {% block body %}
 <div class="dashboard-container">
 
     <!-- HEADER -->
-    <header class="dashboard-header">
+    <header class="dashboard-header d-flex justify-content-between align-items-center">
         <div class="header-left">
             <a href="{{ path('app_home') }}">
                 <img src="{{ asset('images/logos/moovbiz-logo-sf.png') }}" alt="Logo" class="logo-img">
             </a>
         </div>
-        <div class="header-right">
+
+        <div class="header-right d-flex align-items-center gap-3">
+            <button class="sidebar-toggle btn btn-primary d-md-none">☰</button>
+
             <a href="{{ path('profile') }}" class="user-avatar">
-                <img src="{{ asset('images/avatars/avatar_homme4.png') }}" alt="Profil utilisateur">
+                <img src="{{ asset('images/avatars/avatar_homme4.png') }}" alt="Profil">
             </a>
         </div>
     </header>
 
     <!-- LAYOUT -->
-    <div class="dashboard-layout">
+    <div class="dashboard-layout d-flex">
 
         <!-- SIDEBAR -->
         <aside class="sidebar">
             <nav class="sidebar-nav">
                 <ul class="menu">
-                    <li><a href="{{ path('consultant_dashboard') }}">Tableau de bord</a></li>
+                    <li>
+                        <a href="{{ path('consultant_dashboard') }}">Tableau de bord</a>
+                    </li>
+
                     <li class="menu-item">
                         <div class="menu-link-container">
                             <a href="{{ path('booking_index') }}" class="menu-link">Mes voyages</a>
@@ -48,6 +52,7 @@ Dashboard – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
                             <li><a href="{{ path('booking_list') }}">Mes réservations</a></li>
                         </ul>
                     </li>
+
                     <li><a href="{{ path('profile') }}">Mon profil</a></li>
                     <li><a href="{{ path('app_logout') }}">Déconnexion</a></li>
                 </ul>
@@ -55,12 +60,12 @@ Dashboard – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
         </aside>
 
         <!-- MAIN -->
-        <main class="main-content">
+        <main class="main-content container-fluid">
             {% block dashboard_main %}{% endblock %}
         </main>
 
     </div>
 </div>
 
-
+<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
 {% endblock %}

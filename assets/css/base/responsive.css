@@ -1,251 +1,233 @@
-/* ----------------------------- */
-/*            MOBILES            */
-/*        (max-width: 767px)     */
-/* ----------------------------- */
+/* ================================================= */
+/*                RESPONSIVE GLOBAL                  */
+/* ================================================= */
+
 @media (max-width: 767px) {
-    /* ----------------------------- */
-    /* variable mobile              */
-    /* ----------------------------- */
-	*,
-	*::before,
-	*::after {
-		box-sizing: border-box;
-	}
 
-	.main-content {
-		padding: 16px;         
-		overflow-x: hidden;    
-	}
+    /* ===== TYPO ===== */
+    body {
+        font-size: 15px;
+    }
 
+    h1 {
+        font-size: 24px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    h3 {
+        font-size: 18px;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main-content {
+        padding: 16px;
+        overflow-x: hidden;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+        padding: 16px;
+        border-radius: var(--radius-md);
+    }
+
+    /* ===== BUTTONS ===== */
     .btn {
         height: 40px;
-        width: auto;
-        padding: 0 14px;
         font-size: 14px;
-        border-radius: 18px;
+        padding: 0 14px;
+        width: auto;
     }
 
+    /* ================================================= */
+    /*                    DASHBOARD                     */
+    /* ================================================= */
 
-    	.card {
-		width: 100%;
-		margin-bottom: 16px;
-		border-radius: var(--radius-md);
-	}
-
-
-    /* ----------------------------- */
-    /* page d'accueil                */
-    /* ----------------------------- */
-    /* Navbar */
-    .navbar-brand img {
-        height: 100px;
+    .dashboard-header {
+        height: 90px;
+        padding: 0 16px;
     }
 
-    .navbar-nav {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
+    .logo-img {
+        height: 90px;
     }
 
-    .navbar-nav .nav-link {
-        margin: 10px 0;
-    }
-
-    /* Header / Hero */
-    header {
-        padding: 40px 20px;
-    }
-
-    header h1 {
-        font-size: 1.8rem;
-    }
-
-    header p {
-        font-size: 0.95rem;
-    }
-
-    .lead-img {
-        width: 100%;
-        margin-top: 20px;
-        max-width: 300px;
-    }
-
-    /* Formulaires */
-    .form {
-        padding: 20px;
-    }
-
-    .contact-form,
-    .travel-request-form {
-        padding: 40px 25px;
-    }
-
-    .travel-request-form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .field.half-width {
-        width: 100%;
-    }
-
-    /* Présentation */
-    .presentation {
-        padding: 20px;
-    }
-
-    /* Features / cartes */
-    .features-items {
-        width: 100%;
-        padding: 20px;
-        margin-bottom: 20px;
-    }
-
-    /* Footer */
-    footer p,
-    footer small {
-        text-align: center;
-    }
-
-    /* ----------------------------- */
-    /* Dashboard mobile              */
-    /* ----------------------------- */
-    .sidebar-toggle {
-        display: block;
-    }
-
+    /* Sidebar off-canvas */
     .sidebar {
         position: fixed;
-        top: 0;
-        left: 0;
-        height: 100vh;
+        inset: 0 auto 0 0;
+        width: 260px;
         transform: translateX(-100%);
-        z-index: 99998;
+        transition: transform 0.3s ease;
+        z-index: 9999;
     }
 
     body.sidebar-open .sidebar {
         transform: translateX(0);
     }
 
-    .info-card {
-        gap: 12px;
+    .sidebar-toggle {
+        display: block;
     }
 
-    .info-card img {
-        width: 40px;
-        height: 40px;
+    /* Info cards */
+    .info-card {
+        flex-direction: row !important;
+        justify-content: space-between;
+        gap: 8px;
     }
 
     .info-card h2 {
         display: none;
     }
 
-	/* Cache l’en-tête du tableau */
-	table thead {
-		display: none;
-	}
+    .info-approved-booking,
+    .info-waiting-booking,
+    .info-total-booking {
+        flex: 1;
+        padding: 12px 8px;
+    }
 
-	/* Structure en cartes */
-	table,
-	tbody,
-	tr {
-		display: block;
-		width: 100%;
-        background-color: #fff;
-	}
+    .info-card img {
+        width: 32px;
+        height: 32px;
+    }
 
-	tr {
-		background: #fff;
-		margin-bottom: 12px;
-		border-radius: var(--radius-md);
-		box-shadow: var(--shadow-light);
-		padding: 12px;
-	}
+    /* Réservations à venir : fond primary */
+    #bookings-table,
+    #bookings-table tbody td,
+    #bookings-table thead th {
+        background-color: var(--primary);
+        color: white;
+    }
 
-	/* Cellules alignées à gauche */
-	td {
-		display: block;
-		padding: 6px 0;
-		border: none;
-		font-size: 14px;
-		text-align: left;     
-	}
+    /* ================================================= */
+    /*                  BOOKING LIST                    */
+    /* ================================================= */
 
-	/* SUPPRESSION DES LABELS (Départ / Retour / Statut) */
-	td::before {
-		display: none;
-	}
+    .reservation-card {
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+    }
 
-	/* Statut aligné à gauche aussi */
-	.status-cell {
-		justify-content: flex-start;
-	}
+    .reservation-right .travel-info {
+        flex-direction: column;
+        gap: 8px;
+    }
 
-	/* Badge plus compact */
-	.reservation-status {
-		font-size: 12px;
-		padding: 6px 10px;
-		margin-top: 4px;
-	}
-    
+    /* ================================================= */
+    /*              BOOKING REQUEST FORM                */
+    /* ================================================= */
 
-	/* Carte profil */
-	.profile-card {
-		padding: 16px;
-	}
+    .travel-request-form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
 
-	/* Chaque ligne devient un bloc */
-	.profile-row {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 4px;
-		margin-bottom: 16px;
-	}
+    .half-width {
+        width: 100%;
+    }
 
-	/* Label */
-	.profile-label {
-		font-size: 13px;
-		font-weight: 600;
-		color: var(--text-secondary);
-	}
+    .radio-inline {
+        flex-direction: row !important;
+        gap: 16px;
+    }
 
-	/* Valeur */
-	.profile-value {
-		font-size: 15px;
-		color: var(--text-main);
-		word-break: break-word;
-	}
+    .radio-inline label {
+        font-size: 16px;
+    }
+
+    /* Formulaire plus compact */
+    .field {
+        margin-bottom: 20px;
+    }
+
+    .form {
+        padding: 20px;
+    }
+
+    input,
+    select {
+        padding: 10px 10px;
+        font-size: 14px;
+    }
+
+    /* ================================================= */
+    /*           BOOKING RESULTS & SELECTION             */
+    /* ================================================= */
+
+    table td {
+    font-size: 16px;
+    color: #000;
+  }
+
+  table td strong,
+  table td::before {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  /* Titres sélection */
+  #selected-flights h2 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  #selected-flights h3 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  #selected-total h2 {
+    font-size: 24px;
+    font-weight: 700;
+  }
 
 
-    /* ----------------------------- */
-    /* Pagination mobile           */
-    /* ----------------------------- */
+/* ================================================= */
+/*              BOOKING CONFIRMATION                  */
+/* ================================================= */
+  .card h1,
+.card h2,
+.card h3 {
+  font-weight: 700;
+}
+
+.card li strong {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.card li {
+  font-size: 17px;
+  color: #000;
+}
+
+    /* ================================================= */
+    /*                    PROFILE                      */
+    /* ================================================= */
+
+    .profile-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    /* ================================================= */
+    /*                  PAGINATION                     */
+    /* ================================================= */
+
     .pagination-controls {
         gap: 6px;
-        margin-top: 10px;
-        flex-wrap: nowrap;
     }
 
     .pagination-controls button {
-        padding: 4px 8px;
-        /* TRÈS IMPORTANT */
-        font-size: 12px;
-        min-width: auto;
-        /* empêche les gros boutons */
         height: 32px;
-        line-height: 1;
-    }
-
-    .pagination-controls span#pageInfo {
-        font-size: 11px;
-    }
-
-
-}
-
-
-@media (min-width: 769px) {
-    .sidebar-toggle {
-        display: none;
+        font-size: 12px;
+        padding: 0 10px;
     }
 }

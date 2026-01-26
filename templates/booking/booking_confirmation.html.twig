@@ -5,88 +5,147 @@
 {% endblock %}
 
 {% block dashboard_main %}
-	<div class="card">
+	{% set months = {
+    '01': 'Janvier',
+    '02': 'Février',
+    '03': 'Mars',
+    '04': 'Avril',
+    '05': 'Mai',
+    '06': 'Juin',
+    '07': 'Juillet',
+    '08': 'Août',
+    '09': 'Septembre',
+    '10': 'Octobre',
+    '11': 'Novembre',
+    '12': 'Décembre'
+} %}
 
-		<h1>Votre Réservation
-			{% if booking.status.value == 'approved' %}
-				validée.
-			{% else %}
-				en attente de validation.
+
+	<div class="container">
+
+		<div
+			class="card">
+
+			{# ===== TITRE PRINCIPAL ===== #}
+			<h1 class="mb-3">
+				Votre réservation
+				{% if booking.status.value == 'approved' %}
+					validée
+				{% else %}
+					en attente de validation
+				{% endif %}
+			</h1>
+
+			<hr>
+
+			{# ===== DÉTAILS DU VOYAGE ===== #}
+			<h2>Détails du voyage</h2>
+
+			{# ===== VOL ALLER ===== #}
+			<h3>Vol aller : {{ booking.departureDate|date('d') }} {{ months[booking.departureDate|date('m')] }}{{ booking.departureDate|date('Y') }} </h3>
+			<ul class="list-unstyled">
+
+				<li>
+					<strong>Départ :</strong>
+					{{ booking.departureCity }} à {{ booking.departureTime|slice(-5)}}
+				</li>
+
+				<li>
+					<strong>Arrivée :</strong>
+					{{ booking.arrivalCity }} à {{ booking.arrivalTime|slice(-5) }}
+				</li>
+
+				<li>
+					<strong>Compagnie :</strong>
+					{{ booking.outboundAirline }}
+				</li>
+
+				<li>
+					<strong>Numéro de vol :</strong>
+					{{ booking.outboundFlightNumber }}
+				</li>
+			</ul>
+
+			{# ===== VOL RETOUR ===== #}
+			{% if booking.returnDate %}
+				<hr>
+
+				<h3>Vol retour : {{ booking.returnDate|date('d') }}{{ months[booking.returnDate|date('m')] }}{{ booking.returnDate|date('Y') }} </h3>
+				<ul class="list-unstyled">
+
+					<li>
+						<strong>Départ :</strong>
+						{{ booking.returnCity }} à {{ booking.returnTime|slice(-5)}}
+					</li>
+                    <li>
+						<strong>Arrivée :</strong>
+						{{ booking.arrivalReturnCity }} à {{ booking.arrivalReturnTime|slice(-5)}}
+					</li>
+					<li>
+						<strong>Compagnie :</strong>
+						{{ booking.inboundAirline }}
+					</li>
+
+					<li>
+						<strong>Numéro de vol :</strong>
+						{{ booking.inboundFlightNumber }}
+					</li>
+				</ul>
 			{% endif %}
-		</h1>
 
-		<hr>
+			<hr>
 
-		<h2>Détails du voyage</h2>
+			{# ===== INFORMATIONS COMPLÉMENTAIRES ===== #}
+			<h2>Informations complémentaires</h2>
+			<ul class="list-unstyled">
 
-		<h3>Vol aller</h3>
-		<ul>
-			<li><strong>Départ :</strong>{{ booking.departureCity }}</li>
-			<li><strong>Date de départ :</strong>{{ booking.departureDate|date('d/m/Y') }}</li>
-			<li><strong>Heure de départ :</strong>{{ booking.departureTime }}</li>
-			<li><strong>Arrivée :</strong>{{ booking.arrivalCity }}</li>
-			<li><strong>Date d'arrivée :</strong>{{ booking.arrivalDate|date('d/m/Y') }}</li>
-            <li><strong>Heure d’arrivée :</strong>{{ booking.arrivalTime }}</li>
-		    <li><strong>Compagnie :</strong>{{ booking.outboundAirline }}</li>
-		    <li><strong>Numéro de vol :</strong>{{ booking.outboundFlightNumber }}</li>
-	    </ul>
+				<li>
+					<strong>Classe :</strong>
+					{{ booking.travelClass }}
+				</li>
 
-	{% if booking.returnDate %}
-		<hr>
+				<li>
+					<strong>Montant :</strong>
+					{{ booking.amount }}
+					€
+				</li>
 
-		<h3>Vol retour</h3>
+				<li>
+					<strong>Statut :</strong>
+					{{ booking.status.value|capitalize }}
+				</li>
 
-		<ul>
-			<li><strong>Départ :</strong>{{ booking.returnCity }}</li>
-			<li><strong>Date de départ :</strong>{{ booking.returnDate|date('d/m/Y') }}</li>
-			<li><strong>Heure de départ :</strong>{{ booking.returnTime }}</li>
-			<li><strong>Arrivée :</strong>{{ booking.arrivalReturnCity }}</li>
-			<li><strong>Date d'arrivée :</strong>{{ booking.arrivalReturnDate|date('d/m/Y') }}</li>
-            <li><strong>Heure d’arrivée :</strong>{{ booking.arrivalReturnTime }}</li>
-		    <li><strong>Compagnie :</strong>{{ booking.inboundAirline }}</li>
-		    <li><strong>Numéro de vol :</strong>{{ booking.inboundFlightNumber }}</li>
-	    </ul>
+				<li>
+					<strong>Date de création :</strong>
+					{{ booking.createdAt|date('d/m/Y H:i') }}
+				</li>
+			</ul>
 
-	{% endif %}
+			<hr>
 
-	<hr>
+			{# ===== VOYAGEUR ===== #}
+			<h2>Voyageur</h2>
+			<ul class="list-unstyled">
 
-	<h2>Informations complémentaires</h2>
+				<li>
+					<strong>Nom :</strong>
+					{{ booking.user.firstName }}
+					{{ booking.user.lastName }}
+				</li>
 
-	<ul>
-		<li>
-			<strong>Classe :</strong>
-			{{ booking.travelClass }}</li>
-		<li>
-			<strong>Montant :</strong>
-			{{ booking.amount }}
-			€</li>
-		<li>
-			<strong>Statut :</strong>
-			{{ booking.status.value|capitalize }}</li>
-		<li>
-			<strong>Date de création :</strong>
-			{{ booking.createdAt|date('d/m/Y H:i') }}</li>
-	</ul>
+				<li>
+					<strong>Email :</strong>
+					{{ booking.user.email }}
+				</li>
+			</ul>
 
-	<hr>
+			{# ===== ACTION ===== #}
+			<div class="mt-4">
+				<a href="{{ path('booking_list') }}" class="btn btn-primary">
+					Retour à mes réservations
+				</a>
+			</div>
 
-	<h2>Voyageur</h2>
-
-	<ul>
-		<li>
-			<strong>Nom :</strong>
-			{{ booking.user.firstName }}
-			{{ booking.user.lastName }}</li>
-		<li>
-			<strong>Email :</strong>
-			{{ booking.user.email }}</li>
-	</ul>
-
-	<div style="margin-top:30px;">
-		<a href="{{ path('booking_list') }}">
-			Retour à mes réservations
-		</a>
+		</div>
 	</div>
-
-</div>{% endblock %}
+{% endblock %}
