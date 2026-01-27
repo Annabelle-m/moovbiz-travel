@@ -364,23 +364,38 @@ tbody tr {
 	align-items: center;
 	justify-content: center;
 }
-
-/* ===== Badge Reservation Status ===== */
-.reservation-status {
-	min-width: 110px;
-	padding: 8px 14px;
-	border-radius: 10px;
-
-	display: flex;
-	align-items: center;
-	justify-content: center;
-
-	font-size: 12px;
-	font-weight: 700;
-	text-transform: uppercase;
-	white-space: nowrap;
-
-	box-shadow: var(--shadow-light);
-	transition: background 0.3s ease, color 0.3s ease;
+.booking-card {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr;
+    align-items: center;
+    gap: 16px;
+	color: var(--text-contrast);
+    background: var(--primary);
+    padding: 30px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-light);
+	margin-bottom: 10px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
+.booking-route {
+	font-family: 'Poppins', 'sans-serif';
+}
+
+.booking-dates {
+    display: flex;
+    gap: 20px;
+}
+
+
+.booking-status {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.no-bookings-message {
+    margin-top: 20px;
+    text-align: center;
+    font-style: italic;
+    color: var(--text-secondary);
+}

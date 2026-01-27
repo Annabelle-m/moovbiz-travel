@@ -1,142 +1,110 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    const tbody = document.getElementById('bookings-tbody');
-    const prevBtn = document.getElementById('prevPage');
-    const nextBtn = document.getElementById('nextPage');
-    const pageInfo = document.getElementById('pageInfo');
+    const ITEMS_PER_PAGE = 5;
+
+    const grid = document.getElementById('bookings-grid');
+    const cards = Array.from(grid.querySelectorAll('.booking-card'));
+
+    const prevBtn = document.querySelector('.prev-page');
+    const nextBtn = document.querySelector('.next-page');
+    const pageInfo = document.querySelector('.page-info');
     const sortSelect = document.getElementById('sortSelect');
+    const emptyMessage = document.getElementById('no-bookings-message');
 
-    // Sécurité : si la table n'existe pas, on sort
-    if (!tbody || !prevBtn || !nextBtn || !pageInfo || !sortSelect) {
-        return;
-    }
-
-    const rowsPerPage = 5;
     let currentPage = 1;
+    let filteredCards = [...cards]; // source unique
 
-    const allRows = Array.from(tbody.querySelectorAll('tr'));
-    let filteredRows = [...allRows];
+    /* =====================
+       AFFICHAGE
+    ===================== */
+    function render() {
+        const totalPages = Math.max(1, Math.ceil(filteredCards.length / ITEMS_PER_PAGE));
 
-    const STATUS_ORDER = ['approved', 'pending', 'cancelled', 'rejected'];
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
 
-    // ===============================
-    //        UTILS
-    // ===============================
-    function getDeparture(row) {
-        return row.querySelector('[data-departure]')?.dataset.departure || '';
-    }
+        // Tout cacher
+        cards.forEach(card => card.style.display = 'none');
 
-    function getStatus(row) {
-        return row.querySelector('[data-status]')?.dataset.status || '';
-    }
+        // Afficher seulement la page courante
+        const start = (currentPage - 1) * ITEMS_PER_PAGE;
+        const end = start + ITEMS_PER_PAGE;
 
-    function totalPages() {
-        return Math.max(1, Math.ceil(filteredRows.length / rowsPerPage));
-    }
-
-    function renderPage(page) {
-        // Affiche seulement les lignes de la page
-        filteredRows.forEach((row, index) => {
-            row.style.display =
-                index >= (page - 1) * rowsPerPage &&
-                index < page * rowsPerPage
-                    ? ''
-                    : 'none';
+        filteredCards.slice(start, end).forEach(card => {
+            card.style.display = '';
         });
 
-        pageInfo.textContent = `Page ${page} / ${totalPages()}`;
+        // Pagination UI
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
 
-        // Gestion des boutons aux extrémités
-        if (currentPage === 1) {
-            prevBtn.disabled = true;
-            prevBtn.classList.add('disabled');
-        } else {
-            prevBtn.disabled = false;
-            prevBtn.classList.remove('disabled');
-        }
+        pageInfo.textContent = `Page ${currentPage} / ${totalPages}`;
 
-        if (currentPage === totalPages()) {
-            nextBtn.disabled = true;
-            nextBtn.classList.add('disabled');
-        } else {
-            nextBtn.disabled = false;
-            nextBtn.classList.remove('disabled');
-        }
+        // Message vide
+        emptyMessage.style.display =
+            filteredCards.length === 0 ? 'block' : 'none';
     }
 
-    // ===============================
-    //        TRI
-    // ===============================
-    sortSelect.addEventListener('change', e => {
-        const value = e.target.value;
-        let rows = [...allRows];
+    /* =====================
+       TRI / FILTRE
+    ===================== */
+    sortSelect.addEventListener('change', () => {
+        const value = sortSelect.value;
 
-        switch (value) {
-            // Tri par date de départ uniquement
-            case 'departure':
-                filteredRows = rows.sort((a, b) =>
-                    getDeparture(a).localeCompare(getDeparture(b))
-                );
-                break;
+        // Reset
+        filteredCards = [...cards];
 
-            // Tri par status (approved → pending → cancelled → rejected), chaque status trié par date
-            case 'status':
-                filteredRows = rows.sort((a, b) => {
-                    const statusDiff =
-                        STATUS_ORDER.indexOf(getStatus(a)) -
-                        STATUS_ORDER.indexOf(getStatus(b));
-                    if (statusDiff !== 0) return statusDiff;
-                    return getDeparture(a).localeCompare(getDeparture(b));
-                });
-                break;
-
-            // Tri par un statut spécifique, les autres disparaissent
-            case 'approved':
-            case 'pending':
-            case 'cancelled':
-            case 'rejected':
-                filteredRows = rows
-                    .filter(row => getStatus(row) === value)
-                    .sort((a, b) =>
-                        getDeparture(a).localeCompare(getDeparture(b))
-                    );
-                break;
-
-            default:
-                filteredRows = rows;
+        if (value === 'departure') {
+            filteredCards.sort((a, b) =>
+                new Date(a.dataset.departure) - new Date(b.dataset.departure)
+            );
         }
 
-        // On cache d'abord toutes les lignes
-        allRows.forEach(row => (row.style.display = 'none'));
+        else if (value === 'created') {
+            filteredCards.sort((a, b) =>
+                new Date(b.dataset.created) - new Date(a.dataset.created)
+            );
+        }
 
-        // 🔹 Réinjecte les lignes filtrées dans le bon ordre
-        filteredRows.forEach(row => tbody.appendChild(row));
+        else if (value === 'status') {
+            const order = ['approved', 'pending', 'cancelled', 'rejected'];
+            filteredCards.sort((a, b) =>
+                order.indexOf(a.dataset.status) -
+                order.indexOf(b.dataset.status)
+            );
+        }
+
+        else {
+            // Filtre statut simple
+            filteredCards = filteredCards.filter(
+                card => card.dataset.status === value
+            );
+        }
 
         currentPage = 1;
-        renderPage(currentPage);
+        render();
     });
 
-    // ===============================
-    //        PAGINATION
-    // ===============================
+    /* =====================
+       BOUTONS
+    ===================== */
     prevBtn.addEventListener('click', () => {
         if (currentPage > 1) {
             currentPage--;
-            renderPage(currentPage);
+            render();
         }
     });
 
     nextBtn.addEventListener('click', () => {
-        if (currentPage < totalPages()) {
+        const totalPages = Math.ceil(filteredCards.length / ITEMS_PER_PAGE);
+        if (currentPage < totalPages) {
             currentPage++;
-            renderPage(currentPage);
+            render();
         }
     });
 
-    // ===============================
-    //        INIT
-    // ===============================
-    // Tri par défaut : status
-    sortSelect.value = 'status';
-    sortSelect.dispatchEvent(new Event('change'));
+    /* =====================
+       INIT
+    ===================== */
+    render();
 });

@@ -7,8 +7,6 @@ Dashboard – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/dashboard/dashboard.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/base/sort.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/base/pagination.css') }}">
     <link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
 {% endblock %}
 

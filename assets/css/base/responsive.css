@@ -69,7 +69,8 @@
     }
 
     .sidebar-toggle {
-        display: block;
+        height: auto;
+        pointer-events: auto;
     }
 
     /* Info cards */
@@ -95,13 +96,38 @@
         height: 32px;
     }
 
-    /* Réservations à venir : fond primary */
-    #bookings-table,
-    #bookings-table tbody td,
-    #bookings-table thead th {
-        background-color: var(--primary);
-        color: white;
+    .booking-card {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 6px;
+        padding: 14px;
     }
+
+    .booking-route {
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .booking-dates {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+
+    .booking-status {
+        display: flex;
+        justify-content: center;
+        /* statut centré en bas */
+        margin-top: 4px;
+    }
+
+    .reservation-status {
+        height: 32px;
+        /* ⬇️ badge moins haut en mobile */
+        font-size: 13px;
+    }
+
 
     /* ================================================= */
     /*                  BOOKING LIST                    */
@@ -113,7 +139,7 @@
     }
 
     /* FORCE CHAQUE BLOC SUR SA PROPRE LIGNE */
-    .reservation-grid > div {
+    .reservation-grid>div {
         grid-column: 1 / -1;
     }
 
@@ -123,7 +149,7 @@
     }
 
     .reservation-dates,
-    .reservation-class  {
+    .reservation-class {
         font-size: 15px;
     }
 
@@ -137,7 +163,7 @@
         margin-top: 6px;
     }
 
-        .reservation-toggle-switch {
+    .reservation-toggle-switch {
         justify-content: center;
         width: 100%;
     }
@@ -198,52 +224,52 @@
     /* ================================================= */
 
     table td {
-    font-size: 16px;
-    color: #000;
-  }
+        font-size: 16px;
+        color: #000;
+    }
 
-  table td strong,
-  table td::before {
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--primary);
-  }
+    table td strong,
+    table td::before {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--primary);
+    }
 
-  /* Titres sélection */
-  #selected-flights h2 {
-    font-size: 22px;
-    font-weight: 700;
-  }
+    /* Titres sélection */
+    #selected-flights h2 {
+        font-size: 22px;
+        font-weight: 700;
+    }
 
-  #selected-flights h3 {
-    font-size: 20px;
-    font-weight: 700;
-  }
+    #selected-flights h3 {
+        font-size: 20px;
+        font-weight: 700;
+    }
 
-  #selected-total h2 {
-    font-size: 24px;
-    font-weight: 700;
-  }
+    #selected-total h2 {
+        font-size: 24px;
+        font-weight: 700;
+    }
 
 
-/* ================================================= */
-/*              BOOKING CONFIRMATION                  */
-/* ================================================= */
-  .card h1,
-.card h2,
-.card h3 {
-  font-weight: 700;
-}
+    /* ================================================= */
+    /*              BOOKING CONFIRMATION                  */
+    /* ================================================= */
+    .card h1,
+    .card h2,
+    .card h3 {
+        font-weight: 700;
+    }
 
-.card li strong {
-  color: var(--primary);
-  font-weight: 700;
-}
+    .card li strong {
+        color: var(--primary);
+        font-weight: 700;
+    }
 
-.card li {
-  font-size: 17px;
-  color: #000;
-}
+    .card li {
+        font-size: 17px;
+        color: #000;
+    }
 
     /* ================================================= */
     /*                    PROFILE                      */
@@ -261,11 +287,14 @@
 
     .pagination-controls {
         gap: 6px;
+        position: relative;
+        z-index: 1;
     }
 
     .pagination-controls button {
         height: 32px;
         font-size: 12px;
         padding: 0 10px;
+        pointer-events: auto;
     }
 }

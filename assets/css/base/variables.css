@@ -257,21 +257,6 @@ input[type="date"] {
     color: transparent;
 }
 
-/* ============================= */
-/*          ESPACEMENT           */
-/* ============================= */
-
-.mt-20 {
-	margin-top: 20px;
-}
-
-.mt-30 {
-	margin-top: 30px;
-}
-
-.mb-20 {
-	margin-bottom: 20px;
-}
 
 /* ============================= */
 /*          TABLEAUX             */
@@ -298,11 +283,10 @@ td {
 /*        STATUS BADGE          */
 /* ============================= */
 .reservation-status {
-    width: 120px;              /* largeur fixe identique */
+    width: 120px;              
     min-width: 120px;
-    height: 36px;              /* hauteur uniforme */
-    
-    padding: 0;                /* padding supprimé */
+    height: 36px;              
+    padding: 0;            
     border-radius: 10px;
 
     display: inline-flex;
@@ -349,16 +333,53 @@ td {
     cursor: default;
 }
 
+/* ============================= */
+/*           PAGINATION          */
+/* ============================= */
+.pagination-controls {
+    display: flex;            
+    justify-content: center;  
+    align-items: center;      
+    gap: 15px;               
+    margin-top: 15px;         
+    font-family: 'Nunito', sans-serif; 
+}
+
+button.disabled,
+a.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: not-allowed;
+    text-decoration: none;
+}
+
+.pagination-controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+    transform: none;
+}
+
+.pagination-controls button:disabled:hover {
+    background: linear-gradient(135deg, #6C5BA8, #9987d3);
+}
 
 /* ============================= */
-/*            MODAL              */
+/*             SORT              */
 /* ============================= */
-.modal-backdrop.show {
-    backdrop-filter: blur(5px);
+.table-header {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
 }
-.modal-content {
-    background: rgba(255, 255, 255, 0.95);
+
+.sort-container {
+    display: flex;
+    gap: 8px;
+    align-items: center;
 }
+
 
 
 
