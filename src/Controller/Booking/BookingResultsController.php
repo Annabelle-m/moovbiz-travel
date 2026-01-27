@@ -9,30 +9,45 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/booking')]
-#[IsGranted('ROLE_CONSULTANT')]
+#[Route(path: '/booking')]
+#[IsGranted(attribute: 'ROLE_CONSULTANT')]
 class BookingResultsController extends AbstractController
 {
-    #[Route('/results', name: 'booking_results', methods: ['GET', 'POST'])]
-public function results(Request $request, FlightSimulation $sim): Response
-{
-    $search = [
-        'departureCity' => $request->request->get('departureCity'),
-        'arrivalCity'   => $request->request->get('arrivalCity'),
-        'departureDate' => new \DateTimeImmutable($request->request->get('departureDate')),
-        'returnDate'    => $request->request->get('returnDate')
-            ? new \DateTimeImmutable($request->request->get('returnDate'))
-            : null,
-        'travelClass'   => $request->request->get('travelClass', 'Économique'),
-    ];
+    #[Route(path: '/results', name: 'booking_results', methods: ['GET', 'POST'])]
+    public function results(Request $request, FlightSimulation $sim): Response
+    {
+        // =============================
+        // Détermination du layout selon le rôle
+        // =============================
+        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
 
-    $flights = $sim->search($search['travelClass']);
+        $layout = $isAdmin
+            ? 'dashboard/admin/dashboard_layout.html.twig'
+            : 'dashboard/consultant/dashboard_layout.html.twig';
 
-    return $this->render('booking/booking_results.html.twig', [
-        'search'    => $search,
-        'outbounds' => $flights['outbounds'],
-        'inbounds'  => $flights['inbounds'],
-    ]);
-}
+        $dashboardRoute = $isAdmin
+            ? 'admin_dashboard'
+            : 'consultant_dashboard';
 
+
+        $search = [
+            'departureCity' => $request->request->get(key: 'departureCity'),
+            'arrivalCity' => $request->request->get(key: 'arrivalCity'),
+            'departureDate' => new \DateTimeImmutable(datetime: $request->request->get('departureDate')),
+            'returnDate' => $request->request->get(key: 'returnDate')
+                ? new \DateTimeImmutable(datetime: $request->request->get(key: 'returnDate'))
+                : null,
+            'travelClass' => $request->request->get('travelClass', default: 'Économique'),
+        ];
+
+        $flights = $sim->search(travelClass: $search['travelClass']);
+
+        return $this->render(view: 'booking/booking_results.html.twig', parameters: [
+            'layout' => $layout,
+            'dashboard_route' => $dashboardRoute,
+            'search' => $search,
+            'outbounds' => $flights['outbounds'],
+            'inbounds' => $flights['inbounds'],
+        ]);
+    }
 }

@@ -126,15 +126,24 @@
 
 /* Submenu */
 .submenu {
-	list-style: none;
-	padding-left: 12px;
-	margin-top: 6px;
-	display: none;
-	transition: max-height 0.3s ease;
+    display: none;
+    padding-left: 1rem;
 }
 
 .menu-item.open .submenu {
-	display: block;
+    display: block;
+}
+
+/* Optionnel : rotation de la flèche */
+.submenu-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.menu-item.open .submenu-toggle {
+    transform: rotate(-90deg);
 }
 
 .submenu a {

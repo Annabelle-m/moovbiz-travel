@@ -1,4 +1,4 @@
-{% extends 'dashboard/consultant/dashboard_layout.html.twig' %}
+{% extends layout %}
 
 {% block title %}Résultats de recherche{% endblock %}
 
@@ -8,20 +8,28 @@
 {% endblock %}
 
 {% block dashboard_main %}
+
+{# ===================== MOIS ===================== #}
 {% set months = {
-    '01': 'Janvier',
-    '02': 'Février',
-    '03': 'Mars',
-    '04': 'Avril',
-    '05': 'Mai',
-    '06': 'Juin',
-    '07': 'Juillet',
-    '08': 'Août',
-    '09': 'Septembre',
-    '10': 'Octobre',
-    '11': 'Novembre',
-    '12': 'Décembre'
+    '01': 'Janvier', '02': 'Février', '03': 'Mars', '04': 'Avril',
+    '05': 'Mai', '06': 'Juin', '07': 'Juillet', '08': 'Août',
+    '09': 'Septembre', '10': 'Octobre', '11': 'Novembre', '12': 'Décembre'
 } %}
+
+{# ===================== DATES FORMATÉES ===================== #}
+{% set outboundDateFormatted =
+    search.departureDate|date('d') ~ ' ' ~
+    months[search.departureDate|date('m')] ~ ' ' ~
+    search.departureDate|date('Y')
+%}
+
+{% if search.returnDate %}
+    {% set inboundDateFormatted =
+        search.returnDate|date('d') ~ ' ' ~
+        months[search.returnDate|date('m')] ~ ' ' ~
+        search.returnDate|date('Y')
+    %}
+{% endif %}
 
 <div class="container">
 
@@ -30,16 +38,20 @@
     <p>
         De <strong>{{ search.departureCity|upper }}</strong>
         à <strong>{{ search.arrivalCity|upper }}</strong>,
-        du <strong>{{ search.departureDate|date('d') }}
-					{{ months[search.departureDate|date('m')] }}
-					{{ search.departureDate|date('Y') }}</strong>
+        du <strong>{{ outboundDateFormatted }}</strong>
         {% if search.returnDate %}
-            au <strong>{{ search.returnDate|date('d') }}
-					{{ months[search.returnDate|date('m')] }}
-					{{ search.returnDate|date('Y') }}</strong>
+            au <strong>{{ inboundDateFormatted }}</strong>
         {% endif %}
         en classe <strong>{{ search.travelClass|capitalize }}</strong>
     </p>
+
+    {# ===================== VARIABLES POUR JS ===================== #}
+    <script>
+        window.OUTBOUND_DATE_LABEL = "{{ outboundDateFormatted }}";
+        {% if search.returnDate %}
+            window.INBOUND_DATE_LABEL = "{{ inboundDateFormatted }}";
+        {% endif %}
+    </script>
 
     {# ===================== ALLER ===================== #}
     <div class="card">
@@ -63,13 +75,7 @@
                     </thead>
                     <tbody>
                         {% for flight in outbounds %}
-                            <tr
-                                data-type="outbound"
-                                data-airline="{{ flight.outboundAirline }}"
-                                data-flight-number="{{ flight.outboundFlightNumber }}"
-                                data-amount="{{ flight.amount|replace({'€':''}) }}"
-                                data-seats="{{ flight.seatsAvailable }}"
-                            >
+                            <tr data-type="outbound" data-seats="{{ flight.seatsAvailable }}">
                                 <td>{{ flight.outboundAirline }}</td>
                                 <td>{{ flight.outboundFlightNumber }}</td>
                                 <td>{{ search.departureCity }}<br>{{ flight.departureTime }}</td>
@@ -95,7 +101,7 @@
 
     {# ===================== RETOUR ===================== #}
     {% if search.returnDate %}
-        <div class="card">
+        <div class="card mt-4">
             <h2>RETOUR</h2>
 
             {% if inbounds is empty %}
@@ -116,13 +122,7 @@
                         </thead>
                         <tbody>
                             {% for flight in inbounds %}
-                                <tr
-                                    data-type="inbound"
-                                    data-airline="{{ flight.inboundAirline }}"
-                                    data-flight-number="{{ flight.inboundFlightNumber }}"
-                                    data-amount="{{ flight.amount|replace({'€':''}) }}"
-                                    data-seats="{{ flight.seatsAvailable }}"
-                                >
+                                <tr data-type="inbound" data-seats="{{ flight.seatsAvailable }}">
                                     <td>{{ flight.inboundAirline }}</td>
                                     <td>{{ flight.inboundFlightNumber }}</td>
                                     <td>{{ search.arrivalCity }}<br>{{ flight.returnTime }}</td>
@@ -148,84 +148,81 @@
     {% endif %}
 
     {# ===================== SÉLECTION ===================== #}
-    <div id="selected-flights" class="mt-4" style="display:none;">
+    <div id="selected-flights" class="mt-5">
 
-    <h2 class="mb-4">Votre sélection</h2>
+        <h2 class="mb-4">Votre sélection</h2>
 
-    {# ===== ALLER / RETOUR CÔTE À CÔTE (DESKTOP) ===== #}
-    <div class="row g-4">
+        <div class="row g-4">
 
-        {# ===== VOL ALLER ===== #}
-        <div class="col-12 {% if search.returnDate %}col-md-6{% endif %}">
-            <div class="card h-100">
-                <div id="selected-outbound" data-amount="0">
-                    <h3>Vol aller</h3>
-                    <p>Aucun vol sélectionné</p>
-                </div>
-            </div>
-        </div>
-
-        {# ===== VOL RETOUR ===== #}
-        {% if search.returnDate %}
-            <div class="col-12 col-md-6">
+            <div class="col-12 {% if search.returnDate %}col-md-6{% endif %}">
                 <div class="card h-100">
-                    <div id="selected-inbound" data-amount="0">
-                        <h3>Vol retour</h3>
+                    <div id="selected-outbound">
+                        <h3>Vol aller</h3>
                         <p>Aucun vol sélectionné</p>
                     </div>
                 </div>
             </div>
-        {% endif %}
 
+            {% if search.returnDate %}
+                <div class="col-12 col-md-6">
+                    <div class="card h-100">
+                        <div id="selected-inbound">
+                            <h3>Vol retour</h3>
+                            <p>Aucun vol sélectionné</p>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div id="selected-total" class="mt-4 text-center">
+            <h2>Total : —</h2>
+        </div>
+
+        {# ===================== FORMULAIRE ===================== #}
+        <form id="booking-form" method="POST" action="{{ path('booking_selection') }}" class="text-center mt-4">
+
+            {# ===== ALLER ===== #}
+            <input type="hidden" name="departureCity" value="{{ search.departureCity }}">
+            <input type="hidden" name="arrivalCity" value="{{ search.arrivalCity }}">
+            <input type="hidden" name="departureDate" value="{{ search.departureDate|date('Y-m-d') }}">
+            <input type="hidden" name="arrivalDate" value="{{ search.departureDate|date('Y-m-d') }}">
+            <input type="hidden" name="departureTime" id="departureTime">
+            <input type="hidden" name="arrivalTime" id="arrivalTime">
+            <input type="hidden" name="outboundAirline" id="outboundAirline">
+            <input type="hidden" name="outboundFlightNumber" id="outboundFlightNumber">
+
+            {# ===== RETOUR ===== #}
+            {% if search.returnDate %}
+                <input type="hidden" name="returnCity" value="{{ search.arrivalCity }}">
+                <input type="hidden" name="arrivalReturnCity" value="{{ search.departureCity }}">
+                <input type="hidden" name="returnDate" value="{{ search.returnDate|date('Y-m-d') }}">
+                <input type="hidden" name="arrivalReturnDate" value="{{ search.returnDate|date('Y-m-d') }}">
+                <input type="hidden" name="returnTime" id="returnTime">
+                <input type="hidden" name="arrivalReturnTime" id="arrivalReturnTime">
+                <input type="hidden" name="inboundAirline" id="inboundAirline">
+                <input type="hidden" name="inboundFlightNumber" id="inboundFlightNumber">
+            {% endif %}
+
+            {# ===== COMMUN ===== #}
+            <input type="hidden" name="travelClass" value="{{ search.travelClass }}">
+            <input type="hidden" name="amount" id="amount">
+
+            <button type="submit" class="btn btn-primary mt-3">
+                Confirmer ma sélection
+            </button>
+        </form>
     </div>
 
-    {# ===== TOTAL ===== #}
-    <div id="selected-total" class="mt-4 text-center">
-        <h2>Total : —</h2>
+    <div class="mt-4">
+        <a href="{{ path(dashboard_route) }}" class="link-primary">
+            ← Retour au tableau de bord
+        </a>
     </div>
 
-    {# ===== FORMULAIRE ===== #}
-    <form id="booking-form" method="POST" action="{{ path('booking_selection') }}" class="text-center mt-3">
-
-        {# ===== ALLER ===== #}
-        <input type="hidden" name="departureCity" value="{{ search.departureCity }}">
-        <input type="hidden" name="arrivalCity" value="{{ search.arrivalCity }}">
-        <input type="hidden" name="departureDate" value="{{ search.departureDate|date('Y-m-d') }}">
-        <input type="hidden" name="departureTime" id="departureTime">
-        <input type="hidden" name="arrivalDate" value="{{ search.departureDate|date('Y-m-d') }}">
-        <input type="hidden" name="arrivalTime" id="arrivalTime">
-        <input type="hidden" name="outboundAirline" id="outboundAirline">
-        <input type="hidden" name="outboundFlightNumber" id="outboundFlightNumber">
-
-        {# ===== RETOUR ===== #}
-        {% if search.returnDate %}
-            <input type="hidden" name="returnCity" value="{{ search.arrivalCity }}">
-            <input type="hidden" name="arrivalReturnCity" value="{{ search.departureCity }}">
-            <input type="hidden" name="returnDate" value="{{ search.returnDate|date('Y-m-d') }}">
-            <input type="hidden" name="returnTime" id="returnTime">
-            <input type="hidden" name="arrivalReturnDate" value="{{ search.returnDate|date('Y-m-d') }}">
-            <input type="hidden" name="arrivalReturnTime" id="arrivalReturnTime">
-            <input type="hidden" name="inboundAirline" id="inboundAirline">
-            <input type="hidden" name="inboundFlightNumber" id="inboundFlightNumber">
-        {% endif %}
-
-        {# ===== COMMUN ===== #}
-        <input type="hidden" name="travelClass" value="{{ search.travelClass }}">
-        <input type="hidden" name="amount" id="amount">
-
-        <button type="submit" class="btn btn-primary mt-3">
-            Confirmer ma sélection
-        </button>
-    </form>
-</div>
-{# ===== LIEN RETOUR DASHBOARD ===== #}
-<div class="mt-4">
-    <a href="{{ path('consultant_dashboard') }}" class="link-primary">
-        ← Retour au tableau de bord
-    </a>
-</div>
 </div>
 
 <script src="{{ asset('js/pages/booking/flightSelection.js') }}" defer></script>
 <script src="{{ asset('js/components/flashMessage.js') }}"></script>
+
 {% endblock %}

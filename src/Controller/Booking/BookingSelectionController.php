@@ -11,56 +11,57 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/booking')]
-#[IsGranted('ROLE_CONSULTANT')]
+#[Route(path: '/booking')]
+#[IsGranted(attribute: 'ROLE_CONSULTANT')]
 class BookingSelectionController extends AbstractController
 {
-    #[Route('/selection', name: 'booking_selection', methods: ['POST'])]
+    #[Route(path: '/selection', name: 'booking_selection', methods: ['POST'])]
     public function selection(Request $request, EntityManagerInterface $em): Response
     {
         /** @var \App\Entity\User $user */
         $user = $this->getUser();
+
         if (!$user) {
             throw $this->createAccessDeniedException();
         }
 
+        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
+
         /* =============================
-           DONNÉES FORMULAIRE
+           DONNÉES FORMULAIRE (RECHERCHE)
         ============================== */
-        $departureCity   = $request->request->get('departureCity');
-        $arrivalCity     = $request->request->get('arrivalCity');
-        $departureDate   = $request->request->get('departureDate');
-        $returnDate      = $request->request->get('returnDate');
-        $travelClass     = $request->request->get('travelClass');
-        $amount          = $request->request->get('amount') ?? '0';
+        $departureCity = $request->request->get(key: 'departureCity');
+        $arrivalCity   = $request->request->get(key: 'arrivalCity');
+        $departureDate = $request->request->get(key: 'departureDate');
+        $returnDate    = $request->request->get(key: 'returnDate');
+        $travelClass   = $request->request->get(key: 'travelClass');
+        $amount        = $request->request->get(key: 'amount', default: '0');
 
         /* =============================
            DONNÉES VOL (SIMULATION)
         ============================== */
-        $outboundAirline      = $request->request->get('outboundAirline');
-        $outboundFlightNumber = $request->request->get('outboundFlightNumber');
-        $departureTime        = trim($request->request->get('departureTime'));
-        $arrivalTime          = trim($request->request->get('arrivalTime'));
+        $outboundAirline      = $request->request->get(key: 'outboundAirline');
+        $outboundFlightNumber = $request->request->get(key: 'outboundFlightNumber');
+        $departureTime        = trim(string: (string) $request->request->get(key: 'departureTime'));
+        $arrivalTime          = trim(string: (string) $request->request->get(key: 'arrivalTime'));
 
-        $inboundAirline       = $request->request->get('inboundAirline');
-        $inboundFlightNumber  = $request->request->get('inboundFlightNumber');
-        $returnTime           = $request->request->get('returnTime')
-            ? trim($request->request->get('returnTime'))
+        $inboundAirline       = $request->request->get(key: 'inboundAirline');
+        $inboundFlightNumber  = $request->request->get(key: 'inboundFlightNumber');
+        $returnTime           = $request->request->get(key: 'returnTime')
+            ? trim(string: $request->request->get(key: 'returnTime'))
             : null;
-        $arrivalReturnTime    = $request->request->get('arrivalReturnTime')
-            ? trim($request->request->get('arrivalReturnTime'))
+        $arrivalReturnTime    = $request->request->get(key: 'arrivalReturnTime')
+            ? trim(string: $request->request->get(key: 'arrivalReturnTime'))
             : null;
 
         /* =============================
            VALIDATIONS MINIMALES
         ============================== */
-        if (
-            !$departureCity ||
-            !$arrivalCity ||
-            !$departureDate ||
-            !$travelClass
-        ) {
-            throw new \RuntimeException('Données de réservation incomplètes');
+        if (!$departureCity || !$arrivalCity || !$departureDate || !$travelClass) {
+            $this->addFlash(type: 'error', message: 'Données de réservation incomplètes.');
+            return $this->redirectToRoute(
+                route: $isAdmin ? 'admin_dashboard' : 'consultant_dashboard'
+            );
         }
 
         if (
@@ -69,7 +70,8 @@ class BookingSelectionController extends AbstractController
             !$departureTime ||
             !$arrivalTime
         ) {
-            throw new \RuntimeException('Veuillez sélectionner un vol aller');
+            $this->addFlash(type: 'error', message: 'Veuillez sélectionner un vol aller.');
+            return $this->redirectToRoute(route: 'booking_request');
         }
 
         /* =============================
@@ -79,45 +81,43 @@ class BookingSelectionController extends AbstractController
         $booking->setUser($user);
 
         // ===== ALLER =====
-        $booking->setDepartureCity($departureCity);
-        $booking->setArrivalCity($arrivalCity);
-        $booking->setDepartureDate(new \DateTimeImmutable($departureDate));
-        $booking->setArrivalDate(new \DateTimeImmutable($departureDate));
-        $booking->setDepartureTime($departureTime);
-        $booking->setArrivalTime($arrivalTime);
-        $booking->setOutboundAirline($outboundAirline);
-        $booking->setOutboundFlightNumber($outboundFlightNumber);
+        $booking->setDepartureCity(departureCity: $departureCity);
+        $booking->setArrivalCity(arrivalCity: $arrivalCity);
+        $booking->setDepartureDate(departureDate: new \DateTimeImmutable(datetime: $departureDate));
+        $booking->setArrivalDate(arrivalDate: new \DateTimeImmutable(datetime: $departureDate));
+        $booking->setDepartureTime(departureTime: $departureTime);
+        $booking->setArrivalTime(arrivalTime: $arrivalTime);
+        $booking->setOutboundAirline(outboundAirline: $outboundAirline);
+        $booking->setOutboundFlightNumber(outboundFlightNumber: $outboundFlightNumber);
 
         // ===== RETOUR (OPTIONNEL) =====
         if ($returnDate) {
-            $booking->setReturnCity($arrivalCity);
-            $booking->setArrivalReturnCity($departureCity);
-            $booking->setReturnDate(new \DateTimeImmutable($returnDate));
-            $booking->setArrivalReturnDate(new \DateTimeImmutable($returnDate));
-            $booking->setReturnTime($returnTime);
-            $booking->setArrivalReturnTime($arrivalReturnTime);
-            $booking->setInboundAirline($inboundAirline);
-            $booking->setInboundFlightNumber($inboundFlightNumber);
+            $booking->setReturnCity(returnCity: $arrivalCity);
+            $booking->setArrivalReturnCity(arrivalReturnCity: $departureCity);
+            $booking->setReturnDate(returnDate: new \DateTimeImmutable(datetime: $returnDate));
+            $booking->setArrivalReturnDate(arrivalReturnDate: new \DateTimeImmutable(datetime: $returnDate));
+            $booking->setReturnTime(returnTime: $returnTime);
+            $booking->setArrivalReturnTime(arrivalReturnTime: $arrivalReturnTime);
+            $booking->setInboundAirline(inboundAirline: $inboundAirline);
+            $booking->setInboundFlightNumber(inboundFlightNumber: $inboundFlightNumber);
         }
 
-        // ===== AUTRES =====
-        $booking->setTravelClass($travelClass);
-        $booking->setAmount($amount);
+        // ===== AUTRES INFOS =====
+        $booking->setTravelClass(travelClass: $travelClass);
+        $booking->setAmount(amount: (float) $amount);
         $booking->setStatus(
-            $this->isGranted('ROLE_ADMIN')
-                ? Status::APPROVED
-                : Status::PENDING
+            status: $isAdmin ? Status::APPROVED : Status::PENDING
         );
-        $booking->setCreatedAt(new \DateTimeImmutable());
-        $booking->setUpdatedAt(new \DateTimeImmutable());
+        $booking->setCreatedAt(createdAt: new \DateTimeImmutable());
+        $booking->setUpdatedAt(updatedAt: new \DateTimeImmutable());
 
         /* =============================
            PERSISTENCE
         ============================== */
-        $em->persist($booking);
+        $em->persist(object: $booking);
         $em->flush();
 
-        return $this->redirectToRoute('booking_confirmation', [
+        return $this->redirectToRoute(route: 'booking_confirmation', parameters: [
             'id' => $booking->getId(),
         ]);
     }

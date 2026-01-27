@@ -1,4 +1,4 @@
-{% extends 'dashboard/consultant/index.html.twig' %}
+{% extends layout %}
 
 {% block title %}
 	Mes Voyages –
@@ -23,7 +23,7 @@
 
 {# ===== LIEN RETOUR DASHBOARD ===== #}
 <div class="mt-4">
-    <a href="{{ path('consultant_dashboard') }}" class="link-primary">
+    <a href="{{ path(dashboard_route) }}" class="link-primary">
         ← Retour au tableau de bord
     </a>
 </div>

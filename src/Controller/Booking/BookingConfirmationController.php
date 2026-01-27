@@ -27,7 +27,24 @@ class BookingConfirmationController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        return $this->render('booking/booking_confirmation.html.twig', [
+        $this->addFlash(type: 'success', message: 'Votre demande de réservation est bien prise en compte');
+
+        // =============================
+        // Détermination du layout selon le rôle
+        // =============================
+        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
+
+        $layout = $isAdmin
+            ? 'dashboard/admin/dashboard_layout.html.twig'
+            : 'dashboard/consultant/dashboard_layout.html.twig';
+
+        $dashboardRoute = $isAdmin
+            ? 'admin_dashboard'
+            : 'consultant_dashboard';
+
+        return $this->render(view: 'booking/booking_confirmation.html.twig', parameters: [
+            'layout' => $layout,
+            'dashboard_route' => $dashboardRoute,
             'booking' => $booking,
         ]);
     }

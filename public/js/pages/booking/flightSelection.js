@@ -2,35 +2,39 @@ console.log('flightSelection.js chargé');
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    /* ==========================
+       ÉLÉMENTS DOM
+    ========================== */
     const selectButtons = document.querySelectorAll('.select-flight');
 
     const selectedFlightsContainer = document.getElementById('selected-flights');
     const selectedOutbound = document.getElementById('selected-outbound');
     const selectedInbound = document.getElementById('selected-inbound');
+
     const inboundCard = document.querySelector('[data-type="inbound"]')?.closest('.card');
 
     const amountInput = document.getElementById('amount');
     const confirmButton = document.querySelector('#booking-form button[type="submit"]');
 
-    const tripTypeInputs = document.querySelectorAll('input[name="trip_type"]');
-
+    /* ==========================
+       ÉTAT
+    ========================== */
     let outboundAmount = 0;
     let inboundAmount = 0;
 
     /* ==========================
        UTILITAIRES
     ========================== */
-
     const extractCityAndTime = (cell) => {
         const parts = cell.innerText.split('\n');
         return {
             city: parts[0],
-            time: parts[1]?.slice(-5) || ''
+            time: parts[1]?.trim() || ''
         };
     };
 
     const isRoundTrip = () =>
-        document.querySelector('input[name="trip_type"]:checked')?.value === 'roundtrip';
+        typeof window.INBOUND_DATE_LABEL !== 'undefined';
 
     const updateConfirmButton = () => {
         if (isRoundTrip()) {
@@ -43,18 +47,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const updateTotal = () => {
         const total = outboundAmount + inboundAmount;
         amountInput.value = total.toFixed(2);
+
         document.getElementById('selected-total').innerHTML =
             `<h2>Total : ${total > 0 ? total.toFixed(2) + ' €' : '—'}</h2>`;
+
         updateConfirmButton();
     };
 
     const resetButtons = (type) => {
         selectButtons.forEach(btn => {
             const row = btn.closest('tr');
+            if (!row || row.dataset.type !== type) return;
 
-            if (row.dataset.type !== type) return;
-
-            // Garde les vols COMPLETS désactivés
             if (parseInt(row.dataset.seats, 10) === 0) return;
 
             btn.disabled = false;
@@ -64,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     /* ==========================
-       INITIAL STATE
+       ÉTAT INITIAL
     ========================== */
     confirmButton.disabled = true;
 
@@ -92,6 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 selectedOutbound.innerHTML = `
                     <h3>Vol aller sélectionné</h3>
+                    <p><strong>Date :</strong> ${window.OUTBOUND_DATE_LABEL}</p>
                     <p><strong>Départ :</strong> ${departure.city} à ${departure.time}</p>
                     <p><strong>Arrivée :</strong> ${arrival.city} à ${arrival.time}</p>
                     <p><strong>Compagnie :</strong> ${airline}</p>
@@ -117,6 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 selectedInbound.innerHTML = `
                     <h3>Vol retour sélectionné</h3>
+                    <p><strong>Date :</strong> ${window.INBOUND_DATE_LABEL}</p>
                     <p><strong>Départ :</strong> ${departure.city} à ${departure.time}</p>
                     <p><strong>Arrivée :</strong> ${arrival.city} à ${arrival.time}</p>
                     <p><strong>Compagnie :</strong> ${airline}</p>
@@ -136,17 +142,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('arrivalReturnTime').value = arrival.time;
             }
 
-            updateTotal();
-            selectedFlightsContainer.style.display = 'block';
-
             resetButtons(type);
             button.disabled = true;
             button.classList.replace('btn-primary', 'btn-secondary');
 
-            /* ===== SCROLL ===== */
+            selectedFlightsContainer.style.display = 'block';
+            updateTotal();
+
             if (type === 'outbound' && inboundCard) {
                 inboundCard.scrollIntoView({ behavior: 'smooth' });
             }
+
             if (type === 'inbound') {
                 selectedFlightsContainer.scrollIntoView({ behavior: 'smooth' });
             }
@@ -159,29 +165,18 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', (e) => {
 
         if (e.target.classList.contains('remove-outbound')) {
-            selectedOutbound.innerHTML = '<p>Aucun vol sélectionné</p>';
             outboundAmount = 0;
+            selectedOutbound.innerHTML = '<p>Aucun vol sélectionné</p>';
             resetButtons('outbound');
             updateTotal();
-            document.querySelector('[data-type="outbound"]').scrollIntoView({ behavior: 'smooth' });
         }
 
         if (e.target.classList.contains('remove-inbound')) {
-            selectedInbound.innerHTML = '<p>Aucun vol sélectionné</p>';
             inboundAmount = 0;
+            selectedInbound.innerHTML = '<p>Aucun vol sélectionné</p>';
             resetButtons('inbound');
             updateTotal();
-            document.querySelector('[data-type="inbound"]').scrollIntoView({ behavior: 'smooth' });
         }
-    });
-
-    /* ==========================
-       CHANGEMENT TYPE DE TRAJET
-    ========================== */
-    tripTypeInputs.forEach(input => {
-        input.addEventListener('change', () => {
-            updateConfirmButton();
-        });
     });
 
 });

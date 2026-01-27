@@ -1,7 +1,9 @@
-{% extends 'dashboard/consultant/dashboard_layout.html.twig' %}
+{% extends layout %}
 
 {% block title %}
-	Confirmation de réservation
+	Détail de réservation - 
+	{{ app.user.lastname|upper }}
+	{{ app.user.firstname|capitalize}}
 {% endblock %}
 
 {% block dashboard_main %}
@@ -31,6 +33,8 @@
 				Votre réservation
 				{% if booking.status.value == 'approved' %}
 					validée
+									{% elseif booking.status.value == 'cancelled' %}
+					annulée
 				{% else %}
 					en attente de validation
 				{% endif %}
@@ -43,7 +47,9 @@
 
 			{# ===== VOL ALLER ===== #}
 			<h3>Vol aller :
-				{{ booking.departureDate|date('d') }} {{ months[booking.departureDate|date('m')] }} {{ booking.departureDate|date('Y') }}
+				{{ booking.departureDate|date('d') }}
+				{{ months[booking.departureDate|date('m')] }}
+				{{ booking.departureDate|date('Y') }}
 			</h3>
 			<ul class="list-unstyled">
 
@@ -77,7 +83,9 @@
 				<hr>
 
 				<h3>Vol retour :
-					{{ booking.returnDate|date('d') }} {{ months[booking.returnDate|date('m')] }} {{ booking.returnDate|date('Y') }}
+					{{ booking.returnDate|date('d') }}
+					{{ months[booking.returnDate|date('m')] }}
+					{{ booking.returnDate|date('Y') }}
 				</h3>
 				<ul class="list-unstyled">
 
@@ -124,7 +132,7 @@
 
 				<li>
 					<strong>Statut :</strong>
-					{{ booking.status.value|capitalize }}
+					{{ booking.status.getFrenchTranslation()|capitalize }}
 				</li>
 
 				<li>
@@ -151,17 +159,40 @@
 				</li>
 			</ul>
 
-			{# ===== ACTION ===== #}
-			<div class="mt-4">
-				<a href="{{ path('booking_list') }}" class="btn btn-primary">
-					Retour à mes réservations
-				</a>
-			</div>
+			{% if is_granted('ROLE_ADMIN') %}
+
+				{# ===== BOUTONS ADMIN===== #}
+				{% if booking.status.value == 'pending' %}
+					<div class="d-flex gap-3 mt-4">
+						<form method="POST" action="{{ path('booking_approve', {id: booking.id}) }}">
+							<button class="btn btn-primary">Accepter la réservation</button>
+						</form>
+
+						<form method="POST" action="{{ path('booking_reject', {id: booking.id}) }}">
+							<button class="btn btn-secondary">Rejeter la réservation</button>
+						</form>
+					</div>
+				{% endif %}
+
+				{% if booking.status.value == 'approved' %}
+<form method="post" action="{{ path('booking_delete', {'id': booking.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
+    <button class="btn btn-secondary">Annuler la réservation</button>
+</form>
+				{% endif %}
+
+			{% endif %}
+
 
 		</div>
-		{# ===== LIEN RETOUR DASHBOARD ===== #}
+		{# ===== LIEN RETOUR DASHBOARD & RESERVATIONS ===== #}
 		<div class="mt-4">
-			<a href="{{ path('consultant_dashboard') }}" class="link-primary">
+			<a href="{{ path('booking_list') }}" class="link-primary">
+				← Retour à mes réservations
+			</a>
+		</div>
+		<div class="mt-4">
+			<a href="{{ path(dashboard_route) }}" class="link-primary">
 				← Retour au tableau de bord
 			</a>
 		</div>
