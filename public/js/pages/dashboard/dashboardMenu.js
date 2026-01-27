@@ -1,39 +1,20 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-	/* ============================== */
-	/*      TOGGLE DES SOUS-MENUS     */
-	/* ============================== */
-	document.querySelectorAll('.submenu-toggle').forEach(toggle => {
-		toggle.addEventListener('click', e => {
-			e.preventDefault();
+    // 1️⃣ Déclarations TOUJOURS en haut
+    const sidebarToggle = document.querySelector('.sidebar-toggle');
+    const submenuToggles = document.querySelectorAll('.submenu-toggle');
 
-			const menuItem = toggle.closest('.menu-item');
-			if (!menuItem) return;
+    // 2️⃣ Ensuite seulement les events
+    submenuToggles.forEach(toggle => {
+        toggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
 
-			menuItem.classList.toggle('open');
-			// Changement icône flèche
-			sidebarToggle.textContent = body.classList.contains('sidebar-open')
-				? '◀'
-				: '▶';
-		});
-	});
+            const menuItem = toggle.closest('.menu-item');
+            if (!menuItem) return;
 
-
-	/* ============================== */
-	/*   TOGGLE DES SIDEBAR MOBILE    */
-	/* ============================== */
-	const sidebarToggle = document.getElementById('sidebarToggle');
-	const body = document.body;
-
-	if (sidebarToggle) {
-		sidebarToggle.addEventListener('click', () => {
-			body.classList.toggle('sidebar-open');
-
-			// Changement icône flèche
-			sidebarToggle.textContent = body.classList.contains('sidebar-open')
-				? '◀'
-				: '▶';
-		});
-	}
+            menuItem.classList.toggle('open');
+        });
+    });
 
 });
