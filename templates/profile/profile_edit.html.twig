@@ -1,4 +1,4 @@
-{% extends 'dashboard/consultant/index.html.twig' %}
+{% extends layout %}
 
 {% block title %}
     Modifier mon profil – {{ app.user.lastName|upper }} {{ app.user.firstName|capitalize }}
@@ -11,6 +11,14 @@
 
 {% block dashboard_main %}
 
+	{% for label, messages in app.flashes %}
+		{% for message in messages %}
+			<div class="flash-message {{ label }}">
+				{{ message }}
+			</div>
+		{% endfor %}
+	{% endfor %}
+    
 <h1>Mon profil</h1>
 {# ===== MODE LECTURE PROFIL ===== #}
 <div class="card profile-card" id="profile-read">
@@ -65,5 +73,9 @@
     </form>
 </div>
 
-<script src="{{ asset('js/components/flashMessage.js') }}"></script>
+	{% block javascripts %}
+		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+		<script src="{{ asset('js/components/flashMessage.js') }}"></script>
+		<script src="{{ asset('js/components/profileToggle.js') }}"></script>
+	{% endblock %}
 {% endblock %}

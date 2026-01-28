@@ -71,22 +71,22 @@
 							</div>
 							<ul class="submenu">
 								<li>
-									<a href="#">Création de profil</a>
+									<a href="{{ path('admin_user_new') }}">Création de profil</a>
 								</li>
 								<li>
-									<a href="#">Mon profil</a>
+									<a href="{{ path('profile') }}">Mon profil</a>
 								</li>
 								<li>
-									<a href="#">Profils en attente</a>
+									<a href="{{ path('admin_user_list', { filter: 'inactive' }) }}">Profils en attente</a>
 								</li>
 								<li>
-									<a href="#">Profils entreprise</a>
+									<a href="{{ path('admin_user_list')}}">Profils entreprise</a>
 								</li>
 							</ul>
 						</li>
 
 						<li>
-							<a href="{{ path('profile') }}">Budget</a>
+							<a href="">Budget</a>
 						</li>
 
 						<li>

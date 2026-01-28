@@ -261,23 +261,106 @@ input[type="date"] {
 /* ============================= */
 /*          TABLEAUX             */
 /* ============================= */
-table {
-	width: 100%;
-	border-collapse: separate;
-	border-spacing: 0 10px;
+
+.table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 14px; 
 }
 
-th {
-	text-align: left;
-	font-family: 'Poppins', sans-serif;
-	font-size: 16px;
-	color: var(--text-secondary);
+.table thead tr {
+    background-color: var(--bg-form);
 }
 
-td {
-	background: #FFFFFF;
-	padding: 14px;
+.table thead th {
+    color: var(--primary);               
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+
+    padding: 16px 18px;              
+    background-color: var(--bg-form);
+
+    border: none;
+    white-space: nowrap;
 }
+
+/* arrondis du header */
+.table thead th:first-child {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.table thead th:last-child {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+/* espace entre header et body */
+.table thead {
+    display: table-header-group;
+}
+
+.table tbody tr {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.table tbody tr:hover td {
+    box-shadow: var(--shadow-light);
+    transform: translateY(-3px);
+	background-color: var(--secondary-light);
+}
+
+.table tbody td {
+    background-color: var(--bg-form);
+    padding: 16px;
+    font-size: 15px;
+    color: var(--text-main);
+    vertical-align: middle;
+    border: none;
+}
+
+.table tbody td:first-child {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.table tbody td:last-child {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+/* ===== COLONNE ACTIONS ===== */
+
+.table td.actions {
+    white-space: nowrap;
+}
+
+.table td.actions a {
+    font-size: 14px;
+    font-weight: 600;
+    margin-right: 12px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.table td.actions a:last-child {
+    margin-right: 0;
+}
+
+/* couleurs harmonisées */
+.table td.actions a.view {
+    color: var(--primary);
+}
+
+.table td.actions a.edit {
+    color: var(--text-secondary);
+}
+
+.table td.actions a.delete {
+    color: #c0392b;
+}
+
+.table td.actions a:hover {
+    text-decoration: underline;
+}
+
 
 /* ============================= */
 /*        STATUS BADGE          */
@@ -332,6 +415,35 @@ td {
     filter: brightness(1.1);
     cursor: default;
 }
+
+/* ============================= */
+/*        BADGE STATUS USER      */
+/* ============================= */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 70px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-light);
+}
+
+.status-badge.active {
+    background-color: green;
+    color: var(--text-contrast);
+}
+
+.status-badge.inactive {
+    background-color: red;
+    color: var(--text-contrast);
+}
+
 
 /* ============================= */
 /*           PAGINATION          */

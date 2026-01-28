@@ -1,0 +1,66 @@
+{% extends 'dashboard/admin/index.html.twig' %}
+
+{% block title %}
+	Suppression du profil
+	{{ user.lastName|upper }}
+	{{ user.firstName|capitalize }}
+{% endblock %}
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
+{% endblock %}
+
+{% block dashboard_main %}
+
+	{% for label, messages in app.flashes %}
+		{% for message in messages %}
+			<div class="flash-message {{ label }}">
+				{{ message }}
+			</div>
+		{% endfor %}
+	{% endfor %}
+
+	<div class="container">
+		<div class="card">
+
+			<h1 class="mb-3">
+				Suppression du profil
+				{{ user.lastName|upper }}
+				{{ user.firstName|capitalize }}
+			</h1>
+
+			<p class="mb-4">
+				Êtes-vous sûr de vouloir supprimer définitivement le profil de
+				<strong>{{ user.firstName }}
+					{{ user.lastName }}</strong>
+				?
+			</p>
+
+			<form
+				method="post" action="{{ path('admin_user_delete', { id: user.id }) }}">
+
+				{# ================= CSRF ================= #}
+				<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
+
+				<div class="d-flex gap-3 mt-4">
+
+					<button type="submit" class="btn btn-danger">
+						Supprimer le profil
+					</button>
+
+					<a href="{{ path('admin_user_show', { id: user.id }) }}" class="btn btn-secondary">
+						Annuler
+					</a>
+
+				</div>
+			</form>
+
+		</div>
+	</div>
+{% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+    <script src="{{ asset('js/components/flashMessage.js') }}"></script>
+{% endblock %}

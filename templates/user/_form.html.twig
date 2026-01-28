@@ -1,4 +1,122 @@
-{{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
-{{ form_end(form) }}
+<form method="post">
+
+	{# ================= IDENTITÉ ================= #}
+
+	<div class="field">
+		<label class="label" for="firstName">Prénom</label>
+		<input
+			type="text"
+			id="firstName"
+			name="firstName"
+			class="input"
+			value="{{ user.firstName ?? '' }}"
+			required
+		>
+	</div>
+
+	<div class="field">
+		<label class="label" for="lastName">Nom</label>
+		<input
+			type="text"
+			id="lastName"
+			name="lastName"
+			class="input"
+			value="{{ user.lastName ?? '' }}"
+			required
+		>
+	</div>
+
+	<div class="field">
+		<label class="label" for="birthDate">Date de naissance</label>
+		<input
+			type="date"
+			id="birthDate"
+			name="birthDate"
+			class="input"
+			value="{{ user.birthDate ? user.birthDate|date('Y-m-d') : '' }}"
+		>
+	</div>
+
+	{# ================= CONTACT ================= #}
+
+	<div class="field">
+		<label class="label" for="email">Email</label>
+		<input
+			type="email"
+			id="email"
+			name="email"
+			class="input"
+			value="{{ user.email ?? '' }}"
+			required
+		>
+	</div>
+
+	<div class="field">
+		<label class="label" for="phone">Téléphone</label>
+		<input
+			type="text"
+			id="phone"
+			name="phone"
+			class="input"
+			value="{{ user.phone ?? '' }}"
+		>
+	</div>
+
+	<div class="field">
+		<label class="label" for="address">Adresse</label>
+		<input
+			type="text"
+			id="address"
+			name="address"
+			class="input"
+			value="{{ user.address ?? '' }}"
+		>
+	</div>
+
+	<div class="field">
+		<label class="label" for="zipCode">Code postal</label>
+		<input
+			type="text"
+			id="zipCode"
+			name="zipCode"
+			class="input"
+			value="{{ user.zipCode ?? '' }}"
+		>
+	</div>
+
+	<div class="field">
+		<label class="label" for="city">Ville</label>
+		<input
+			type="text"
+			id="city"
+			name="city"
+			class="input"
+			value="{{ user.city ?? '' }}"
+		>
+	</div>
+
+	{# ================= ADMIN ================= #}
+
+	<div class="field">
+		<label class="label">
+			<input type="checkbox" name="isActive"
+				{% if user.isActive ?? false %}checked{% endif %}
+			>
+			Compte actif
+		</label>
+	</div>
+
+	{# ================= ACTIONS ================= #}
+
+	<div class="form-actions">
+		<button type="submit" class="btn btn-primary">
+			{{ button_label|default('Enregistrer') }}
+		</button>
+
+		<a href="{{ cancel_path|default(path('admin_user_index')) }}"
+		   class="btn btn-secondary">
+			Annuler
+		</a>
+	</div>
+
+</form>

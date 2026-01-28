@@ -1,78 +1,122 @@
-{% extends 'base.html.twig' %}
+{% extends 'dashboard/admin/index.html.twig' %}
 
-{% block title %}User{% endblock %}
+{% block title %}
+	Profil
+{% endblock %}
 
-{% block body %}
-    <h1>User</h1>
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
+{% endblock %}
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ user.id }}</td>
-            </tr>
-            <tr>
-                <th>FirstName</th>
-                <td>{{ user.firstName }}</td>
-            </tr>
-            <tr>
-                <th>LastName</th>
-                <td>{{ user.lastName }}</td>
-            </tr>
-            <tr>
-                <th>BirthDate</th>
-                <td>{{ user.birthDate ? user.birthDate|date('Y-m-d') : '' }}</td>
-            </tr>
-            <tr>
-                <th>Email</th>
-                <td>{{ user.email }}</td>
-            </tr>
-            <tr>
-                <th>Password</th>
-                <td>{{ user.password }}</td>
-            </tr>
-            <tr>
-                <th>Phone</th>
-                <td>{{ user.phone }}</td>
-            </tr>
-            <tr>
-                <th>Address</th>
-                <td>{{ user.address }}</td>
-            </tr>
-            <tr>
-                <th>ZipCode</th>
-                <td>{{ user.zipCode }}</td>
-            </tr>
-            <tr>
-                <th>City</th>
-                <td>{{ user.city }}</td>
-            </tr>
-            <tr>
-                <th>Roles</th>
-                <td>{{ user.roles ? user.roles|json_encode : '' }}</td>
-            </tr>
-            <tr>
-                <th>Budget</th>
-                <td>{{ user.budget }}</td>
-            </tr>
-            <tr>
-                <th>CreatedAt</th>
-                <td>{{ user.createdAt ? user.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>UpdatedAt</th>
-                <td>{{ user.updatedAt ? user.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>IsActive</th>
-                <td>{{ user.isActive ? 'Yes' : 'No' }}</td>
-            </tr>
-        </tbody>
-    </table>
+{% block dashboard_main %}
+	<h1>Profil utilisateur</h1>
 
-    <a href="{{ path('admin_user_list') }}">back to list</a>
+	{# ===== FLASH MESSAGES ===== #}
+	{% for label, messages in app.flashes %}
+		{% for message in messages %}
+			<div class="flash-message {{ label }}">
+				{{ message }}
+			</div>
+		{% endfor %}
+	{% endfor %}
 
-    <a href="{{ path('admin_user_edit', {'id': user.id}) }}">edit</a>
 
-    {{ include('user/_delete_form.html.twig') }}
+	<div class="card profile-card" id="profile-read">
+		<h2>Les informations principales</h2>
+
+		<div class="profile-row">
+			<div class="profile-label">ID :</div>
+			<div class="profile-value">{{ user.id }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Nom :</div>
+			<div class="profile-value">{{ user.lastName|upper }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Prénom :</div>
+			<div class="profile-value">{{user.firstName|capitalize }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Date de naissance :</div>
+			<div class="profile-value">{{ user.birthDate ? user.birthDate|date('d/m/Y') : '—' }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Email :</div>
+			<div class="profile-value">{{ user.email }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Référent :</div>
+			<div class="profile-value">
+				{% if user.isAdmin() %}
+					Pas de référent requis (admin).
+				{% else %}
+					{% if user.referentAdmin %}
+						{{ user.referentAdmin.lastName|upper }}
+						{{ user.referentAdmin.firstName|capitalize }}
+					{% else %}
+						<span class="text-danger-custom">Aucun référent renseigné</span>
+					{% endif %}
+				{% endif %}
+
+			</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Profil actif :</div>
+			<div class="profile-value">{{ user.isActive ? 'Oui' : 'Non' }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Budget utilisateur :</div>
+			<div class="profile-value">{{ user.budget }}</div>
+		</div>
+
+
+		<br><br>
+
+		<h2>Les informations complémentaires</h2>
+
+		<div class="profile-row">
+			<div class="profile-label">Téléphone :</div>
+			<div class="profile-value">{{ '0' ~ user.phone }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Adresse :</div>
+			<div class="profile-value">{{ user.address|capitalize }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Code postal :</div>
+			<div class="profile-value">{{ user.zipCode }}</div>
+		</div>
+		<div class="profile-row">
+			<div class="profile-label">Ville :</div>
+			<div class="profile-value">{{ user.city|upper }}</div>
+		</div>
+	</div>
+	<div>
+
+		<a href="{{ path('admin_user_edit', { id: user.id }) }}" class="btn btn-primary">Modifier</a>
+		<a href="{{ path('admin_user_delete_form', { id: user.id }) }}"
+   class="btn btn-danger">
+    Supprimer
+</a>
+	</div>
+
+
+
+	{# ================= LIEN ================= #}
+	<div class="mt-4">
+		<a href="javascript:history.back()" class="link-primary">
+			← Retour
+		</a>
+		<br>
+		<a href="{{ path('admin_dashboard') }}" class="link-primary">
+			← Retour au tableau de bord
+		</a>
+	</div>
+
+	{% block javascripts %}
+		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+        <script src="{{ asset('js/components/flashMessage.js') }}"></script>
+	{% endblock %}
 {% endblock %}

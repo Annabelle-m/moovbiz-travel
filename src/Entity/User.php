@@ -60,6 +60,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'boolean')]
     private bool $isActive = false;
 
+    #[ORM\Column(type: 'boolean')]
+    private bool $mustChangePassword = true;
+
     #[ORM\Column(length: 64, nullable: true)]
     private ?string $resetToken = null;
 
@@ -81,6 +84,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->bookings = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
         $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array('ROLE_ADMIN', $this->roles, true);
     }
 
     // ================= AUTH =================
@@ -114,7 +122,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function eraseCredentials(): void {}
+
+    public function mustChangePassword(): bool
+    {
+        return $this->mustChangePassword;
+    }
+
+    public function setMustChangePassword(bool $mustChangePassword): self
+    {
+        $this->mustChangePassword = $mustChangePassword;
+
+        return $this;
+    }
+
+
+    public function eraseCredentials(): void
+    {
+    }
 
     // ================= STATUS =================
 
@@ -279,4 +303,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
+
+    public function getResetToken(): ?string
+{
+    return $this->resetToken;
+}
+
+public function setResetToken(?string $resetToken): self
+{
+    $this->resetToken = $resetToken;
+
+    return $this;
+}
+public function getResetTokenExpiresAt(): ?\DateTimeInterface
+{
+    return $this->resetTokenExpiresAt;
+}
+
+public function setResetTokenExpiresAt(?\DateTimeInterface $expiresAt): self
+{
+    $this->resetTokenExpiresAt = $expiresAt;
+
+    return $this;
+}
+
 }

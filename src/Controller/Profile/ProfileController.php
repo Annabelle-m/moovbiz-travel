@@ -11,14 +11,26 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
 #[Route(path: '/profile')]
-#[IsGranted('ROLE_CONSULTANT')]
+#[IsGranted(attribute: 'ROLE_CONSULTANT')]
 class ProfileController extends AbstractController
 {
     #[Route(path: '/', name: 'profile')]
     public function index(): Response
     {
+        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
+        $layout = $isAdmin
+            ? 'dashboard/admin/dashboard_layout.html.twig'
+            : 'dashboard/consultant/dashboard_layout.html.twig';
+
+        $dashboardRoute = $isAdmin
+            ? 'admin_dashboard'
+            : 'consultant_dashboard';
+
         return $this->render(view: 'profile/profile_index.html.twig', parameters: [
+            'layout' => $layout,
+            'dashboard_route' => $dashboardRoute,
             'user' => $this->getAuthenticatedUser(),
+
         ]);
     }
 
@@ -27,6 +39,15 @@ class ProfileController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager
     ): Response {
+
+        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
+        $layout = $isAdmin
+            ? 'dashboard/admin/dashboard_layout.html.twig'
+            : 'dashboard/consultant/dashboard_layout.html.twig';
+
+        $dashboardRoute = $isAdmin
+            ? 'admin_dashboard'
+            : 'consultant_dashboard';
         $user = $this->getAuthenticatedUser();
 
         if ($request->isMethod('POST')) {
@@ -44,6 +65,8 @@ class ProfileController extends AbstractController
         }
 
         return $this->render(view: 'profile/profile_edit.html.twig', parameters: [
+            'layout' => $layout,
+            'dashboard_route' => $dashboardRoute,
             'user' => $user,
         ]);
     }

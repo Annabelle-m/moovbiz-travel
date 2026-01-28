@@ -1,4 +1,4 @@
-{% extends 'dashboard/consultant/index.html.twig' %}
+{% extends layout %}
 
 {% block title %}
 	Mon profil –
@@ -82,7 +82,16 @@
 		<a href="{{ path('profile_edit') }}" class="btn btn-primary">Modifier</a>
 	</div>
 
-	<script src="{{ asset('js/components/flashMessage.js') }}"></script>
-	<script src="{{ asset('js/components/profileToggle.js') }}"></script>
-	<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+	<div class="mt-4">
+		<a href="{{ path(dashboard_route) }}" class="link-primary">
+			← Retour au tableau de bord
+		</a>
+	</div>
+
+	{% block javascripts %}
+		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+		<script src="{{ asset('js/components/flashMessage.js') }}"></script>
+		<script src="{{ asset('js/components/profileToggle.js') }}"></script>
+	{% endblock %}
+
 {% endblock %}

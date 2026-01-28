@@ -151,4 +151,11 @@ p {
         max-width: 100%;
         font-size: 14px;
     }
+
+    .table-header .form-control,
+.table-header .form-select {
+	border-radius: 12px;
+	box-shadow: var(--shadow-light);
+}
+
 }

@@ -282,6 +282,29 @@
 }
 
     /* ================================================= */
+    /*                    USER                    */
+    /* ================================================= */
+.card {
+    background: var(--bg-form);
+}
+
+.card-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 18px;
+    color: var(--primary);
+}
+
+.card a {
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.card a:hover {
+    text-decoration: underline;
+}
+
+    /* ================================================= */
     /*                    PROFILE                      */
     /* ================================================= */
 

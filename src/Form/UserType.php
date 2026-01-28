@@ -3,6 +3,7 @@
 namespace App\Form;
 
 use App\Entity\User;
+use App\Repository\UserRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\BirthdayType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -14,12 +15,23 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
-use Doctrine\ORM\EntityRepository;
 
 class UserType extends AbstractType
 {
+    private UserRepository $userRepository;
+
+    public function __construct(UserRepository $userRepository)
+    {
+        $this->userRepository = $userRepository;
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $admins = array_filter(
+            $this->userRepository->findAll(),
+            static fn (User $user) => in_array('ROLE_ADMIN', $user->getRoles(), true)
+        );
+
         $builder
 
             /* ===================== IDENTITÉ ===================== */
@@ -85,23 +97,20 @@ class UserType extends AbstractType
                 'label' => 'Compte actif',
                 'required' => false,
             ])
+
+            /* ===================== RÉFÉRENT ADMIN ===================== */
+
             ->add('referentAdmin', EntityType::class, [
                 'class' => User::class,
                 'label' => 'Administrateur référent',
                 'required' => false,
-                'choice_label' => fn(User $user) =>
-                sprintf(
+                'choices' => $admins,
+                'choice_label' => static fn (User $user) => sprintf(
                     '%s %s (%s)',
                     $user->getFirstName(),
                     $user->getLastName(),
                     $user->getEmail()
                 ),
-                'query_builder' => function (EntityRepository $er) {
-                    return $er->createQueryBuilder('u')
-                        ->where('JSON_CONTAINS(u.roles, :role) = 1')
-                        ->setParameter('role', json_encode('ROLE_ADMIN'))
-                        ->orderBy('u.lastName', 'ASC');
-                },
                 'placeholder' => 'Aucun',
             ]);
     }
@@ -110,7 +119,7 @@ class UserType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => User::class,
-            'require_password' => true, // inscription par défaut
+            'require_password' => true,
         ]);
 
         $resolver->setAllowedTypes('require_password', 'bool');

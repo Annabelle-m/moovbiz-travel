@@ -1,15 +1,142 @@
 {% extends 'dashboard/admin/index.html.twig' %}
 
 {% block title %}
-	Nouveau profil – Admin 
-	{{ app.user.lastname|upper }}
-	{{ app.user.firstname|capitalize}}
+	Crétion nouveau profil
 {% endblock %}
 
-{% block body %}
-    <h1>Create new User</h1>
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
+{% endblock %}
 
-    {{ include('user/_form.html.twig') }}
+{% block dashboard_main %}
+	{% for label, messages in app.flashes %}
+		{% for message in messages %}
+			<div class="flash-message {{ label }}">
+				{{ message }}
+			</div>
+		{% endfor %}
+	{% endfor %}
 
-    <a href="{{ path('admin_user_list') }}">back to list</a>
+	<h1 class="mb-4">Créer un profil</h1>
+
+	<div class="card ">
+		<form method="post">
+
+			<div class="profile-row">
+				<label class="profile-label" for="lastName">Nom *</label>
+				<input class="profile-value" type="text" id="lastName" name="lastName" class="input" required>
+			</div>
+
+			<div class="profile-row">
+				<label class="profile-label" for="firstName">Prénom *</label>
+				<input class="profile-value input" type="text" id="firstName" name="firstName" required>
+			</div>
+
+			<div class="profile-row">
+				<label class="profile-label" for="birthDate">Date de naissance *</label>
+				<input class="profile-value input" type="date" id="birthDate" name="birthDate" required>
+			</div>
+
+			<div class="profile-row">
+				<label class="profile-label" for="email">Email *</label>
+				<input class="profile-value input" type="email" id="email" name="email" required>
+			</div>
+
+			<div class="profile-row">
+				<label class="profile-label" for="password">
+					Mot de passe temporaire *
+				</label>
+
+				<div class="password-generate-wrapper">
+					<input class="profile-value" type="text" id="password" name="password" readonly required>
+
+					<a href="#" class="link-primary" onclick="generatePassword(event)">
+						Générer
+					</a>
+				</div>
+
+				<small class="text-muted">
+					L’utilisateur devra changer ce mot de passe à sa première connexion.
+				</small>
+			</div>
+
+			<div class="profile-row ">
+				<label class="profile-label" for="referentAdmin">Référent :</label>
+
+				<select class="profile-value" id="referentAdmin" name="referentAdmin">
+					<option value="">Aucun</option>
+
+					{% for admin in admins %}
+						<option value="{{ admin.id }}">
+							{{ admin.lastName|upper }}
+							{{ admin.firstName|capitalize }}
+							({{ admin.email }})
+						</option>
+					{% endfor %}
+				</select>
+			</div>
+
+
+			<div class="profile-row">
+				<label class="profile-label" for="isActive">Profil actif :</label>
+				<input type="checkbox" id="isActive" name="isActive" checked>
+			</div>
+
+			<div class="profile-row">
+				<label class="profile-label" for="budget">Budget utilisateur :</label>
+				<input class="profile-value" type="number" id="budget" name="budget" min="0" step="1" required>
+			</div>
+
+			<h2 class="mt-4">Les informations complémentaires</h2>
+
+			<div class="profile-row">
+				<label class="profile-label" for="phone">Téléphone :</label>
+				<input class="profile-value" type="text" id="phone" name="phone">
+			</div>
+
+			<div class="profile-row">
+				<label class="profile-label" for="address">Adresse :</label>
+				<input class="profile-value" type="text" id="address" name="address">
+			</div>
+
+			<div class="profile-row">
+				<label class="profile-label" for="zipCode">Code postal :</label>
+				<input class="profile-value" type="text" id="zipCode" name="zipCode">
+			</div>
+
+			<div class="profile-row">
+				<label class="profile-label" for="city">Ville :</label>
+				<input class="profile-value" type="text" id="city" name="city">
+			</div>
+
+
+			<div class="form-actions mt-4">
+				<button type="submit" class="btn btn-primary">
+					Créer le profil
+				</button>
+
+				<a href="{{ path('admin_user_list') }}" class="btn btn-secondary">
+					Annuler
+				</a>
+			</div>
+
+		</form>
+	</div>
+
+
+	<div class="mt-4">
+		<a href="javascript:history.back()" class="btn btn-secondary">
+			← Retour
+		</a>
+		<a href="{{ path('admin_dashboard') }}" class="link-primary">
+			← Retour au tableau de bord
+		</a>
+	</div>
+	{% block javascripts %}
+		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+		<script src="{{ asset('js/components/flashMessage.js') }}"></script>
+		<script src="{{ asset('js/components/generatePassword.js') }}"></script>
+	{% endblock %}
 {% endblock %}

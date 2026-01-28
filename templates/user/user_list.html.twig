@@ -1,70 +1,153 @@
 {% extends 'dashboard/admin/index.html.twig' %}
 
 {% block title %}
-	Liste de profil –
-	{{ app.user.lastname|upper }}
-	{{ app.user.firstname|capitalize}}
+	Liste de profils –
+	{{ app.user.lastName|upper }}
+	{{ app.user.firstName|capitalize }}
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
 {% endblock %}
 
 {% block dashboard_main %}
 
-{% block body %}
-    <h1>User list</h1>
+	<h1 class="mb-4">Liste des profils entreprise</h1>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>FirstName</th>
-                <th>LastName</th>
-                <th>BirthDate</th>
-                <th>Email</th>
-                <th>Password</th>
-                <th>Phone</th>
-                <th>Address</th>
-                <th>ZipCode</th>
-                <th>City</th>
-                <th>Roles</th>
-                <th>Budget</th>
-                <th>CreatedAt</th>
-                <th>UpdatedAt</th>
-                <th>IsActive</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for user in users %}
-            <tr>
-                <td>{{ user.id }}</td>
-                <td>{{ user.firstName }}</td>
-                <td>{{ user.lastName }}</td>
-                <td>{{ user.birthDate ? user.birthDate|date('Y-m-d') : '' }}</td>
-                <td>{{ user.email }}</td>
-                <td>{{ user.password }}</td>
-                <td>{{ user.phone }}</td>
-                <td>{{ user.address }}</td>
-                <td>{{ user.zipCode }}</td>
-                <td>{{ user.city }}</td>
-                <td>{{ user.roles ? user.roles|json_encode : '' }}</td>
-                <td>{{ user.budget }}</td>
-                <td>{{ user.createdAt ? user.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-                <td>{{ user.updatedAt ? user.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
-                <td>{{ user.isActive ? 'Yes' : 'No' }}</td>
-                <td>
-                    <a href="{{ path('admin_user_show', {'id': user.id}) }}">show</a>
-                    <a href="{{ path('admin_user_edit', {'id': user.id}) }}">edit</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="16">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+	{# ================= FILTRES / TRI ================= #}
+	<div class="table-header mb-4">
+		<div class="d-flex align-items-center gap-3 flex-wrap">
 
-    <a href="{{ path('app_user_new') }}">Create new</a>
+			<input type="text" id="userSearch" class="form-control" style="max-width: 300px" placeholder="Rechercher (nom, prénom, email)…">
+
+			<select id="userFilter" class="form-select" style="max-width: 280px">
+				<option value="all">Tous les profils</option>
+				<option value="active">Profils actifs</option>
+				<option value="inactive">Profils inactifs</option>
+				<option value="name_asc">Nom A → Z</option>
+				<option value="name_desc">Nom Z → A</option>
+			</select>
+
+		</div>
+	</div>
+
+
+	{# ================= DESKTOP TABLE ================= #}
+	<div class="d-none d-md-block">
+		<table class="table align-middle">
+			<thead>
+				<tr>
+					<th>Id</th>
+					<th>Prénom</th>
+					<th>Nom</th>
+					<th>Date de naissance</th>
+					<th>Email</th>
+					<th>Actif</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for user in users %}
+					<tr data-name="{{ user.lastName|lower }}" data-firstname="{{ user.firstName|lower }}" data-email="{{ user.email|lower }}" data-active="{{ user.isActive ? '1' : '0' }}">
+						<td>{{ user.id }}</td>
+						<td>{{ user.firstName }}</td>
+						<td>{{ user.lastName|upper }}</td>
+						<td>{{ user.birthDate ? user.birthDate|date('d/m/Y') : '—' }}</td>
+						<td>{{ user.email }}</td>
+						<td>
+							<span class="status-badge {{ user.isActive ? 'active' : 'inactive' }}">
+								{{ user.isActive ? 'Oui' : 'Non' }}
+							</span>
+						</td>
+						<td class="actions">
+							<a href="{{ path('admin_user_show', { id: user.id }) }} " class="link-primary">Voir</a>
+							|
+							<a href="{{ path('admin_user_edit', { id: user.id }) }}" class="link-secondary">Modifier</a>
+							|
+							<a href="{{ path('admin_user_delete_form', { id: user.id }) }}" class="text-danger">
+								Supprimer
+							</a>
+						</td>
+					</tr>
+				{% else %}
+					<tr>
+						<td colspan="7" class="text-center">Aucun profil trouvé</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+
+	{# ================= MOBILE CARDS ================= #}
+	<div class="d-md-none">
+		<div class="row g-3">
+			{% for user in users %}
+				<div class="col-12">
+					<div class="card shadow-sm" data-name="{{ user.lastName|lower }}" data-firstname="{{ user.firstName|lower }}" data-email="{{ user.email|lower }}" data-active="{{ user.isActive ? '1' : '0' }}">
+						<div class="card-body">
+							<h5 class="card-title mb-2">
+								{{ user.firstName }}
+								{{ user.lastName|upper }}
+							</h5>
+
+							<p class="mb-1">
+								<strong>Email :</strong>
+								{{ user.email }}
+							</p>
+
+							<p class="mb-1">
+								<strong>Date de naissance :</strong>
+								{{ user.birthDate ? user.birthDate|date('d/m/Y') : '—' }}
+							</p>
+
+							<p class="mb-2">
+								<strong>Actif :</strong>
+								<span class="status-badge {{ user.isActive ? 'active' : 'inactive' }}">
+									{{ user.isActive ? 'Oui' : 'Non' }}
+								</span>
+							</p>
+
+							<div class="d-flex gap-2">
+								<a href="{{ path('admin_user_show', { id: user.id }) }}" class="link-primary">
+									Voir
+								</a>
+								|
+								<a href="{{ path('admin_user_edit', { id: user.id }) }}" class="link-secondary">
+									Modifier
+								</a>
+								|
+								<a href="{{ path('admin_user_delete_form', { id: user.id }) }}" class="text-danger">
+									Supprimer
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			{% else %}
+				<p class="text-center">Aucun profil trouvé</p>
+			{% endfor %}
+		</div>
+	</div>
+
+	{# ================= ACTION ================= #}
+	<div class="mt-4 text-end">
+		<a href="{{ path('admin_user_new') }}" class="btn btn-primary">
+			+ Nouveau profil
+		</a>
+	</div>
+
+	{# ================= RETOUR ================= #}
+	<div class="mt-4">
+		<a href="{{ path('admin_dashboard') }}" class="link-primary">
+			← Retour au tableau de bord
+		</a>
+	</div>
+
 	{% block javascripts %}
+		{{ parent() }}
 		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+		<script src="{{ asset('js/pages/user/userListControls.js') }}"></script>
 	{% endblock %}
 {% endblock %}
