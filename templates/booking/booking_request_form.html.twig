@@ -1,105 +1,110 @@
 {% extends layout %}
 
-{% block title %}Nouvelle demande de réservation{% endblock %}
+{% block title %}Nouvelle demande de réservation
+{% endblock %}
 
 {% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/booking/booking-request.css') }}">
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/booking/booking-request.css') }}">
 {% endblock %}
 
 {% block dashboard_main %}
-<div class="container">
+	<div class="container">
 
-    <div class="travel-request-form-header mb-4">
-        <h1>Nouvelle demande <span>*</span></h1>
-        <p class="travel-request-form-title">
-            Renseignez les informations de votre déplacement professionnel
-        </p>
-    </div>
+		<div class="travel-request-form-header mb-4">
+			<h1>Nouvelle demande
+				<span>*</span>
+			</h1>
+			<p class="travel-request-form-title">
+				Renseignez les informations de votre déplacement professionnel
+			</p>
+		</div>
 
-    <form id="travelRequestForm"
-          class="form"
-          method="POST"
-          action="{{ path('booking_results') }}">
+		<form
+			id="travelRequestForm" class="form" method="POST" action="{{ path('booking_results') }}">
 
-        <!-- TYPE -->
-        <div class="mb-4">
-            <div class="radio-inline d-flex flex-column flex-md-row gap-3">
-                <label>
-                    <input type="radio" name="trip_type" value="roundtrip" checked>
-                    Aller-retour
-                </label>
-                <label>
-                    <input type="radio" name="trip_type" value="oneway">
-                    Aller simple
-                </label>
-            </div>
-        </div>
+			<!-- TYPE -->
+			<div class="mb-4">
+				<div class="radio-inline d-flex flex-column flex-md-row gap-3">
+					<label>
+						<input type="radio" name="trip_type" value="roundtrip" checked>
+						Aller-retour
+					</label>
+					<label>
+						<input type="radio" name="trip_type" value="oneway">
+						Aller simple
+					</label>
+				</div>
+			</div>
 
-        <!-- VILLES -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-6">
-                <div class="field floating-field">
-                    <input type="text" id="departureCity" name="departureCity" placeholder=" " required>
-                    <label for="departureCity">Départ de</label>
-                    <ul id="departureCity_list" class="autocomplete-list"></ul>
-                </div>
-            </div>
+			<!-- VILLES -->
+			<div class="row g-3 mb-4">
+				<div class="col-md-6">
+					<div class="field floating-field">
+						<input type="text" id="departureCity" name="departureCity" placeholder=" " required>
+						<label for="departureCity">Départ de</label>
+						<ul id="departureCity_list" class="autocomplete-list"></ul>
+					</div>
+				</div>
 
-            <div class="col-md-6">
-                <div class="field floating-field">
-                    <input type="text" id="arrivalCity" name="arrivalCity" placeholder=" " required>
-                    <label for="arrivalCity">Arrivée à</label>
-                    <ul id="arrivalCity_list" class="autocomplete-list"></ul>
-                </div>
-            </div>
-        </div>
+				<div class="col-md-6">
+					<div class="field floating-field">
+						<input type="text" id="arrivalCity" name="arrivalCity" placeholder=" " required>
+						<label for="arrivalCity">Arrivée à</label>
+						<ul id="arrivalCity_list" class="autocomplete-list"></ul>
+					</div>
+				</div>
+			</div>
 
-        <!-- DATES -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-6">
-                <div class="field">
-                    <label for="departureDate">Date de départ</label>
-                    <input type="date" id="departureDate" name="departureDate" required>
-                </div>
-            </div>
+			<!-- DATES -->
+			<div class="row g-3 mb-4">
+				<div class="col-md-6">
+					<div class="field">
+						<label for="departureDate">Date de départ</label>
+						<input type="date" id="departureDate" name="departureDate" required>
+					</div>
+				</div>
 
-            <div class="col-md-6" id="return_date_group">
-                <div class="field">
-                    <label for="returnDate">Date de retour</label>
-                    <input type="date" id="returnDate" name="returnDate">
-                </div>
-            </div>
-        </div>
+				<div class="col-md-6" id="return_date_group">
+					<div class="field">
+						<label for="returnDate">Date de retour</label>
+						<input type="date" id="returnDate" name="returnDate">
+					</div>
+				</div>
+			</div>
 
-        <!-- CLASSE -->
-        <div class="row mb-4">
-            <div class="col-md-4">
-                <div class="field">
-                    <label for="travelClass">Classe de voyage</label>
-                    <select id="travelClass" name="travelClass" required>
-                        <option value="Économique" selected>Économique</option>
-                        <option value="Premium">Premium</option>
-                        <option value="Affaires">Affaires</option>
-                    </select>
-                </div>
-            </div>
-        </div>
+			<!-- CLASSE -->
+			<div class="row mb-4">
+				<div class="col-md-4">
+					<div class="field">
+						<label for="travelClass">Classe de voyage</label>
+						<select id="travelClass" name="travelClass" required>
+							<option value="Économique" selected>Économique</option>
+							<option value="Premium">Premium</option>
+							<option value="Affaires">Affaires</option>
+						</select>
+					</div>
+				</div>
+			</div>
 
-        <!-- SUBMIT -->
-        <div class="mt-4">
-            <button type="submit" class="btn btn-primary">
-                Rechercher
-            </button>
-        </div>
-    </form>
-</div>
-{# ===== LIEN RETOUR DASHBOARD ===== #}
-<div class="mt-4">
-    <a href="{{ path(dashboard_route) }}" class="link-primary">
-        ← Retour au tableau de bord
-    </a>
-</div>
+			<!-- SUBMIT -->
+			<div class="mt-4">
+				<button type="submit" class="btn btn-primary">
+					Rechercher
+				</button>
+			</div>
+		</form>
+	</div>
+	{# ===== LIEN RETOUR DASHBOARD ===== #}
+	<div class="mt-4">
+		<a href="{{ path(dashboard_route) }}" class="link-primary">
+			← Retour au tableau de bord
+		</a>
+	</div>
 
-<script type="module" src="{{ asset('js/pages/booking/bookingRequest.js') }}"></script>
+
+	{% block javascripts %}
+		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+		<script type="module" src="{{ asset('js/pages/booking/bookingRequest.js') }}"></script>
+	{% endblock %}
 {% endblock %}

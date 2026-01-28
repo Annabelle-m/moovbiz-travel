@@ -1,7 +1,7 @@
 {% extends layout %}
 
 {% block title %}
-	Détail de réservation - 
+	Détail de réservation -
 	{{ app.user.lastname|upper }}
 	{{ app.user.firstname|capitalize}}
 {% endblock %}
@@ -33,7 +33,7 @@
 				Votre réservation
 				{% if booking.status.value == 'approved' %}
 					validée
-									{% elseif booking.status.value == 'cancelled' %}
+				{% elseif booking.status.value == 'cancelled' %}
 					annulée
 				{% else %}
 					en attente de validation
@@ -171,30 +171,60 @@
 						<form method="POST" action="{{ path('booking_reject', {id: booking.id}) }}">
 							<button class="btn btn-secondary">Rejeter la réservation</button>
 						</form>
+
+						{# ===== RETOUR PAGE PRÉCÉDENTE ===== #}
+						<a href="javascript:history.back()" class="btn btn-secondary">
+							Retour
+						</a>
+
 					</div>
 				{% endif %}
 
 				{% if booking.status.value == 'approved' %}
-<form method="post" action="{{ path('booking_delete', {'id': booking.id}) }}">
-    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
-    <button class="btn btn-secondary">Annuler la réservation</button>
-</form>
+					<form method="post" action="{{ path('booking_delete_form', {'id': booking.id}) }}">
+						<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
+						<button class="btn btn-secondary">Annuler la réservation</button>
+					</form>
+
+					{# ===== RETOUR PAGE PRÉCÉDENTE ===== #}
+					<a href="javascript:history.back()" class="btn btn-secondary">
+						Retour
+					</a>
 				{% endif %}
 
+			{% endif %}
+
+			{% if booking.status.value in ['cancelled', 'rejected', 'passed'] %}
+				<a href="javascript:history.back()" class="btn btn-secondary">
+					Retour
+				</a>
 			{% endif %}
 
 
 		</div>
 		{# ===== LIEN RETOUR DASHBOARD & RESERVATIONS ===== #}
+
 		<div class="mt-4">
 			<a href="{{ path('booking_list') }}" class="link-primary">
 				← Retour à mes réservations
 			</a>
 		</div>
+		{% if is_granted('ROLE_ADMIN') %}
+			<div class="mt-3">
+				<a href="{{ path('admin_company_bookings') }}" class="link-primary">
+					← Retour à toutes les réservations entreprise
+				</a>
+			</div>
+		{% endif %}
 		<div class="mt-4">
 			<a href="{{ path(dashboard_route) }}" class="link-primary">
 				← Retour au tableau de bord
 			</a>
 		</div>
 	</div>
+
+	{% block javascripts %}
+		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+	{% endblock %}
+
 {% endblock %}

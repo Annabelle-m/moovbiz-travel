@@ -66,5 +66,7 @@ Dashboard – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
     </div>
 </div>
 
-<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+{% block javascripts %}
+	<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+{% endblock %}
 {% endblock %}

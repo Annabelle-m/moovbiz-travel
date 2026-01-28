@@ -53,30 +53,9 @@
 	background: var(--bg-light);
 }
 
-.sidebar-toggle {
-	display: block !important;
-	background: var(--primary) !important;
-	z-index: 10000;
-		position: fixed;
-	top: 50%;
-	left: 0;
-	transform: translateY(-50%);
-	z-index: 10000; /* au-dessus de tout */
-	background: var(--primary);
-	color: #fff;
-	border: none;
-	padding: 12px 8px;
-	border-radius: 0 6px 6px 0;
-	cursor: pointer;
-	pointer-events: auto;
-}
-
-
-
 /* ============================= */
 /*            SIDEBAR            */
 /* ============================= */
-
 
 .sidebar {
 	width: 260px;
@@ -86,7 +65,7 @@
 	display: flex;
 	flex-direction: column;
 	flex-shrink: 0;
-	height: calc(100vh - 70px);
+	height: calc(100vh - 150px);
 	overflow-y: auto;
 }
 
@@ -96,7 +75,7 @@
 	margin: 0;
 }
 
-.menu>li {
+.menu > li {
 	margin-bottom: 8px;
 	font-family: 'Nunito', sans-serif;
 }
@@ -109,11 +88,7 @@
 	color: var(--bg-light);
 	text-decoration: none;
 	font-weight: 500;
-	transition: background 0.4s ease, color 0.2s ease;
-}
-
-.menu-link {
-	width: 100%;
+	transition: background 0.3s ease, color 0.2s ease;
 }
 
 .sidebar .menu a:hover {
@@ -122,65 +97,20 @@
 	text-decoration: underline;
 }
 
-
-
-/* Submenu */
-.submenu {
-    display: none;
-    padding-left: 1rem;
+.menu-link {
+	width: 100%;
 }
 
-.menu-item.open .submenu {
-    display: block;
-}
-
-/* Optionnel : rotation de la flèche */
-.submenu-toggle {
-    background: none;
-    border: none;
-    cursor: pointer;
-    transition: transform 0.2s ease;
-}
-
-.menu-item.open .submenu-toggle {
-    transform: rotate(-90deg);
-}
-
-.submenu a {
-	padding: 8px 16px;
-	color: var(--text-secondary);
-}
-
-.submenu a:hover {
-	color: var(--primary);
-	background: transparent;
-}
-
-
-/* ===== TOGGLE BUTTON ===== */
-.sidebar-toggle {
-	display: none;
-	position: fixed;
-	top: 50%;
-	left: 0;
-	transform: translateY(-50%);
-	z-index: 1001;
-	background: var(--primary);
-	color: #fff;
-	border: none;
-	padding: 10px 6px;
-	border-radius: 0 6px 6px 0;
-	cursor: pointer;
-	font-size: 16px;
-}
-
-/* Active link */
+/* ===== Active link ===== */
 .menu a.active {
 	background: var(--primary);
 	color: var(--text-contrast);
 }
 
-/* Conteneur lien + bouton */
+/* ============================= */
+/*        SUBMENU                */
+/* ============================= */
+
 .menu-link-container {
 	width: 100%;
 	display: flex;
@@ -188,25 +118,53 @@
 	justify-content: space-between;
 }
 
+/* ===== Submenu ===== */
+.submenu {
+    display: none;
+	list-style: none;
+    padding-left: 16px;
+}
 
+/* Affichage quand ouvert */
+.menu-item.open .submenu {
+    display: block;
+}
+
+/* Bouton flèche */
 .submenu-toggle {
-	background: transparent;
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+
+
+/* ============================= */
+/*        SIDEBAR TOGGLE         */
+/* ============================= */
+
+.sidebar-toggle {
+	display: none;
+	position: fixed;
+	top: 50%;
+	left: 0;
+	transform: translateY(-50%);
+	z-index: 10000;
+	background: var(--primary);
+	color: #fff;
 	border: none;
-	color: white;
-	font-size: 23px;
+	padding: 12px 8px;
+	border-radius: 0 6px 6px 0;
 	cursor: pointer;
-	padding: 0 8px;
-	line-height: 1;
+	font-size: 16px;
+	pointer-events: auto;
 }
 
-.submenu-toggle:hover {
-	color: var(--bg-contrast);
-}
-
-
-/* ==================================================== */
-/*                      MAIN CONTENT                    */
-/* ==================================================== */
+/* ============================= */
+/*        MAIN CONTENT           */
+/* ============================= */
 
 .main-content {
 	flex: 1;
@@ -226,7 +184,6 @@
 	margin-top: 24px;
 }
 
-
 /* ============================= */
 /*            CARDS              */
 /* ============================= */
@@ -244,20 +201,20 @@
 }
 
 
+
+
 /* ============================= */
-/*             CARDS             */
+/*        BUDGET / STATS         */
 /* ============================= */
+
 .stat {
-	width: 100wh;
-	height: auto;
+	width: 100%;
 	display: flex;
-	flex-direction: row;
 	justify-content: space-around;
 }
 
 .budget-card-container {
 	width: 40%;
-	height: auto;
 	display: flex;
 	flex-direction: column;
 }
@@ -274,7 +231,6 @@
 	max-width: 280px;
 	aspect-ratio: 1 / 1;
 	margin: 30px auto 0;
-
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -284,6 +240,10 @@
 	width: 100% !important;
 	height: 100% !important;
 }
+
+/* ============================= */
+/*        INFO CARDS             */
+/* ============================= */
 
 .info-card-container {
 	background-color: var(--primary);
@@ -299,18 +259,14 @@
 .info-approved-booking,
 .info-total-booking,
 .info-waiting-booking {
-	height: auto;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 }
 
-
 .info-card img {
 	width: 64px;
 	height: 64px;
-	display: flex;
-	align-self: center;
 }
 
 .info-approved-booking:hover,
@@ -318,94 +274,50 @@
 .info-waiting-booking:hover {
 	filter: brightness(1.1);
 	cursor: pointer;
-	transition: background 0.3s ease, color 0.3s ease;
+	transition: filter 0.3s ease;
 }
-
 
 /* ============================= */
 /*      TABLEAU RESERVATIONS     */
 /* ============================= */
 
-/* ===== Table wrapper ===== */
-.table-wrapper {
-	width: 100%;
-	overflow-x: auto;
-	border-radius: var(--radius-lg);
-	margin-bottom: 15px;
-}
 
-/* ===== Table ===== */
-.table {
-	width: 100%;
-	border-collapse: collapse;
-	background: var(--primary);
-	color: white;
-	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-	border-radius: 20px;
-}
 
-thead th {
-	padding: 30px 16px;
-	font-size: 23px;
-	font-weight: 600;
-	color: #fff;
-	background-color: var(--primary);
-	border-bottom: 3px solid #FFFFFF;
-}
+/* ============================= */
+/*        BOOKING CARD           */
+/* ============================= */
 
-th.status-header {
-	text-align: center;
-}
-
-tbody td {
-	padding: 18px 20px;
-	font-size: 18px;
-	color: #fff;
-	background-color: var(--primary);
-}
-
-tbody tr {
-	border-bottom: 0.3px solid var(--bg-contrast);
-}
-
-.status-cell {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
 .booking-card {
-    display: grid;
-    grid-template-columns: 2fr 2fr 1fr;
-    align-items: center;
-    gap: 16px;
+	display: grid;
+	grid-template-columns: 2fr 2fr 1fr;
+	align-items: center;
+	gap: 16px;
 	color: var(--text-contrast);
-    background: var(--primary);
-    padding: 30px;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-light);
+	background: var(--primary);
+	padding: 30px;
+	border-radius: var(--radius-md);
+	box-shadow: var(--shadow-light);
 	margin-bottom: 10px;
-    transition: transform 0.2s ease, opacity 0.2s ease;
+	transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .booking-route {
-	font-family: 'Poppins', 'sans-serif';
+	font-family: 'Poppins', sans-serif;
 }
 
 .booking-dates {
-    display: flex;
-    gap: 20px;
+	display: flex;
+	gap: 20px;
 }
 
-
 .booking-status {
-    display: flex;
-    justify-content: flex-end;
+	display: flex;
+	justify-content: flex-end;
 }
 
 .no-bookings-message {
-    margin-top: 20px;
-    text-align: center;
-    font-style: italic;
-    color: var(--text-secondary);
+	margin-top: 20px;
+	text-align: center;
+	font-style: italic;
+	color: var(--text-secondary);
 }
-

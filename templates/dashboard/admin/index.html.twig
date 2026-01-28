@@ -43,13 +43,13 @@
 				</div>
 				<div class="card info-waiting-booking">
 					<h2>Voyages en Attente</h2>
-					<a href="">
+					<a href="{{ path('admin_pending_bookings') }}">
 						<img src="{{ asset('images/icons/hourglass-2.png') }}" alt="Icone de réservation en attente">
 					</a>
 				</div>
 				<div class="card info-total-booking">
-					<h2>Tous les Voyages Entreprise</h2>
-					<a href="">
+					<h2>Réservations entreprise</h2>
+					<a href="{{ path('admin_company_bookings')}}">
 						<img src="{{ asset('images/icons/bookings-list.png') }}" alt="Icone de liste">
 					</a>
 				</div>
@@ -77,7 +77,7 @@
 
 		{# ===================== BOOKINGS GRID ===================== #}
 		<div class="card">
-			<h2>Réservations à venir</h2>
+			<h2>Mes réservations à venir</h2>
 
 			{# ===== TRI ===== #}
 			<div class="table-header">

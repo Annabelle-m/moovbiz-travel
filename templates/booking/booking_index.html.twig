@@ -7,27 +7,40 @@
 {% endblock %}
 
 {% block dashboard_main %}
-<h1>Mes voyages</h1>
-<p>Ici vous pouvez gérer vos réservations et vos demandes de voyages.</p>
+	<h1>Mes voyages</h1>
+	<p>Ici vous pouvez gérer vos réservations et vos demandes de voyages.</p>
 
-<div class="dashboard-grid">
-    <div class="card">
-        <h2 class="card-title-top">Nouvelle réservation</h2>
-        <a href="{{ path('new_booking_request') }}" class="btn btn-primary">Réserver un voyage</a>
-    </div>
-    <div class="card">
-        <h2 class="card-title-top">Mes réservations</h2>
-        <a href="{{ path('booking_list') }}" class="btn btn-secondary">Mes réservations</a>
-    </div>
-</div>
+	<div class="dashboard-grid">
+		<div class="card">
+			<h2 class="card-title-top">Nouvelle réservation</h2>
+			<a href="{{ path('new_booking_request') }}" class="btn btn-primary">Réserver un voyage</a>
+		</div>
+		<div class="card">
+			<h2 class="card-title-top">Mes réservations</h2>
+			<a href="{{ path('booking_list') }}" class="btn btn-secondary">Mes réservations</a>
+		</div>
+        {% if is_granted('ROLE_ADMIN') %}
+		<div class="card">
+			<h2 class="card-title-top">Réservations en attente</h2>
+			<a href="{{ path('admin_pending_bookings') }}" class="btn btn-secondary">Réservations en attente</a>
+		</div>
+		<div class="card">
+			<h2 class="card-title-top">Réservations entreprise</h2>
+			<a href="{{ path('admin_company_bookings') }}" class="btn btn-secondary">Réservations entreprise</a>
+		</div>
+        {% endif %}
+	</div>
 
-{# ===== LIEN RETOUR DASHBOARD ===== #}
-<div class="mt-4">
-    <a href="{{ path(dashboard_route) }}" class="link-primary">
-        ← Retour au tableau de bord
-    </a>
-</div>
+	{# ===== LIEN RETOUR DASHBOARD ===== #}
+	<div class="mt-4">
+		<a href="{{ path(dashboard_route) }}" class="link-primary">
+			← Retour au tableau de bord
+		</a>
+	</div>
 
-<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+	<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
 
+	{% block javascripts %}
+		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+	{% endblock %}
 {% endblock %}

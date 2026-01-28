@@ -6,28 +6,41 @@
 <div class="container">
     <div class="card">
 
-        <h1>Annuler la réservation</h1>
+        <h1 class="mb-3">Annuler la réservation</h1>
 
-        <p>
+        <p class="mb-4">
             Êtes-vous sûr de vouloir annuler la réservation de
-            <strong>{{ booking.user.firstName }} {{ booking.user.lastName }}</strong>
-            ?
+            <strong>{{ booking.user.firstName }} {{ booking.user.lastName }}</strong> ?
         </p>
 
         <form method="post"
-              action="{{ path('booking_delete', {'id': booking.id}) }}"
-            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
+              action="{{ path('booking_delete', { id: booking.id }) }}">
+
+            {# ================= CSRF ================= #}
+            <input type="hidden"
+                   name="_token"
+                   value="{{ csrf_token('delete' ~ booking.id) }}">
 
             <div class="d-flex gap-3 mt-4">
-                <button class="btn btn-secondary">Annuler la réservation</button>
 
-                <a href="{{ path('booking_confirmation', {id: booking.id}) }}"
-                   class="btn btn-primary">
+                {# ===== ACTION PRINCIPALE ===== #}
+                <button type="submit" class="btn btn-danger">
+                    Annuler la réservation
+                </button>
+
+                {# ===== RETOUR PAGE PRÉCÉDENTE ===== #}
+                <a href="javascript:history.back()"
+                   class="btn btn-secondary">
                     Retour
                 </a>
+
             </div>
         </form>
 
     </div>
 </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
 {% endblock %}

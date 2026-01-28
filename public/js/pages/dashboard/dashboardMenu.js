@@ -1,25 +1,16 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function () {
 
-    // 1️⃣ Déclarations TOUJOURS en haut
-    const sidebarToggle = document.querySelector('.sidebar-toggle');
-    const submenuToggles = document.querySelectorAll('.submenu-toggle');
+    const toggles = document.querySelectorAll('.submenu-toggle');
 
-    // 2️⃣ Ensuite seulement les events
-    submenuToggles.forEach(toggle => {
-        toggle.addEventListener('click', (e) => {
+    toggles.forEach(function (toggle) {
+        toggle.addEventListener('click', function (e) {
             e.preventDefault();
-            e.stopPropagation();
 
             const menuItem = toggle.closest('.menu-item');
-            if (!menuItem) return;
 
+            // Ouvre / ferme le menu
             menuItem.classList.toggle('open');
         });
     });
 
 });
-
-
-
-
-
