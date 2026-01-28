@@ -24,28 +24,25 @@ class AdminDashboardController extends AbstractController
 
         $year = (int) date('Y');
 
-        /* ================= BOOKINGS ================= */
-
-        // Réservations à venir (UTILISÉES PAR LE TWIG)
+        // BOOKINGS
         $upcomingBookings = $bookingRepository->findUpcomingByCompany($company);
+        $bookingTotal     = $bookingRepository->countByCompanyAndYear($company, $year);
 
-        // Stats
-        $bookingTotal = $bookingRepository->countByCompanyAndYear($company, $year);
-        $budgetSpent  = $bookingRepository->getTotalAmountByCompanyAndYear($company, $year);
+        // 🔥 DÉPENSÉ = APPROVED UNIQUEMENT
+        $budgetSpent = $bookingRepository->getApprovedAmountByCompanyAndYear(
+            $company,
+            $year
+        );
 
-        /* ================= BUDGET ================= */
-
+        // BUDGET TOTAL
         $yearBudget  = $budgetRepository->getOrCreateYearBudget($company, $year);
         $budgetTotal = $yearBudget->getAmountTotal();
 
         return $this->render('dashboard/admin/index.html.twig', [
-            // 🔥 OBLIGATOIRES POUR LE TWIG
             'upcomingBookings' => $upcomingBookings,
-
-            // Stats
-            'bookingTotal' => $bookingTotal,
-            'budgetSpent'  => $budgetSpent,
-            'budgetTotal'  => $budgetTotal,
+            'bookingTotal'     => $bookingTotal,
+            'budgetSpent'      => $budgetSpent,
+            'budgetTotal'      => $budgetTotal,
         ]);
     }
 }

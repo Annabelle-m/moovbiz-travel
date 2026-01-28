@@ -88,18 +88,6 @@
 
 		</div>
 
-		{# ===== CHART ===== #}
-		<div class="budget-chart-wrapper card">
-			<div class="chart-container">
-				<canvas
-    id="budgetChart"
-    data-approved="{{ approvedAmount|default(0) }}"
-    data-pending="{{ pendingAmount|default(0) }}"
-    data-total="{{ budgetTotal|default(0) }}"
-></canvas>
-			</div>
-		</div>
-
 		{# ===== BY USER ===== #}
 		<div class="card">
 			<h2>Dépenses par collaborateur</h2>
@@ -133,11 +121,12 @@
 		</div>
 
 	</div>
+
+	{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/pages/budget/budgetUserFilter.js') }}"></script>
+    <script src="{{ asset('js/pages/budget/budgetEdit.js') }}"></script>
+{% endblock %}
 {% endblock %}
 
-{% block javascripts %}
-	{{ parent() }}
-	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-	<script src="{{ asset('js/pages/budget/budgetChart.js') }}"></script>
-	<script src="{{ asset('js/pages/budget/budgetUserFilter.js') }}"></script>
-{% endblock %}
+

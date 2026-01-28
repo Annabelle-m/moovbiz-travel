@@ -94,7 +94,7 @@ class BookingRepository extends ServiceEntityRepository
         int $year
     ): int {
         $start = new \DateTimeImmutable("$year-01-01 00:00:00");
-        $end   = new \DateTimeImmutable("$year-12-31 23:59:59");
+        $end = new \DateTimeImmutable("$year-12-31 23:59:59");
 
         return (int) $this->createQueryBuilder('b')
             ->select('COUNT(b.id)')
@@ -116,7 +116,7 @@ class BookingRepository extends ServiceEntityRepository
         int $year
     ): float {
         $start = new \DateTimeImmutable("$year-01-01 00:00:00");
-        $end   = new \DateTimeImmutable("$year-12-31 23:59:59");
+        $end = new \DateTimeImmutable("$year-12-31 23:59:59");
 
         return (float) $this->createQueryBuilder('b')
             ->select('COALESCE(SUM(b.amount), 0)')
@@ -131,16 +131,37 @@ class BookingRepository extends ServiceEntityRepository
     }
 
     public function findUpcomingByCompany(Company $company): array
-{
-    return $this->createQueryBuilder('b')
-        ->join('b.user', 'u')
-        ->where('u.company = :company')
-        ->andWhere('b.departureDate >= :today')
-        ->setParameter('company', $company)
-        ->setParameter('today', new \DateTimeImmutable('today'))
-        ->orderBy('b.departureDate', 'ASC')
-        ->setMaxResults(10)
-        ->getQuery()
-        ->getResult();
-}
+    {
+        return $this->createQueryBuilder('b')
+            ->join('b.user', 'u')
+            ->where('u.company = :company')
+            ->andWhere('b.departureDate >= :today')
+            ->setParameter('company', $company)
+            ->setParameter('today', new \DateTimeImmutable('today'))
+            ->orderBy('b.departureDate', 'ASC')
+            ->setMaxResults(10)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getApprovedAmountByCompanyAndYear(
+        Company $company,
+        int $year
+    ): float {
+        $start = new \DateTimeImmutable("$year-01-01 00:00:00");
+        $end = new \DateTimeImmutable("$year-12-31 23:59:59");
+
+        return (float) $this->createQueryBuilder('b')
+            ->select('COALESCE(SUM(b.amount), 0)')
+            ->join('b.user', 'u')
+            ->where('u.company = :company')
+            ->andWhere('b.status = :status')
+            ->andWhere('b.createdAt BETWEEN :start AND :end')
+            ->setParameter('company', $company)
+            ->setParameter('status', Status::APPROVED)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

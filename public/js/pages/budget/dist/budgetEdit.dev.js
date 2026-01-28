@@ -5,7 +5,7 @@ function toggleBudgetEdit(event) {
   var display = document.getElementById('budget-display');
   var form = document.getElementById('budget-edit-form');
   if (!display || !form) return;
-  var isEditing = form.style.display === 'block';
-  display.style.display = isEditing ? 'block' : 'none';
-  form.style.display = isEditing ? 'none' : 'block';
+  var isHidden = form.style.display === 'none' || form.style.display === '';
+  display.style.display = isHidden ? 'none' : 'block';
+  form.style.display = isHidden ? 'block' : 'none';
 }

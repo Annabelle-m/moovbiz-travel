@@ -6,8 +6,8 @@ function toggleBudgetEdit(event) {
 
     if (!display || !form) return;
 
-    const isEditing = form.style.display === 'block';
+    const isHidden = form.style.display === 'none' || form.style.display === '';
 
-    display.style.display = isEditing ? 'block' : 'none';
-    form.style.display = isEditing ? 'none' : 'block';
+    display.style.display = isHidden ? 'none' : 'block';
+    form.style.display = isHidden ? 'block' : 'none';
 }

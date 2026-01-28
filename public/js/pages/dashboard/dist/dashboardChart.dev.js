@@ -3,10 +3,8 @@
 document.addEventListener('DOMContentLoaded', function () {
   var canvas = document.getElementById('budgetChart');
   if (!canvas) return;
-  var approved = Number(canvas.dataset.approved || 0);
-  var pending = Number(canvas.dataset.pending || 0);
+  var spent = Number(canvas.dataset.spent || 0);
   var total = Number(canvas.dataset.total || 0);
-  var spent = approved + pending;
   var remaining = Math.max(total - spent, 0);
   var percentage = total > 0 ? Math.round(spent / total * 100) : 0;
   var ctx = canvas.getContext('2d');
