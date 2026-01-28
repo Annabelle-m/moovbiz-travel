@@ -25,7 +25,7 @@
 			<a href="{{ path('admin_pending_bookings') }}" class="btn btn-secondary">Réservations en attente</a>
 		</div>
 		<div class="card">
-			<h2 class="card-title-top">Réservations entreprise</h2>
+			<h2 class="card-title-top">Les réservations entreprise</h2>
 			<a href="{{ path('admin_company_bookings') }}" class="btn btn-secondary">Réservations entreprise</a>
 		</div>
         {% endif %}
@@ -38,9 +38,7 @@
 		</a>
 	</div>
 
+{% block javascripts %}
 	<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-
-	{% block javascripts %}
-		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-	{% endblock %}
+{% endblock %}
 {% endblock %}

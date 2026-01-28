@@ -1,6 +1,12 @@
-{% extends 'base.html.twig' %}
+{% extends 'dashboard/admin/index.html.twig' %}
 
-{% block title %}User index{% endblock %}
+{% block title %}
+	Liste de profil –
+	{{ app.user.lastname|upper }}
+	{{ app.user.firstname|capitalize}}
+{% endblock %}
+
+{% block dashboard_main %}
 
 {% block body %}
     <h1>User list</h1>
@@ -45,8 +51,8 @@
                 <td>{{ user.updatedAt ? user.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
                 <td>{{ user.isActive ? 'Yes' : 'No' }}</td>
                 <td>
-                    <a href="{{ path('app_user_show', {'id': user.id}) }}">show</a>
-                    <a href="{{ path('app_user_edit', {'id': user.id}) }}">edit</a>
+                    <a href="{{ path('admin_user_show', {'id': user.id}) }}">show</a>
+                    <a href="{{ path('admin_user_edit', {'id': user.id}) }}">edit</a>
                 </td>
             </tr>
         {% else %}
@@ -58,4 +64,7 @@
     </table>
 
     <a href="{{ path('app_user_new') }}">Create new</a>
+	{% block javascripts %}
+		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+	{% endblock %}
 {% endblock %}

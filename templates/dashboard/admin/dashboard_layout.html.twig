@@ -26,7 +26,7 @@
 			</div>
 
 			<a href="{{ path('profile') }}" class="user-avatar">
-				<img src="{{ asset('images/avatars/avatar_homme4.png') }}" alt="Profil utilisateur">
+				<img src="{{ asset('images/icons/user.png') }}" alt="Profil utilisateur">
 			</a>
 		</header>
 
@@ -66,7 +66,7 @@
 
 						<li class="menu-item">
 							<div class="menu-link-container">
-								<a href="#" class="menu-link">Gestion des profils</a>
+								<a href="{{ path('admin_user_index')}}" class="menu-link">Gestion des profils</a>
 								<button class="submenu-toggle">◀</button>
 							</div>
 							<ul class="submenu">

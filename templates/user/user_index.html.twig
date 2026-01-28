@@ -1,0 +1,45 @@
+{% extends 'dashboard/admin/index.html.twig' %}
+
+{% block title %}
+	Gestion de profil – Admin
+	{{ app.user.lastname|upper }}
+	{{ app.user.firstname|capitalize}}
+{% endblock %}
+
+{% block dashboard_main %}
+	<h1>Les profils</h1>
+	<p>Ici vous pouvez gérer les profils.</p>
+
+	{% if is_granted('ROLE_ADMIN') %}
+		<div class="dashboard-grid">
+			<div class="card">
+				<h2 class="card-title-top">Création de profil</h2>
+				<a href="" class="btn btn-primary">Créer</a>
+			</div>
+			<div class="card">
+				<h2 class="card-title-top">Mon profil</h2>
+				<a href="{{ path('profile') }}" class="btn btn-secondary">Mon profil</a>
+			</div>
+
+			<div class="card">
+				<h2 class="card-title-top">Les profils en attente</h2>
+				<a href="" class="btn btn-secondary">Profils en attente</a>
+			</div>
+			<div class="card">
+				<h2 class="card-title-top">Les profils entreprise</h2>
+				<a href="" class="btn btn-secondary">Profils entreprise</a>
+			</div>
+	{% endif %}
+	</div>
+
+	{# ===== LIEN RETOUR DASHBOARD ===== #}
+	<div class="mt-4">
+		<a href="{{ path('admin_dashboard') }}" class="link-primary">
+			← Retour au tableau de bord
+		</a>
+	</div>
+
+	{% block javascripts %}
+		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+	{% endblock %}
+{% endblock %}

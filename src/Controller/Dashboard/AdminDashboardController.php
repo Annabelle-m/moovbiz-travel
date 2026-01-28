@@ -9,10 +9,10 @@ use Symfony\Component\Routing\Annotation\Route;
 
 final class AdminDashboardController extends AbstractController
 {
-    #[Route('/admin/dashboard', name: 'admin_dashboard')]
+    #[Route(path: '/admin/dashboard', name: 'admin_dashboard')]
     public function dashboard(BookingRepository $bookingRepository): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN'); 
+        $this->denyAccessUnlessGranted(attribute: 'ROLE_ADMIN'); 
 
         $user = $this->getUser();
 

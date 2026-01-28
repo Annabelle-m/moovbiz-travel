@@ -159,48 +159,36 @@
 				</li>
 			</ul>
 
-			{% if is_granted('ROLE_ADMIN') %}
-
-				{# ===== BOUTONS ADMIN===== #}
-				{% if booking.status.value == 'pending' %}
-					<div class="d-flex gap-3 mt-4">
-						<form method="POST" action="{{ path('booking_approve', {id: booking.id}) }}">
-							<button class="btn btn-primary">Accepter la réservation</button>
-						</form>
-
-						<form method="POST" action="{{ path('booking_reject', {id: booking.id}) }}">
-							<button class="btn btn-secondary">Rejeter la réservation</button>
-						</form>
-
-						{# ===== RETOUR PAGE PRÉCÉDENTE ===== #}
-						<a href="javascript:history.back()" class="btn btn-secondary">
-							Retour
-						</a>
-
-					</div>
-				{% endif %}
-
-				{% if booking.status.value == 'approved' %}
-					<form method="post" action="{{ path('booking_delete_form', {'id': booking.id}) }}">
-						<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
-						<button class="btn btn-secondary">Annuler la réservation</button>
-					</form>
-
-					{# ===== RETOUR PAGE PRÉCÉDENTE ===== #}
-					<a href="javascript:history.back()" class="btn btn-secondary">
-						Retour
-					</a>
-				{% endif %}
-
-			{% endif %}
-
-			{% if booking.status.value in ['cancelled', 'rejected', 'passed'] %}
+			<div>
+				{# ===== RETOUR PAGE PRÉCÉDENTE ===== #}
 				<a href="javascript:history.back()" class="btn btn-secondary">
 					Retour
 				</a>
-			{% endif %}
+				{% if is_granted('ROLE_ADMIN') %}
 
+					{# ===== BOUTONS ADMIN===== #}
+					{% if booking.status.value == 'pending' %}
+						<div class="d-flex gap-3 mt-4">
+							<form method="POST" action="{{ path('booking_approve', {id: booking.id}) }}">
+								<button class="btn btn-primary">Accepter la réservation</button>
+							</form>
 
+							<form method="POST" action="{{ path('booking_reject', {id: booking.id}) }}">
+								<button class="btn btn-secondary">Rejeter la réservation</button>
+							</form>
+						</div>
+					{% endif %}
+
+					{% if booking.status.value == 'approved' %}
+						<form method="post" action="{{ path('booking_delete_form', {'id': booking.id}) }}">
+							<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
+							<button class="btn btn-secondary">Annuler la réservation</button>
+						</form>
+					{% endif %}
+
+				{% endif %}
+
+			</div>
 		</div>
 		{# ===== LIEN RETOUR DASHBOARD & RESERVATIONS ===== #}
 

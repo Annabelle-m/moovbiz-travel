@@ -1,0 +1,15 @@
+{% extends 'dashboard/admin/index.html.twig' %}
+
+{% block title %}
+	Nouveau profil – Admin 
+	{{ app.user.lastname|upper }}
+	{{ app.user.firstname|capitalize}}
+{% endblock %}
+
+{% block body %}
+    <h1>Create new User</h1>
+
+    {{ include('user/_form.html.twig') }}
+
+    <a href="{{ path('admin_user_list') }}">back to list</a>
+{% endblock %}

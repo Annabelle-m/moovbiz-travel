@@ -2,47 +2,60 @@
 
 namespace App\Controller\Profile;
 
-use App\Form\UserProfileType;
+use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
-#[Route('/profile')]
+#[Route(path: '/profile')]
+#[IsGranted('ROLE_CONSULTANT')]
 class ProfileController extends AbstractController
 {
-    #[Route('', name: 'profile')]
-    public function profile(): Response
+    #[Route(path: '/', name: 'profile')]
+    public function index(): Response
     {
-        $user = $this->getUser();
+        return $this->render(view: 'profile/profile_index.html.twig', parameters: [
+            'user' => $this->getAuthenticatedUser(),
+        ]);
+    }
 
-        return $this->render('profile/profile_index.html.twig', [
+    #[Route(path: '/edit', name: 'profile_edit')]
+    public function edit(
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $user = $this->getAuthenticatedUser();
+
+        if ($request->isMethod('POST')) {
+            $user
+                ->setPhone($request->request->get('phone'))
+                ->setAddress($request->request->get('address'))
+                ->setZipCode($request->request->get('zipCode'))
+                ->setCity($request->request->get('city'));
+
+            $entityManager->flush();
+
+            $this->addFlash(type: 'success', message: 'Profil mis à jour avec succès.');
+
+            return $this->redirectToRoute(route: 'profile');
+        }
+
+        return $this->render(view: 'profile/profile_edit.html.twig', parameters: [
             'user' => $user,
         ]);
     }
 
- #[Route('/edit', name: 'profile_edit')]
-public function edit(Request $request, EntityManagerInterface $em): Response
-{
-    $user = $this->getUser();
+    private function getAuthenticatedUser(): User
+    {
+        $user = $this->getUser();
 
-    if ($request->isMethod('POST')) {
-        $user->setPhone($request->request->get('phone'));
-        $user->setAddress($request->request->get('address'));
-        $user->setZipCode($request->request->get('zipCode'));
-        $user->setCity($request->request->get('city'));
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
 
-        $em->persist($user);
-        $em->flush();
-
-        $this->addFlash('success', 'Vos informations ont été mises à jour.');
-
-        return $this->redirectToRoute('profile');
+        return $user;
     }
-
-    return $this->render('profile/profile_edit.html.twig', [
-        'user' => $user,
-    ]);
-}
 }
