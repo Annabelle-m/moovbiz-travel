@@ -11,13 +11,6 @@
 {% endblock %}
 
 {% block dashboard_main %}
-	{% for label, messages in app.flashes %}
-		{% for message in messages %}
-			<div class="flash-message {{ label }}">
-				{{ message }}
-			</div>
-		{% endfor %}
-	{% endfor %}
 
 	<h1 class="mb-4">Créer un profil</h1>
 
@@ -122,8 +115,17 @@
 				</a>
 			</div>
 
+            
+
 		</form>
 	</div>
+    	{% for label, messages in app.flashes %}
+		{% for message in messages %}
+			<div class="flash-message {{ label }}">
+				{{ message }}
+			</div>
+		{% endfor %}
+	{% endfor %}
 
 
 	<div class="mt-4">

@@ -2,42 +2,50 @@
 
 namespace App\Controller\Dashboard;
 
+use App\Entity\User;
 use App\Repository\BookingRepository;
+use App\Repository\BudgetRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
-final class AdminDashboardController extends AbstractController
+class AdminDashboardController extends AbstractController
 {
-    #[Route(path: '/admin/dashboard', name: 'admin_dashboard')]
-    public function dashboard(BookingRepository $bookingRepository): Response
-    {
-        $this->denyAccessUnlessGranted(attribute: 'ROLE_ADMIN'); 
+    #[Route('/admin/dashboard', name: 'admin_dashboard')]
+    public function index(
+        BookingRepository $bookingRepository,
+        BudgetRepository $budgetRepository
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
+        /** @var User $user */
         $user = $this->getUser();
+        $company = $user->getCompany();
 
-        // Récupérer toutes les réservations de l'utilisateur
-        $allBookings = $bookingRepository->findBy(
-            ['user' => $user],
-            ['departureDate' => 'ASC']
-        );
+        $year = (int) date('Y');
 
-        $upcomingBookings = [];
-        $pastBookings = [];
-        $now = new \DateTimeImmutable();
+        /* ================= BOOKINGS ================= */
 
-        foreach ($allBookings as $booking) {
-            if ($booking->getReturnDate() < $now) {
-                $pastBookings[] = $booking;
-            } else {
-                $upcomingBookings[] = $booking;
-            }
-        }
+        // Réservations à venir (UTILISÉES PAR LE TWIG)
+        $upcomingBookings = $bookingRepository->findUpcomingByCompany($company);
+
+        // Stats
+        $bookingTotal = $bookingRepository->countByCompanyAndYear($company, $year);
+        $budgetSpent  = $bookingRepository->getTotalAmountByCompanyAndYear($company, $year);
+
+        /* ================= BUDGET ================= */
+
+        $yearBudget  = $budgetRepository->getOrCreateYearBudget($company, $year);
+        $budgetTotal = $yearBudget->getAmountTotal();
 
         return $this->render('dashboard/admin/index.html.twig', [
-            'controller_name' => 'admin/DashboardController',
+            // 🔥 OBLIGATOIRES POUR LE TWIG
             'upcomingBookings' => $upcomingBookings,
-            'pastBookings' => $pastBookings,
+
+            // Stats
+            'bookingTotal' => $bookingTotal,
+            'budgetSpent'  => $budgetSpent,
+            'budgetTotal'  => $budgetTotal,
         ]);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Budget;
 use App\Repository\CompanyRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -44,6 +45,9 @@ class Company
      */
     #[ORM\OneToMany(targetEntity: User::class, mappedBy: 'company')]
     private Collection $users;
+
+    #[ORM\OneToMany(mappedBy: 'company', targetEntity: Budget::class, orphanRemoval: true)]
+private Collection $budgets;
 
     public function getId(): ?int
     {
@@ -146,12 +150,15 @@ class Company
         return $this;
     }
 
-    public function __construct()
-    {
-        $this->createdAt = new \DateTimeImmutable();
-        $this->updatedAt = new \DateTimeImmutable();
-        $this->users = new ArrayCollection();
-    }
+public function __construct()
+{
+    $this->createdAt = new \DateTimeImmutable();
+    $this->updatedAt = new \DateTimeImmutable();
+    $this->users = new ArrayCollection();
+    $this->budgets = new ArrayCollection();
+}
+
+
 
     /**
      * @return Collection<int, User>
@@ -160,6 +167,14 @@ class Company
     {
         return $this->users;
     }
+
+    /**
+ * @return Collection<int, Budget>
+ */
+public function getBudgets(): Collection
+{
+    return $this->budgets;
+}
 
     public function addUser(User $user): static
     {

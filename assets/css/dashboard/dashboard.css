@@ -215,7 +215,7 @@
 }
 
 .budget-card-container {
-	width: 40%;
+	width: 100%;
 	display: flex;
 	flex-direction: column;
 }

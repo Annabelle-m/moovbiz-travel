@@ -50,7 +50,7 @@ final class ResetPasswordController extends AbstractController
 
             $entityManager->flush();
 
-            $this->addFlash('success', 'Votre mot de passe a été mis à jour avec succès.');
+            $this->addFlash(type: 'success', message: 'Votre mot de passe a été mis à jour avec succès.');
 
             return $this->redirectToRoute('app_login');
         }

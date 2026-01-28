@@ -3,17 +3,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('budgetChart');
     if (!canvas) return;
 
-    const existingChart = Chart.getChart(canvas);
-    if (existingChart) {
-        existingChart.destroy();
-    }
+    const approved = Number(canvas.dataset.approved || 0);
+    const pending  = Number(canvas.dataset.pending || 0);
+    const total    = Number(canvas.dataset.total || 0);
+
+    const spent = approved + pending;
+    const remaining = Math.max(total - spent, 0);
+    const percentage = total > 0 ? Math.round((spent / total) * 100) : 0;
 
     const ctx = canvas.getContext('2d');
-
-    const spent = 8200;
-    const total = 12000;
-    const remaining = total - spent;
-    const percentage = Math.round((spent / total) * 100);
 
     const centerTextPlugin = {
         id: 'centerText',
@@ -29,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.textBaseline = 'middle';
 
             ctx.font = 'bold 32px Nunito';
-            ctx.fillStyle = '#6a0dad';
+            ctx.fillStyle = '#6C5BA8';
             ctx.fillText(`${percentage}%`, centerX, centerY - 6);
 
             ctx.font = '14px Nunito';
@@ -43,10 +41,10 @@ document.addEventListener('DOMContentLoaded', () => {
     new Chart(ctx, {
         type: 'doughnut',
         data: {
-            labels: ['Dépenses', 'Budget restant'],
+            labels: ['Dépensé', 'Restant'],
             datasets: [{
                 data: [spent, remaining],
-                backgroundColor: ['#6a0dad', '#D17BFF'],
+                backgroundColor: ['#6C5BA8', '#D17BFF'],
                 borderWidth: 0
             }]
         },
@@ -56,22 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cutout: '70%',
             plugins: {
                 legend: {
-                    position: 'bottom',
-                    labels: {
-                        boxWidth: 12,
-                        padding: 20,
-                        color: '#2B2B2B',
-                        font: {
-                            size: 14,
-                            family: "'Nunito', sans-serif"
-                        }
-                    }
-                },
-                tooltip: {
-                    callbacks: {
-                        label: context =>
-                            `${context.label} : ${context.formattedValue} €`
-                    }
+                    position: 'bottom'
                 }
             }
         },

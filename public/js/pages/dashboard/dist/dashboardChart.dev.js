@@ -3,17 +3,13 @@
 document.addEventListener('DOMContentLoaded', function () {
   var canvas = document.getElementById('budgetChart');
   if (!canvas) return;
-  var existingChart = Chart.getChart(canvas);
-
-  if (existingChart) {
-    existingChart.destroy();
-  }
-
+  var approved = Number(canvas.dataset.approved || 0);
+  var pending = Number(canvas.dataset.pending || 0);
+  var total = Number(canvas.dataset.total || 0);
+  var spent = approved + pending;
+  var remaining = Math.max(total - spent, 0);
+  var percentage = total > 0 ? Math.round(spent / total * 100) : 0;
   var ctx = canvas.getContext('2d');
-  var spent = 8200;
-  var total = 12000;
-  var remaining = total - spent;
-  var percentage = Math.round(spent / total * 100);
   var centerTextPlugin = {
     id: 'centerText',
     afterDraw: function afterDraw(chart) {
@@ -26,7 +22,7 @@ document.addEventListener('DOMContentLoaded', function () {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = 'bold 32px Nunito';
-      ctx.fillStyle = '#6a0dad';
+      ctx.fillStyle = '#6C5BA8';
       ctx.fillText("".concat(percentage, "%"), centerX, centerY - 6);
       ctx.font = '14px Nunito';
       ctx.fillStyle = '#8472BA';
@@ -37,10 +33,10 @@ document.addEventListener('DOMContentLoaded', function () {
   new Chart(ctx, {
     type: 'doughnut',
     data: {
-      labels: ['Dépenses', 'Budget restant'],
+      labels: ['Dépensé', 'Restant'],
       datasets: [{
         data: [spent, remaining],
-        backgroundColor: ['#6a0dad', '#D17BFF'],
+        backgroundColor: ['#6C5BA8', '#D17BFF'],
         borderWidth: 0
       }]
     },
@@ -50,23 +46,7 @@ document.addEventListener('DOMContentLoaded', function () {
       cutout: '70%',
       plugins: {
         legend: {
-          position: 'bottom',
-          labels: {
-            boxWidth: 12,
-            padding: 20,
-            color: '#2B2B2B',
-            font: {
-              size: 14,
-              family: "'Nunito', sans-serif"
-            }
-          }
-        },
-        tooltip: {
-          callbacks: {
-            label: function label(context) {
-              return "".concat(context.label, " : ").concat(context.formattedValue, " \u20AC");
-            }
-          }
+          position: 'bottom'
         }
       }
     },

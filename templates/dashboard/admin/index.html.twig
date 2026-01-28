@@ -1,13 +1,13 @@
 {% extends 'dashboard/admin/dashboard_layout.html.twig' %}
 
 {% block title %}
-	Tableau de bord Admin –
-	{{ app.user.lastname|upper }}
-	{{ app.user.firstname|capitalize }}
+    Tableau de bord Admin –
+    {{ app.user.lastname|upper }}
+    {{ app.user.firstname|capitalize }}
 {% endblock %}
 
-
 {% block dashboard_main %}
+
 {% set months = {
     '01': 'Janv.',
     '02': 'Fév.',
@@ -22,142 +22,168 @@
     '11': 'Nov.',
     '12': 'Déc.'
 } %}
-	<h1>Bonjour
-		{{ app.user.lastname|upper }}
-		{{ app.user.firstname|capitalize }}
-	</h1>
-	<h2>Profil Administrateur</h2>
-	<p class="text-secondary">Voici un aperçu de des dépenses et des prochains déplacements</p>
 
-	<div class="dashboard-grid">
+<h1>
+    Bonjour {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
+</h1>
 
+<h2>Profil Administrateur</h2>
+<p class="text-secondary">
+    Voici un aperçu des dépenses et des prochains déplacements
+</p>
 
-		<div class="card info-card-container">
+<div class="dashboard-grid">
 
-			<div class="info-card">
-				<div class="card info-approved-booking">
-					<h2>Profil en attente</h2>
-					<a href="">
-						<img src="{{ asset('images/icons/user_waiting.png') }}" alt="Icone d'utilisateur en attente">
-					</a>
-				</div>
-				<div class="card info-waiting-booking">
-					<h2>Voyages en Attente</h2>
-					<a href="{{ path('admin_pending_bookings') }}">
-						<img src="{{ asset('images/icons/hourglass-2.png') }}" alt="Icone de réservation en attente">
-					</a>
-				</div>
-				<div class="card info-total-booking">
-					<h2>Réservations entreprise</h2>
-					<a href="{{ path('admin_company_bookings')}}">
-						<img src="{{ asset('images/icons/bookings-list.png') }}" alt="Icone de liste">
-					</a>
-				</div>
-			</div>
-		</div>
+    {# ===================== INFO CARDS ===================== #}
+    <div class="card info-card-container">
+        <div class="info-card">
 
+            <div class="card info-approved-booking">
+                <h2>Profil en attente</h2>
+                <a href="{{ path('admin_user_list', { status: 'inactive' }) }}">
+                    <img src="{{ asset('images/icons/user_waiting.png') }}" alt="Utilisateur en attente">
+                </a>
+            </div>
 
-		{# ===== BUDGET CARD ===== #}
-		<div class="stat">
-			<div class="card budget-card-container">
-				<div class="budget-title">
-					<h2>Budget annuel</h2>
-				</div>
-				<div class="budget-card">
-					<div class="budget-info">
-						<p class="text-secondary">Dépenses effectuées / budget total</p>
-						<div class="budget-amount">12 350 € / 45 000 €</div>
-					</div>
-					<div class="budget-chart-container">
-						<canvas id="budgetChart"></canvas>
-					</div>
-				</div>
-			</div>
-		</div>
+            <div class="card info-waiting-booking">
+                <h2>Voyages en attente</h2>
+                <a href="{{ path('admin_pending_bookings') }}">
+                    <img src="{{ asset('images/icons/hourglass-2.png') }}" alt="Voyages en attente">
+                </a>
+            </div>
 
-		{# ===================== BOOKINGS GRID ===================== #}
-		<div class="card">
-			<h2>Mes réservations à venir</h2>
+            <div class="card info-total-booking">
+                <h2>Réservations entreprise</h2>
+                <a href="{{ path('admin_company_bookings') }}">
+                    <img src="{{ asset('images/icons/bookings-list.png') }}" alt="Réservations">
+                </a>
+            </div>
 
-			{# ===== TRI ===== #}
-			<div class="table-header">
-				<div class="sort-container">
-					<label for="sortSelect">Trier par :</label>
-					<select id="sortSelect">
-						<option value="departure">Date de départ</option>
-						<option value="approved">Confirmé</option>
-						<option value="pending">En attente</option>
-						<option value="cancelled">Annulé</option>
-						<option value="rejected">Refusé</option>
-						<option value="created">Date de création</option>
-					</select>
-				</div>
-			</div>
+        </div>
+    </div>
 
-			{# ===== GRID TOUJOURS PRÉSENTE (JS en dépend) ===== #}
-			<div class="bookings-grid" id="bookings-grid">
-				{% for booking in upcomingBookings %}
-					<div class="booking-card" data-departure="{{ booking.departureDate|date('Y-m-d') }}" data-created="{{ booking.createdAt|date('Y-m-d H:i:s') }}" data-status="{{ booking.status.value }}">
+    {# ===================== BUDGET CARD ===================== #}
+    <div class="stat">
+        <div class="card budget-card-container">
 
-						<div class="booking-route">
-							{{ booking.departureCity }}
-							→
-							{{ booking.returnCity }}
-						</div>
+            <div class="budget-title">
+                <h2>Budget annuel {{ "now"|date("Y") }}</h2>
+            </div>
 
-						<div class="booking-dates">
-							<div>
-								<span class="booking-date">
-									{{ booking.departureDate|date('d') }}
-									{{ months[booking.departureDate|date('m')] }}
-									{{ booking.departureDate|date('Y') }}
-								</span>
-							</div>
-							<div>
-								<span class="booking-date">
-									{{ booking.returnDate|date('d') }}
-									{{ months[booking.returnDate|date('m')] }}
-									{{ booking.returnDate|date('Y') }}
-								</span>
-							</div>
-						</div>
+            <div class="budget-card">
 
-						<div class="booking-status">
-							<a href="{{ path('booking_confirmation', { id: booking.id }) }}" class="reservation-status {{ booking.status.value }}">
-								{{ booking.status.getFrenchTranslation() }}
-							</a>
-						</div>
+                <div class="budget-info">
+                    <p class="text-secondary">
+                        Dépenses effectuées / budget total
+                    </p>
 
-					</div>
-				{% endfor %}
-			</div>
+                    <div class="budget-amount">
+                        {{ budgetSpent|number_format(0, ' ', ' ') }} €
+                        /
+                        {{ budgetTotal|number_format(0, ' ', ' ') }} €
+                    </div>
+                </div>
 
-			{# ===== MESSAGE AUCUN RÉSULTAT (géré par JS) ===== #}
-			<div id="no-bookings-message" class="no-bookings-message" style="display: none;">
-				Aucune réservation correspondant à ce filtre.
-			</div>
+                <div class="budget-chart-container">
+                    <canvas
+                        id="budgetChart"
+                        data-spent="{{ budgetSpent }}"
+                        data-total="{{ budgetTotal }}"
+                    ></canvas>
+                </div>
 
-			{# ===== PAGINATION (seulement si données serveur) ===== #}
-			{% if upcomingBookings is not empty %}
-				<div class="pagination-controls">
-					<button class="prev-page btn btn-primary" disabled>
-						Précédent
-					</button>
-					<span class="page-info">Page 1 / 1</span>
-					<button class="next-page btn btn-primary">
-						Suivant
-					</button>
-				</div>
-			{% endif %}
-		</div>
+            </div>
+        </div>
+    </div>
 
-		{# ===================== SCRIPTS ===================== #}
+    {# ===================== BOOKINGS ===================== #}
+    <div class="card">
+        <h2>Mes réservations à venir</h2>
 
+        {# ===== TRI ===== #}
+        <div class="table-header">
+            <div class="sort-container">
+                <label for="sortSelect">Trier par :</label>
+                <select id="sortSelect">
+                    <option value="departure">Date de départ</option>
+                    <option value="approved">Confirmé</option>
+                    <option value="pending">En attente</option>
+                    <option value="cancelled">Annulé</option>
+                    <option value="rejected">Refusé</option>
+                    <option value="created">Date de création</option>
+                </select>
+            </div>
+        </div>
 
-		<script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
-		<script src="{{ asset('js/pages/dashboard/dashboardChart.js') }}"></script>
-		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-		<script src="{{ asset('js/pages/dashboard/dashboardControls.js') }}"></script>
+        {# ===== BOOKINGS GRID ===== #}
+        <div class="bookings-grid" id="bookings-grid">
 
+            {% for booking in upcomingBookings %}
+                <div class="booking-card"
+                     data-departure="{{ booking.departureDate|date('Y-m-d') }}"
+                     data-created="{{ booking.createdAt|date('Y-m-d H:i:s') }}"
+                     data-status="{{ booking.status.value }}">
 
-	{% endblock %}
+                    <div class="booking-route">
+                        {{ booking.departureCity }} → {{ booking.returnCity }}
+                    </div>
+
+                    <div class="booking-dates">
+                        <div>
+                            <span class="booking-date">
+                                {{ booking.departureDate|date('d') }}
+                                {{ months[booking.departureDate|date('m')] }}
+                                {{ booking.departureDate|date('Y') }}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="booking-date">
+                                {{ booking.returnDate|date('d') }}
+                                {{ months[booking.returnDate|date('m')] }}
+                                {{ booking.returnDate|date('Y') }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="booking-status">
+                        <a href="{{ path('booking_confirmation', { id: booking.id }) }}"
+                           class="reservation-status {{ booking.status.value }}">
+                            {{ booking.status.getFrenchTranslation() }}
+                        </a>
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+
+        {# ===== MESSAGE VIDE ===== #}
+        <div id="no-bookings-message"
+             class="no-bookings-message"
+             style="display: none;">
+            Aucune réservation correspondant à ce filtre.
+        </div>
+
+        {# ===== PAGINATION ===== #}
+        {% if upcomingBookings is not empty %}
+            <div class="pagination-controls">
+                <button class="prev-page btn btn-primary" disabled>
+                    Précédent
+                </button>
+                <span class="page-info">Page 1 / 1</span>
+                <button class="next-page btn btn-primary">
+                    Suivant
+                </button>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+
+{# ===================== SCRIPTS ===================== #}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+<script src="{{ asset('js/pages/dashboard/dashboardChart.js') }}"></script>
+<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+<script src="{{ asset('js/pages/dashboard/dashboardControls.js') }}"></script>
+
+{% endblock %}

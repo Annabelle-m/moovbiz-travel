@@ -1,0 +1,143 @@
+{% extends 'dashboard/admin/dashboard_layout.html.twig' %}
+
+{% block title %}Budget entreprise
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/budget/budget.css') }}">
+{% endblock %}
+
+{% block dashboard_main %}
+	<div
+		class="budget-container">
+
+		{# ===== HEADER + YEAR SELECTOR ===== #}
+		<div class="budget-header">
+			<h1>Budget
+				{{ year }}</h1>
+
+			<form method="get" class="year-selector">
+				<label for="year">Année :</label>
+				<select name="year" id="year" onchange="this.form.submit()">
+					{% for y in range(year - 1, year + 2) %}
+						<option value="{{ y }}" {{ y == year ? 'selected' : '' }}>
+							{{ y }}
+						</option>
+					{% endfor %}
+				</select>
+			</form>
+		</div>
+
+		{# ===== KPI CARD ===== #}
+		<div class="budget-kpis card">
+
+			{# === BUDGET TOTAL (EDITABLE) === #}
+			{# === BUDGET TOTAL === #}
+				<div class="kpi"> <span>Budget total</span>
+
+				{# ===== MODE AFFICHAGE ===== #}
+				<div id="kpi budget-display">
+					<strong>
+						{{ budgetTotal|default(0)|number_format(0, ' ', ' ') }}
+						€
+					</strong>
+
+					<a href="#" class="link-primary ms-2" onclick="toggleBudgetEdit(event)">
+						Modifier
+					</a>
+				</div>
+
+				{# ===== MODE ÉDITION ===== #}
+				<form method="post" id="budget-edit-form" class="budget-edit-form" style="display: none;">
+					<input type="number" name="amountTotal" step="0.01" min="0" value="{{ budgetTotal|default(0) }}" class="budget-input" required>
+
+					<button type="submit" class="btn btn-primary btn-sm">
+						Enregistrer
+					</button>
+
+					<a href="#" class="link-secondary ms-2" onclick="toggleBudgetEdit(event)">
+						Annuler
+					</a>
+				</form>
+
+			</div>
+			<div class="kpi">
+				<span>Dépensé</span>
+				<strong>
+					{{ approvedAmount|default(0)|number_format(0, ' ', ' ') }}
+					€
+				</strong>
+			</div>
+
+			<div class="kpi">
+				<span>En attente</span>
+				<strong>
+					{{ pendingAmount|default(0)|number_format(0, ' ', ' ') }}
+					€
+				</strong>
+			</div>
+
+			<div class="kpi">
+				<span>Restant</span>
+				<strong>
+					{{ remainingAmount|default(0)|number_format(0, ' ', ' ') }}
+					€
+				</strong>
+			</div>
+
+		</div>
+
+		{# ===== CHART ===== #}
+		<div class="budget-chart-wrapper card">
+			<div class="chart-container">
+				<canvas
+    id="budgetChart"
+    data-approved="{{ approvedAmount|default(0) }}"
+    data-pending="{{ pendingAmount|default(0) }}"
+    data-total="{{ budgetTotal|default(0) }}"
+></canvas>
+			</div>
+		</div>
+
+		{# ===== BY USER ===== #}
+		<div class="card">
+			<h2>Dépenses par collaborateur</h2>
+
+			<input type="text" id="userSearch" placeholder="Rechercher un collaborateur..." class="budget-filter">
+
+			<table class="budget-table">
+				<thead>
+					<tr>
+						<th>Collaborateur</th>
+						<th>Dépensé</th>
+					</tr>
+				</thead>
+				<tbody id="userTable">
+					{% for user in byUser %}
+						<tr>
+							<td>{{ user.firstName }}
+								{{ user.lastName }}</td>
+							<td>{{ user.total|number_format(0, ' ', ' ') }}
+								€</td>
+						</tr>
+					{% else %}
+						<tr>
+							<td colspan="2" class="text-center text-muted">
+								Aucune dépense enregistrée
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+
+	</div>
+{% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<script src="{{ asset('js/pages/budget/budgetChart.js') }}"></script>
+	<script src="{{ asset('js/pages/budget/budgetUserFilter.js') }}"></script>
+{% endblock %}
