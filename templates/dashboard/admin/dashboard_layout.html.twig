@@ -31,9 +31,11 @@
 		</header>
 
 		{# ================= LAYOUT ================= #}
-		<div
-			class="dashboard-layout d-flex">
-
+		<div class="dashboard-layout d-flex">
+			<!-- BOUTON MENU MOBILE -->
+			<button class="sidebar-toggle d-md-none" id="sidebarOpen">
+				<img src="{{ asset('images/icons/right-arrow.png') }}" alt="Menu fleche droit" class="menu-burger">
+			</button>
 			{# ============== SIDEBAR ================= #}
 			<aside class="sidebar" id="sidebar">
 				<nav class="sidebar-nav">
@@ -95,6 +97,9 @@
 
 					</ul>
 				</nav>
+				<button class="sidebar-close d-md-none" id="sidebarClose">
+					<img src="{{ asset('images/icons/left-arrow.png') }}" alt="Fermer menu" class="menu-burger">
+				</button>
 			</aside>
 
 			<button id="sidebarToggle" class="sidebar-toggle">▶</button>
@@ -111,8 +116,9 @@
 		</div>
 	</div>
 
-{% block javascripts %}
-	<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-{% endblock %}
+	{% block javascripts %}
+		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+		<script src="{{ asset('js/pages/dashboard/dashboardBurger.js') }}"></script>
+	{% endblock %}
 
 {% endblock %}

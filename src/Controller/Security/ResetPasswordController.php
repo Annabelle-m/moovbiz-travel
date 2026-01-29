@@ -59,4 +59,10 @@ final class ResetPasswordController extends AbstractController
             'token' => $token,
         ]);
     }
+
+    #[Route('/forgot-password', name: 'app_forgot_password')]
+    public function forgotPassword(): Response
+    {
+        return $this->render('security/forgot_password.html.twig');
+    }
 }

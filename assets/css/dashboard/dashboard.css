@@ -58,16 +58,24 @@
 /*            SIDEBAR            */
 /* ============================= */
 
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #fff;
+}
+
+
+/* SIDEBAR */
 .sidebar {
-	width: 260px;
-	background: var(--primary);
-	padding: 24px 16px;
-	box-shadow: var(--shadow-light);
-	display: flex;
-	flex-direction: column;
-	flex-shrink: 0;
-	height: calc(100vh - 150px);
-	overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: -260px;
+    width: 260px;
+    height: 100vh;
+    background: #fff;
+    transition: left 0.3s ease;
 }
 
 .sidebar-nav .menu {
@@ -109,6 +117,22 @@
 }
 
 /* ============================= */
+/*   MENU BURGER MOBILE          */
+/* ============================= */
+.sidebar-toggle {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.menu-burger {
+    width: 28px;
+    height: 28px;
+    display: block;
+}
+
+/* ============================= */
 /*        SUBMENU                */
 /* ============================= */
 
@@ -140,28 +164,6 @@
     font-size: 18px;
 }
 
-
-
-/* ============================= */
-/*        SIDEBAR TOGGLE         */
-/* ============================= */
-
-.sidebar-toggle {
-	display: none;
-	position: fixed;
-	top: 50%;
-	left: 0;
-	transform: translateY(-50%);
-	z-index: 10000;
-	background: var(--primary);
-	color: #fff;
-	border: none;
-	padding: 12px 8px;
-	border-radius: 0 6px 6px 0;
-	cursor: pointer;
-	font-size: 16px;
-	pointer-events: auto;
-}
 
 /* ============================= */
 /*        MAIN CONTENT           */
