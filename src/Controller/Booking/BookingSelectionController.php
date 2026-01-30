@@ -31,26 +31,26 @@ class BookingSelectionController extends AbstractController
            DONNÉES FORMULAIRE (RECHERCHE)
         ============================== */
         $departureCity = $request->request->get(key: 'departureCity');
-        $arrivalCity   = $request->request->get(key: 'arrivalCity');
+        $arrivalCity = $request->request->get(key: 'arrivalCity');
         $departureDate = $request->request->get(key: 'departureDate');
-        $returnDate    = $request->request->get(key: 'returnDate');
-        $travelClass   = $request->request->get(key: 'travelClass');
-        $amount        = $request->request->get(key: 'amount', default: '0');
+        $returnDate = $request->request->get(key: 'returnDate');
+        $travelClass = $request->request->get(key: 'travelClass');
+        $amount = $request->request->get(key: 'amount', default: '0');
 
         /* =============================
            DONNÉES VOL (SIMULATION)
         ============================== */
-        $outboundAirline      = $request->request->get(key: 'outboundAirline');
+        $outboundAirline = $request->request->get(key: 'outboundAirline');
         $outboundFlightNumber = $request->request->get(key: 'outboundFlightNumber');
-        $departureTime        = trim(string: (string) $request->request->get(key: 'departureTime'));
-        $arrivalTime          = trim(string: (string) $request->request->get(key: 'arrivalTime'));
+        $departureTime = trim(string: (string) $request->request->get(key: 'departureTime'));
+        $arrivalTime = trim(string: (string) $request->request->get(key: 'arrivalTime'));
 
-        $inboundAirline       = $request->request->get(key: 'inboundAirline');
-        $inboundFlightNumber  = $request->request->get(key: 'inboundFlightNumber');
-        $returnTime           = $request->request->get(key: 'returnTime')
+        $inboundAirline = $request->request->get(key: 'inboundAirline');
+        $inboundFlightNumber = $request->request->get(key: 'inboundFlightNumber');
+        $returnTime = $request->request->get(key: 'returnTime')
             ? trim(string: $request->request->get(key: 'returnTime'))
             : null;
-        $arrivalReturnTime    = $request->request->get(key: 'arrivalReturnTime')
+        $arrivalReturnTime = $request->request->get(key: 'arrivalReturnTime')
             ? trim(string: $request->request->get(key: 'arrivalReturnTime'))
             : null;
 
@@ -91,16 +91,17 @@ class BookingSelectionController extends AbstractController
         $booking->setOutboundFlightNumber(outboundFlightNumber: $outboundFlightNumber);
 
         // ===== RETOUR (OPTIONNEL) =====
-        if ($returnDate) {
+        if ($returnDate && $inboundAirline && $inboundFlightNumber) {
             $booking->setReturnCity(returnCity: $arrivalCity);
             $booking->setArrivalReturnCity(arrivalReturnCity: $departureCity);
-            $booking->setReturnDate(returnDate: new \DateTimeImmutable(datetime: $returnDate));
-            $booking->setArrivalReturnDate(arrivalReturnDate: new \DateTimeImmutable(datetime: $returnDate));
+            $booking->setReturnDate(returnDate: new \DateTimeImmutable($returnDate));
+            $booking->setArrivalReturnDate(arrivalReturnDate: new \DateTimeImmutable($returnDate));
             $booking->setReturnTime(returnTime: $returnTime);
             $booking->setArrivalReturnTime(arrivalReturnTime: $arrivalReturnTime);
             $booking->setInboundAirline(inboundAirline: $inboundAirline);
             $booking->setInboundFlightNumber(inboundFlightNumber: $inboundFlightNumber);
         }
+
 
         // ===== AUTRES INFOS =====
         $booking->setTravelClass(travelClass: $travelClass);

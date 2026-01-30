@@ -172,7 +172,7 @@ section {
 .field {
 	display: flex;
 	flex-direction: column;
-	margin-bottom: 50px;
+	margin-bottom: 30px;
 	position: relative;
 }
 
@@ -247,7 +247,7 @@ input[type="date"] {
 .floating-field input:not(:placeholder-shown) + label,
 .floating-field textarea:focus + label,
 .floating-field textarea:not(:placeholder-shown) + label  {
-    top: -20px;
+    top: -15px;
     color: var(--secondary);
 }
 

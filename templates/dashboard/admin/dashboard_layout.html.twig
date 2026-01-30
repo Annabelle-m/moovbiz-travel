@@ -10,6 +10,7 @@
 	{{ parent() }}
 	<link rel="stylesheet" href="{{ asset('css/dashboard/dashboard.css') }}">
 	<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/base/responsive.css') }}">
 {% endblock %}
 
 
@@ -31,7 +32,8 @@
 		</header>
 
 		{# ================= LAYOUT ================= #}
-		<div class="dashboard-layout d-flex">
+		<div
+			class="dashboard-layout d-flex">
 			<!-- BOUTON MENU MOBILE -->
 			<button class="sidebar-toggle d-md-none" id="sidebarOpen">
 				<img src="{{ asset('images/icons/right-arrow.png') }}" alt="Menu fleche droit" class="menu-burger">
@@ -40,69 +42,54 @@
 			<aside class="sidebar" id="sidebar">
 				<nav class="sidebar-nav">
 					<ul class="menu">
-
 						<li>
 							<a href="{{ path('admin_dashboard') }}">Tableau de bord</a>
 						</li>
-
-						<li class="menu-item">
-							<div class="menu-link-container">
-								<a href="{{ path('booking_index') }}" class="menu-link">Gestion des voyages</a>
-								<button class="submenu-toggle">◀</button>
-							</div>
-							<ul class="submenu">
-								<li>
-									<a href="{{ path('new_booking_request')}}">Réserver</a>
-								</li>
-								<li>
-									<a href="{{ path('booking_list') }}">Mes réservations</a>
-								</li>
-								<li>
-									<a href="{{ path('admin_pending_bookings')}}">Réservations en attente</a>
-								</li>
-								<li>
-									<a href="{{ path('admin_company_bookings')}}">Réservations entreprise</a>
-								</li>
-							</ul>
+						<hr>
+						<li class="nav-titre">>Gestion des voyages</li>
+						<li>
+							<a href="{{ path('new_booking_request')}}">Réserver</a>
 						</li>
-
-						<li class="menu-item">
-							<div class="menu-link-container">
-								<a href="{{ path('admin_user_index')}}" class="menu-link">Gestion des profils</a>
-								<button class="submenu-toggle">◀</button>
-							</div>
-							<ul class="submenu">
-								<li>
-									<a href="{{ path('admin_user_new') }}">Création de profil</a>
-								</li>
-								<li>
-									<a href="{{ path('profile') }}">Mon profil</a>
-								</li>
-								<li>
-									<a href="{{ path('admin_user_list', { filter: 'inactive' }) }}">Profils en attente</a>
-								</li>
-								<li>
-									<a href="{{ path('admin_user_list')}}">Profils entreprise</a>
-								</li>
-							</ul>
+						<li>
+							<a href="{{ path('booking_list') }}">Mes réservations</a>
 						</li>
+						<li>
+							<a href="{{ path('admin_pending_bookings')}}">Réservations en attente</a>
+						</li>
+						<li>
+							<a href="{{ path('admin_company_bookings')}}">Réservations entreprise</a>
+						</li>
+						<hr>
+						<li class="nav-titre">>Gestion des profils</li>
+
+						<li>
+							<a href="{{ path('admin_user_new') }}">Création de profil</a>
+						</li>
+						<li>
+							<a href="{{ path('profile') }}">Mon profil</a>
+						</li>
+						<li>
+							<a href="{{ path('admin_user_list', { filter: 'inactive' }) }}">Profils en attente</a>
+						</li>
+						<li>
+							<a href="{{ path('admin_user_list')}}">Profils entreprise</a>
+						</li>
+						<hr>
 
 						<li>
 							<a href="{{ path('admin_budget') }}">Budget</a>
 						</li>
-
+						<hr>
 						<li>
 							<a href="{{ path('app_logout') }}">Déconnexion</a>
 						</li>
-
 					</ul>
 				</nav>
+				<!-- Bouton fermer mobile -->
 				<button class="sidebar-close d-md-none" id="sidebarClose">
 					<img src="{{ asset('images/icons/left-arrow.png') }}" alt="Fermer menu" class="menu-burger">
 				</button>
 			</aside>
-
-			<button id="sidebarToggle" class="sidebar-toggle">▶</button>
 
 			{# ============== MAIN CONTENT ================= #}
 			<main class="main-content container-fluid">
@@ -117,7 +104,6 @@
 	</div>
 
 	{% block javascripts %}
-		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
 		<script src="{{ asset('js/pages/dashboard/dashboardBurger.js') }}"></script>
 	{% endblock %}
 

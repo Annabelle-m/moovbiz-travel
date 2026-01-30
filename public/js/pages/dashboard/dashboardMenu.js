@@ -1,16 +1,11 @@
-document.addEventListener('DOMContentLoaded', function () {
-
-    const toggles = document.querySelectorAll('.submenu-toggle');
-
-    toggles.forEach(function (toggle) {
-        toggle.addEventListener('click', function (e) {
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.submenu-toggle').forEach(toggle => {
+        toggle.addEventListener('click', (e) => {
             e.preventDefault();
+            e.stopPropagation();
 
             const menuItem = toggle.closest('.menu-item');
-
-            // Ouvre / ferme le menu
             menuItem.classList.toggle('open');
         });
     });
-
 });

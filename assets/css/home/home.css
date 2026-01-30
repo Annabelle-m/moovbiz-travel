@@ -4,6 +4,7 @@
 
 .navbar {
 	background-color: var(--bg-light);
+	 height: 140px;
 }
 
 .navbar-brand img {
@@ -13,7 +14,7 @@
 .navbar-nav .nav-link {
 	margin: 0 20px;
 	font-weight: 500;
-	font-size: 23px;
+	font-size: 19px;
 	color: var(--primary);
 }
 
@@ -36,7 +37,14 @@ header h1 {
 
 
 .lead-img {
-	width: 400px;
+    display: flex;
+    justify-content: center; 
+    align-items: center;     
+}
+
+.lead-img img {
+    max-width: 400px;
+    width: 80%;
 }
 
 /* ============================= */
@@ -58,7 +66,7 @@ header h1 {
 .form-actions {
     display: flex;
     justify-content: center;
-    margin-top: 30px;
+    margin-top: 10px;
 }
 
 

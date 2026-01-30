@@ -4,7 +4,7 @@
 
 @media (max-width: 767px) {
 
-    /* ===== TYPO ===== */
+    /* ================= TYPO ================= */
     body {
         font-size: 15px;
     }
@@ -21,24 +21,71 @@
         font-size: 18px;
     }
 
-    /* ===== MAIN CONTENT ===== */
+    /* ================= MAIN CONTENT ================= */
     .main-content {
         padding: 16px;
         overflow-x: hidden;
     }
 
-    /* ===== CARDS ===== */
+    /* ================= CARDS ================= */
     .card {
         padding: 16px;
         border-radius: var(--radius-md);
     }
 
-    /* ===== BUTTONS ===== */
+    /* ================= BUTTONS ================= */
     .btn {
         height: 40px;
         font-size: 14px;
         padding: 0 14px;
         width: auto;
+    }
+
+    /* ================================================= */
+    /*                    HOME PAGE                     */
+    /* ================================================= */
+
+    .navbar-collapse {
+        background-color: var(--bg-light);
+        text-align: center;
+    }
+
+    .navbar-nav .nav-link {
+        margin: 10px 0;
+        font-size: 18px;
+    }
+
+    .navbar .d-flex {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .navbar .d-flex .btn {
+        width: 100%;
+        max-width: 150px;
+        margin: 5px 0;
+    }
+
+    .hero-section {
+        text-align: center;
+    }
+
+    .hero-section h1 {
+        margin-top: 20px;
+    }
+
+    .hero-section p {
+        text-align: center;
+    }
+
+    .hero-section .btn {
+        margin: 0 auto;
+        display: inline-flex;
+    }
+
+    .lead-img {
+        justify-content: center;
+        margin-top: 30px;
     }
 
     /* ================================================= */
@@ -54,65 +101,75 @@
         height: 90px;
     }
 
+    .dashboard-header {
+        height: 90px;
+        padding: 0 16px;
+    }
+
+    .logo-img {
+        height: 90px;
+    }
+
+    /* SIDEBAR MOBILE */
     .sidebar {
         position: fixed;
-        top: 0;
+        top: 0px;
         left: -260px;
         width: 260px;
         height: 100vh;
         background-color: var(--primary);
-        color: var(--text-contrast);
         z-index: 2000;
         transition: left 0.3s ease;
-        display: flex;
-        justify-content: center;
-        align-items: center;
     }
 
     .sidebar.open {
         left: 0;
-        background-color: var(--primary);
-        color: var(--text-contrast);
+    }
+
+    .dashboard-layout {
+        overflow-x: hidden;
+    }
+
+    /* Boutons burger */
+    .sidebar-toggle,
+    .sidebar-close {
+        display: block;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+    }
+
+    .menu {
+        width: 100%;
+        text-align: center;
+    }
+
+    .menu li {
+        margin-bottom: 16px;
     }
 
     .menu a {
-        color: var(--color-text-contrast);
-        font-size: 20px;
-        font-weight: 600;
-        text-decoration: none;
+        justify-content: center;
+        text-align: center;
+        font-size: 18px;
     }
 
-    .menu a:hover {
-        opacity: 0.85;
-    }
-
-    /* Sous-menus toujours visibles */
-    .submenu {
-        display: block !important;
-        margin-top: 8px;
-    }
-
-    .submenu-toggle{
-        display: none;
-    }
-
-        .sidebar-close {
+    .sidebar-close {
         position: absolute;
         top: 50%;
-        right: 16px;
+        right: 12px;
+        left: auto;
+        bottom: auto;
         transform: translateY(-50%);
-        background: none;
-        border: none;
-        cursor: pointer;
         z-index: 2100;
     }
 
-    .sidebar-close img {
-        width: 28px;
-        height: 28px;
-    }
+    /* ================= INFO CARDS ================= */
 
-    /* Info cards */
     .info-card {
         flex-direction: row !important;
         justify-content: space-between;
@@ -135,6 +192,8 @@
         height: 32px;
     }
 
+    /* ================= BOOKING CARD ================= */
+
     .booking-card {
         display: grid !important;
         grid-template-columns: 1fr !important;
@@ -148,41 +207,31 @@
     }
 
     .booking-dates {
-        display: flex;
         flex-direction: column;
         gap: 2px;
     }
 
-
     .booking-status {
-        display: flex;
         justify-content: center;
-        /* statut centré en bas */
         margin-top: 4px;
     }
 
     .reservation-status {
         height: 32px;
-        /* ⬇️ badge moins haut en mobile */
         font-size: 13px;
     }
 
-
-    /* ================================================= */
-    /*                  BOOKING LIST                    */
-    /* ================================================= */
+    /* ================= BOOKING LIST ================= */
 
     .reservation-grid {
         grid-template-columns: 1fr;
         gap: 12px;
     }
 
-    /* FORCE CHAQUE BLOC SUR SA PROPRE LIGNE */
     .reservation-grid>div {
         grid-column: 1 / -1;
     }
 
-    /* Ajustements visuels */
     .reservation-route {
         font-size: 20px;
     }
@@ -202,28 +251,7 @@
         margin-top: 6px;
     }
 
-    .reservation-toggle-switch {
-        justify-content: center;
-        width: 100%;
-    }
-
-    .toggle-container {
-        height: 56px;
-        max-width: 260px;
-    }
-
-    .toggle-labels {
-        font-size: 14px;
-    }
-
-    .toggle-icon {
-        width: 16px;
-        height: 16px;
-    }
-
-    /* ================================================= */
-    /*              BOOKING REQUEST FORM                */
-    /* ================================================= */
+    /* ================= FORMS ================= */
 
     .travel-request-form-grid {
         grid-template-columns: 1fr;
@@ -239,11 +267,6 @@
         gap: 16px;
     }
 
-    .radio-inline label {
-        font-size: 16px;
-    }
-
-    /* Formulaire plus compact */
     .field {
         margin-bottom: 20px;
     }
@@ -254,111 +277,14 @@
 
     input,
     select {
-        padding: 10px 10px;
         font-size: 14px;
+        padding: 10px;
     }
 
-    /* ================================================= */
-    /*           BOOKING RESULTS & SELECTION             */
-    /* ================================================= */
-
-    table td {
-        font-size: 16px;
-        color: #000;
-    }
-
-    table td strong,
-    table td::before {
-        font-size: 17px;
-        font-weight: 700;
-        color: var(--primary);
-    }
-
-    /* Titres sélection */
-    #selected-flights h2 {
-        font-size: 22px;
-        font-weight: 700;
-    }
-
-    #selected-flights h3 {
-        font-size: 20px;
-        font-weight: 700;
-    }
-
-    #selected-total h2 {
-        font-size: 24px;
-        font-weight: 700;
-    }
-
-
-    /* ================================================= */
-    /*              BOOKING CONFIRMATION                  */
-    /* ================================================= */
-    .card h1,
-    .card h2,
-    .card h3 {
-        font-weight: 700;
-    }
-
-    .card li strong {
-        color: var(--primary);
-        font-weight: 700;
-    }
-
-    .card li {
-        font-size: 17px;
-        color: #000;
-    }
-
-    /* ================================================= */
-    /*                BOOKING COMPANY                    */
-    /* ================================================= */
-    .booking-card-mobile {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    /* ================================================= */
-    /*                    USER                    */
-    /* ================================================= */
-    .card {
-        background: var(--bg-form);
-    }
-
-    .card-title {
-        font-family: 'Poppins', sans-serif;
-        font-size: 18px;
-        color: var(--primary);
-    }
-
-    .card a {
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-    }
-
-    .card a:hover {
-        text-decoration: underline;
-    }
-
-    /* ================================================= */
-    /*                    PROFILE                      */
-    /* ================================================= */
-
-    .profile-row {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-    }
-
-    /* ================================================= */
-    /*                  PAGINATION                     */
-    /* ================================================= */
+    /* ================= PAGINATION ================= */
 
     .pagination-controls {
         gap: 6px;
-        position: relative;
         z-index: 1;
     }
 
@@ -366,6 +292,5 @@
         height: 32px;
         font-size: 12px;
         padding: 0 10px;
-        pointer-events: auto;
     }
 }

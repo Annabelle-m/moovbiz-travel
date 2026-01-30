@@ -9,11 +9,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/booking')]
-#[IsGranted('ROLE_CONSULTANT')]
+#[Route(path: '/booking')]
+#[IsGranted(attribute: 'ROLE_CONSULTANT')]
 class BookingConfirmationController extends AbstractController
 {
-    #[Route('/{id}/confirmation', name: 'booking_confirmation', methods: ['GET'])]
+    #[Route(path: '/{id}/confirmation', name: 'booking_confirmation', methods: ['GET'])]
     public function bookingConfirmation(Booking $booking): Response
     {
         /** @var User|null $user */
@@ -23,7 +23,7 @@ class BookingConfirmationController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $isAdmin = $this->isGranted('ROLE_ADMIN');
+        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
 
         /**
          * =============================
@@ -48,7 +48,7 @@ class BookingConfirmationController extends AbstractController
 
         // Message utilisateur (uniquement pour le créateur)
         if ($booking->getUser() === $user) {
-            $this->addFlash('success', 'Votre demande de réservation est bien prise en compte.');
+            $this->addFlash(type: 'success', message: 'Votre demande de réservation est bien prise en compte.');
         }
 
         // =============================
@@ -62,7 +62,7 @@ class BookingConfirmationController extends AbstractController
             ? 'admin_dashboard'
             : 'consultant_dashboard';
 
-        return $this->render('booking/booking_confirmation.html.twig', [
+        return $this->render(view: 'booking/booking_confirmation.html.twig', parameters: [
             'layout' => $layout,
             'dashboard_route' => $dashboardRoute,
             'booking' => $booking,

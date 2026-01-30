@@ -35,6 +35,8 @@
 					validée
 				{% elseif booking.status.value == 'cancelled' %}
 					annulée
+				{% elseif booking.status.value == 'rejected' %}
+					a été refusée par votre référent
 				{% else %}
 					en attente de validation
 				{% endif %}
@@ -161,9 +163,6 @@
 
 			<div>
 				{# ===== RETOUR PAGE PRÉCÉDENTE ===== #}
-				<a href="javascript:history.back()" class="btn btn-secondary">
-					Retour
-				</a>
 				{% if is_granted('ROLE_ADMIN') %}
 
 					{# ===== BOUTONS ADMIN===== #}
@@ -202,6 +201,10 @@
 				<a href="{{ path('admin_company_bookings') }}" class="link-primary">
 					← Retour à toutes les réservations entreprise
 				</a>
+				<br>
+				<a href="{{ path('admin_pending_bookings') }}" class="link-primary">
+					← Retour aux réservations en attente
+				</a>
 			</div>
 		{% endif %}
 		<div class="mt-4">
@@ -213,7 +216,6 @@
 
 	{% block javascripts %}
 		<script src="{{ asset('js/pages/dashboard/dashboardBurger.js') }}"></script>
-		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
 	{% endblock %}
 
 {% endblock %}

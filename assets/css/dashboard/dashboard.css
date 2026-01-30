@@ -54,116 +54,68 @@
 	background: var(--bg-light);
 }
 
-/* ============================= */
-/*            SIDEBAR            */
-/* ============================= */
+/* ==================================================== */
+/*                     SIDEBAR                          */
+/* ==================================================== */
 
-.dashboard-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 16px;
-    background: #fff;
-}
-
-
-/* SIDEBAR */
 .sidebar {
-    position: fixed;
-    top: 0;
-    left: -260px;
     width: 260px;
-    height: 100vh;
-    background: #fff;
-    transition: left 0.3s ease;
+	height: auto;
+    background-color: var(--primary);
+    color: var(--text-contrast);
+    flex-shrink: 0;
 }
 
-.sidebar-nav .menu {
-	list-style: none;
-	padding: 0;
-	margin: 0;
+.sidebar-nav {
+    padding: 24px 16px;
 }
 
-.menu > li {
-	margin-bottom: 8px;
+.nav-titre {
+	opacity: 0.8;
+	font-style: italic;
+	color: var(--text-contrast)
+}
+
+.menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu li {
+    margin-bottom: 8px;
+}
+
+.menu a {
+    display: block;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    color: var(--text-contrast);
+    text-decoration: none;
+    font-weight: 600;
 	font-family: 'Nunito', sans-serif;
 }
 
-.sidebar .menu a {
-	display: flex;
-	align-items: center;
-	padding: 12px 16px;
-	border-radius: var(--radius-md);
-	color: var(--bg-light);
-	text-decoration: none;
-	font-weight: 500;
-	transition: background 0.3s ease, color 0.2s ease;
+.menu a:hover {
+    background-color: rgba(255, 255, 255, 0.15);
 }
 
-.sidebar .menu a:hover {
-	background: var(--bg-contrast);
-	color: var(--primary);
-	text-decoration: underline;
-}
-
-.menu-link {
-	width: 100%;
-}
-
-/* ===== Active link ===== */
-.menu a.active {
-	background: var(--primary);
-	color: var(--text-contrast);
-}
 
 /* ============================= */
 /*   MENU BURGER MOBILE          */
 /* ============================= */
-.sidebar-toggle {
+
+.sidebar-toggle,
+.sidebar-close {
     background: none;
     border: none;
-    padding: 0;
     cursor: pointer;
 }
 
 .menu-burger {
     width: 28px;
     height: 28px;
-    display: block;
 }
-
-/* ============================= */
-/*        SUBMENU                */
-/* ============================= */
-
-.menu-link-container {
-	width: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-}
-
-/* ===== Submenu ===== */
-.submenu {
-    display: none;
-	list-style: none;
-    padding-left: 16px;
-}
-
-/* Affichage quand ouvert */
-.menu-item.open .submenu {
-    display: block;
-}
-
-/* Bouton flèche */
-.submenu-toggle {
-    background: none;
-    border: none;
-    color: white;
-    cursor: pointer;
-    font-size: 18px;
-}
-
 
 /* ============================= */
 /*        MAIN CONTENT           */
@@ -292,11 +244,11 @@
 
 .booking-card {
 	display: grid;
-	grid-template-columns: 2fr 2fr 1fr;
+	grid-template-columns: 3fr 2fr 1fr;
 	align-items: center;
 	gap: 16px;
 	color: var(--text-contrast);
-	background: var(--primary);
+	background: var(--secondary);
 	padding: 30px;
 	border-radius: var(--radius-md);
 	box-shadow: var(--shadow-light);
@@ -306,11 +258,13 @@
 
 .booking-route {
 	font-family: 'Poppins', sans-serif;
+	font-weight: 700;
 }
 
 .booking-dates {
 	display: flex;
 	gap: 20px;
+	font-style: italic;
 }
 
 .booking-status {

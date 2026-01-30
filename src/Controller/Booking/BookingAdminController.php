@@ -62,7 +62,7 @@ class BookingAdminController extends AbstractController
     // =============================
     // AFFICHER LA PAGE D’ANNULATION
     // =============================
-    #[Route(path: '/{id}/delete', name: 'booking_delete_form', methods: ['GET'])]
+    #[Route(path: '/{id}/delete', name: 'booking_delete_form', methods: ['POST'])]
     public function deleteForm(Booking $booking): Response
     {
         if (!in_array($booking->getStatus(), [Status::PENDING, Status::APPROVED], true)) {
