@@ -25,7 +25,6 @@ class BookingPendingAdminController extends AbstractController
         }
 
         // Récupère UNIQUEMENT les réservations en attente
-        // des utilisateurs de la même société
     $bookings = $bookingRepository->findByCompanyAndStatus(
         $user->getCompany(),
         Status::PENDING

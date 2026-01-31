@@ -29,7 +29,7 @@ security:
                 path: /
 
     role_hierarchy:
-        ROLE_ADMIN: [ROLE_CONSULTANT, ROLE_TRAVELLER, ROLE_USER]
+        ROLE_ADMIN: [ROLE_CONSULTANT, ROLE_USER]
         ROLE_CONSULTANT: ROLE_USER
 
     access_control:
@@ -39,24 +39,9 @@ security:
 
         # Pages ADMIN
         - { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/user, roles: ROLE_ADMIN }
-        - { path: ^/travel, roles: ROLE_ADMIN }
-        - { path: ^/request, roles: ROLE_ADMIN }
 
         # Pages CONSULTANT
-        - { path: ^/consultant/reservation-demande, roles: [ROLE_CONSULTANT, ROLE_ADMIN] }
-
-
-        # Pages accessibles à tous les utilisateurs connectés
-        - { path: ^/dashboard, roles: [ROLE_USER] }
-        - { path: ^/profil, roles: [ROLE_USER] }
-        - { path: ^/historique, roles: [ROLE_USER] }
-        - { path: ^/budget, roles: [ROLE_USER] }
-        - { path: ^/mes-reservations, roles: [ROLE_USER] }
-        - { path: ^/vols/consultation, roles: [ROLE_USER] }
-        - { path: ^/booking, roles: [ROLE_USER] }  
-
-
+        - { path: ^/dashboard|profile|booking, roles: [ROLE_CONSULTANT] }
 
 # Configuration spécifique pour les tests
 when@test:

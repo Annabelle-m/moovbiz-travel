@@ -11,11 +11,11 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/booking')]
+#[Route(path: '/booking')]
 #[IsGranted('ROLE_CONSULTANT')]
 class BookingEmailController extends AbstractController
 {
-    #[Route('/{id}/send-emails', name: 'booking_send_emails', methods: ['GET'])]
+    #[Route(path: '/{id}/send-emails', name: 'booking_send_emails', methods: ['GET'])]
     public function sendEmails(
         Booking $booking,
         MailerInterface $mailer

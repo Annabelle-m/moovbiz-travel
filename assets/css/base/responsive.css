@@ -110,24 +110,31 @@
         height: 90px;
     }
 
+    .dashboard-layout {
+        overflow-x: hidden;
+    }
+
     /* SIDEBAR MOBILE */
-    .sidebar {
+    #sidebar {
         position: fixed;
-        top: 0px;
+        top: 0;
         left: -260px;
         width: 260px;
         height: 100vh;
         background-color: var(--primary);
         z-index: 2000;
         transition: left 0.3s ease;
+        pointer-events: none;
     }
 
-    .sidebar.open {
+    #sidebar.open {
         left: 0;
+        pointer-events: auto;
     }
 
-    .dashboard-layout {
-        overflow-x: hidden;
+    /* Sécurité : empêche tout overlay invisible */
+    body:not(.sidebar-open) #sidebar {
+        pointer-events: none;
     }
 
     /* Boutons burger */

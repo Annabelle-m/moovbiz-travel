@@ -39,7 +39,7 @@ class BookingListController extends AbstractController
             ->getResult();
 
         // ===== Réservations passées =====
-        $pastBookings = $bookingRepo->createQueryBuilder('booking')
+        $pastBookings = $bookingRepo->createQueryBuilder(alias: 'booking')
             ->where('booking.user = :user')
             ->andWhere('(booking.returnDate IS NOT NULL AND booking.returnDate < :today) OR booking.status = :passed')
             ->andWhere('booking.status = :passed')
