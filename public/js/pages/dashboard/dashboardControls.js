@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Sécurité pagination
         currentPage = Math.min(Math.max(currentPage, 1), totalPages);
 
-        /* 🔥 RÉORDONNER LE DOM SELON filteredCards */
+        /* RÉORDONNER LE DOM SELON filteredCards */
         filteredCards.forEach(card => {
             grid.appendChild(card);
         });

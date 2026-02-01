@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var totalPages = Math.max(1, Math.ceil(filteredCards.length / ITEMS_PER_PAGE)); // Sécurité pagination
 
     currentPage = Math.min(Math.max(currentPage, 1), totalPages);
-    /* 🔥 RÉORDONNER LE DOM SELON filteredCards */
+    /* RÉORDONNER LE DOM SELON filteredCards */
 
     filteredCards.forEach(function (card) {
       grid.appendChild(card);
