@@ -34,14 +34,14 @@
 
             <div class="card info-approved-booking">
                 <h2>Voyages Confirmés</h2>
-                <a href="{{ path('booking_list') }}?status=approved">
+                <a href="{{ path('booking_list', {'status': 'approved'}) }}">
                     <img src="{{ asset('images/icons/check-2.png') }}" alt="Confirmés">
                 </a>
             </div>
 
             <div class="card info-waiting-booking">
                 <h2>Voyages en Attente</h2>
-                <a href="{{ path('booking_list') }}?status=pending">
+                <a href="{{ path('booking_list', {'status': 'pending'}) }}">
                     <img src="{{ asset('images/icons/hourglass-2.png') }}" alt="En attente">
                 </a>
             </div>

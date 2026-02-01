@@ -37,6 +37,8 @@
 					annulée
 				{% elseif booking.status.value == 'rejected' %}
 					a été refusée par votre référent
+				{% elseif booking.status.value == 'passed' %}
+					passée
 				{% else %}
 					en attente de validation
 				{% endif %}

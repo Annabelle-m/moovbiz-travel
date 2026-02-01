@@ -58,7 +58,7 @@
 				<div class="sort-container">
 					<label for="sortSelect">Trier par :</label>
 					<select id="sortSelect">
-						<option value="">Date de création</option>
+						<option value="created">Date de création</option>
 						<option value="departure">Date de départ</option>
 						<option value="status">Statut</option>
 						<option value="approved">Confirmé</option>
@@ -72,8 +72,12 @@
 			{# ================= RÉSERVATIONS À VENIR ================= #}
 			<div id="upcoming-reservations" class="reservations-container mt-4">
 
+			
+
 				{% for booking in upcomingBookings %}
-					<div class="reservation-card reservation-grid" data-departure="{{ booking.departureDate|date('Y-m-d') }}" data-status="{{ booking.status.value }}">
+					<div class="reservation-card reservation-grid" data-departure="{{ booking.departureDate|date('Y-m-d') }}" data-status="{{ booking.status.value }}" data-created="{{ booking.createdAt|date('Y-m-d H:i:s') }}"
+>
+
 
 						<div class="reservation-route">
 							{{ booking.departureCity }}
@@ -125,7 +129,8 @@
 			<div id="past-reservations" class="reservations-container mt-4" style="display:none;">
 
 				{% for booking in pastBookings %}
-					<div class="reservation-card reservation-grid" data-departure="{{ booking.departureDate|date('Y-m-d') }}" data-status="{{ booking.status.value }}">
+					<div class="reservation-card reservation-grid" data-departure="{{ booking.departureDate|date('Y-m-d') }}" data-status="{{ booking.status.value }}" data-created="{{ booking.createdAt|date('Y-m-d H:i:s') }}"
+>
 
 						<div class="reservation-route">
 							{{ booking.departureCity }}

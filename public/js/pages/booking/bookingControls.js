@@ -7,14 +7,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const STATUS_ORDER = ['approved', 'pending', 'cancelled', 'rejected'];
 
     /* ==================================================
+       PARAMÈTRES URL
+    ================================================== */
+    const urlParams = new URLSearchParams(window.location.search);
+    const statusFromUrl = urlParams.get('status');
+
+    /* ==================================================
        ELEMENTS DOM
     ================================================== */
     const upcomingContainer = document.getElementById('upcoming-reservations');
     const pastContainer = document.getElementById('past-reservations');
 
-    const cards = upcomingContainer
-        ? Array.from(upcomingContainer.querySelectorAll('.reservation-card'))
-        : [];
+    if (!upcomingContainer) return;
+
+    const cards = Array.from(
+        upcomingContainer.querySelectorAll('.reservation-card')
+    );
 
     const sortSelect = document.getElementById('sortSelect');
     const prevBtn = document.querySelector('.prev-page');
@@ -24,8 +32,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const upcomingBtn = document.getElementById('upcoming-btn');
     const pastBtn = document.getElementById('past-btn');
     const toggleContainer = document.querySelector('.toggle-container');
-
-    if (!upcomingContainer) return;
 
     /* ==================================================
        MESSAGE "AUCUNE RÉSERVATION"
@@ -65,7 +71,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // 🔹 MESSAGE VIDE
         emptyMessage.style.display =
             orderedCards.length === 0 ? 'block' : 'none';
 
@@ -79,9 +84,16 @@ document.addEventListener('DOMContentLoaded', () => {
     ================================================== */
     function applyFilter(value) {
 
-        // PAR DÉFAUT : date de création (ordre backend)
+        // PAR DÉFAUT : ordre backend
         if (!value) {
             orderedCards = [...cards];
+        }
+
+        // ➕ TRI PAR DATE DE CRÉATION (PLUS RÉCENT → PLUS ANCIEN)
+        else if (value === 'created') {
+            orderedCards = [...cards].sort((a, b) =>
+                new Date(b.dataset.created) - new Date(a.dataset.created)
+            );
         }
 
         // TRI PAR DATE DE DÉPART
@@ -91,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         }
 
-        // TRI PAR STATUT (REGROUPEMENT STRICT)
+        // TRI PAR STATUT (REGROUPEMENT)
         else if (value === 'status') {
 
             const groups = {
@@ -154,15 +166,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* ==================================================
-       TRI SELECT
+       SELECT TRI
     ================================================== */
     sortSelect.addEventListener('change', e => {
         applyFilter(e.target.value);
     });
 
     /* ==================================================
-       TOGGLE GOOGLE (À VENIR / PASSÉES)
-       ⚠️ INCHANGÉ (fonctionne déjà)
+       TOGGLE À VENIR / PASSÉES
     ================================================== */
     function showUpcoming() {
         upcomingBtn.classList.add('active');
@@ -189,6 +200,13 @@ document.addEventListener('DOMContentLoaded', () => {
        INIT
     ================================================== */
     showUpcoming();
-    reorderDOM(cards);
-    render();
+
+    if (statusFromUrl && STATUS_ORDER.includes(statusFromUrl)) {
+        sortSelect.value = statusFromUrl;
+        applyFilter(statusFromUrl);
+    } else {
+        reorderDOM(cards);
+        render();
+    }
+
 });

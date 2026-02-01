@@ -25,10 +25,10 @@ class BookingPendingAdminController extends AbstractController
         }
 
         // Récupère UNIQUEMENT les réservations en attente
-    $bookings = $bookingRepository->findByCompanyAndStatus(
-        $user->getCompany(),
-        Status::PENDING
-    );
+        $bookings = $bookingRepository->findByCompanyAndStatus(
+            $user->getCompany(),
+            Status::PENDING
+        );
 
         return $this->render(view: 'booking/booking_pending_admin.html.twig', parameters: [
             'layout' => 'dashboard/admin/dashboard_layout.html.twig',

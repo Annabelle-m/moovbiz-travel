@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pageInfo = document.querySelector('.page-info');
     const sortSelect = document.getElementById('sortSelect');
     const emptyMessage = document.getElementById('no-bookings-message');
+    
 
     let currentPage = 1;
     let filteredCards = [...cards];

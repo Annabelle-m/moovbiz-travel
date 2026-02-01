@@ -15,12 +15,19 @@ document.addEventListener('DOMContentLoaded', function () {
   var ROWS_PER_PAGE = 5;
   var STATUS_ORDER = ['approved', 'pending', 'cancelled', 'rejected'];
   /* ==================================================
+     PARAMÈTRES URL
+  ================================================== */
+
+  var urlParams = new URLSearchParams(window.location.search);
+  var statusFromUrl = urlParams.get('status');
+  /* ==================================================
      ELEMENTS DOM
   ================================================== */
 
   var upcomingContainer = document.getElementById('upcoming-reservations');
   var pastContainer = document.getElementById('past-reservations');
-  var cards = upcomingContainer ? Array.from(upcomingContainer.querySelectorAll('.reservation-card')) : [];
+  if (!upcomingContainer) return;
+  var cards = Array.from(upcomingContainer.querySelectorAll('.reservation-card'));
   var sortSelect = document.getElementById('sortSelect');
   var prevBtn = document.querySelector('.prev-page');
   var nextBtn = document.querySelector('.next-page');
@@ -28,7 +35,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var upcomingBtn = document.getElementById('upcoming-btn');
   var pastBtn = document.getElementById('past-btn');
   var toggleContainer = document.querySelector('.toggle-container');
-  if (!upcomingContainer) return;
   /* ==================================================
      MESSAGE "AUCUNE RÉSERVATION"
   ================================================== */
@@ -67,8 +73,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (index >= (currentPage - 1) * ROWS_PER_PAGE && index < currentPage * ROWS_PER_PAGE) {
         card.style.display = '';
       }
-    }); // 🔹 MESSAGE VIDE
-
+    });
     emptyMessage.style.display = orderedCards.length === 0 ? 'block' : 'none';
     pageInfo.textContent = "Page ".concat(currentPage, " / ").concat(totalPages());
     prevBtn.disabled = currentPage === 1;
@@ -80,43 +85,48 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
   function applyFilter(value) {
-    // PAR DÉFAUT : date de création (ordre backend)
+    // PAR DÉFAUT : ordre backend
     if (!value) {
       orderedCards = _toConsumableArray(cards);
-    } // TRI PAR DATE DE DÉPART
-    else if (value === 'departure') {
+    } // ➕ TRI PAR DATE DE CRÉATION (PLUS RÉCENT → PLUS ANCIEN)
+    else if (value === 'created') {
         orderedCards = _toConsumableArray(cards).sort(function (a, b) {
-          return a.dataset.departure.localeCompare(b.dataset.departure);
+          return new Date(b.dataset.created) - new Date(a.dataset.created);
         });
-      } // TRI PAR STATUT (REGROUPEMENT STRICT)
-      else if (value === 'status') {
-          var groups = {
-            approved: [],
-            pending: [],
-            cancelled: [],
-            rejected: []
-          };
-          cards.forEach(function (card) {
-            var status = card.dataset.status;
+      } // TRI PAR DATE DE DÉPART
+      else if (value === 'departure') {
+          orderedCards = _toConsumableArray(cards).sort(function (a, b) {
+            return a.dataset.departure.localeCompare(b.dataset.departure);
+          });
+        } // TRI PAR STATUT (REGROUPEMENT)
+        else if (value === 'status') {
+            var groups = {
+              approved: [],
+              pending: [],
+              cancelled: [],
+              rejected: []
+            };
+            cards.forEach(function (card) {
+              var status = card.dataset.status;
 
-            if (groups[status]) {
-              groups[status].push(card);
+              if (groups[status]) {
+                groups[status].push(card);
+              }
+            });
+            Object.values(groups).forEach(function (group) {
+              group.sort(function (a, b) {
+                return a.dataset.departure.localeCompare(b.dataset.departure);
+              });
+            });
+            orderedCards = [].concat(_toConsumableArray(groups.approved), _toConsumableArray(groups.pending), _toConsumableArray(groups.cancelled), _toConsumableArray(groups.rejected));
+          } // FILTRE PAR STATUT UNIQUE
+          else if (STATUS_ORDER.includes(value)) {
+              orderedCards = cards.filter(function (card) {
+                return card.dataset.status === value;
+              }).sort(function (a, b) {
+                return a.dataset.departure.localeCompare(b.dataset.departure);
+              });
             }
-          });
-          Object.values(groups).forEach(function (group) {
-            group.sort(function (a, b) {
-              return a.dataset.departure.localeCompare(b.dataset.departure);
-            });
-          });
-          orderedCards = [].concat(_toConsumableArray(groups.approved), _toConsumableArray(groups.pending), _toConsumableArray(groups.cancelled), _toConsumableArray(groups.rejected));
-        } // FILTRE PAR STATUT UNIQUE
-        else if (STATUS_ORDER.includes(value)) {
-            orderedCards = cards.filter(function (card) {
-              return card.dataset.status === value;
-            }).sort(function (a, b) {
-              return a.dataset.departure.localeCompare(b.dataset.departure);
-            });
-          }
 
     reorderDOM(orderedCards);
     currentPage = 1;
@@ -140,15 +150,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
   /* ==================================================
-     TRI SELECT
+     SELECT TRI
   ================================================== */
 
   sortSelect.addEventListener('change', function (e) {
     applyFilter(e.target.value);
   });
   /* ==================================================
-     TOGGLE GOOGLE (À VENIR / PASSÉES)
-     ⚠️ INCHANGÉ (fonctionne déjà)
+     TOGGLE À VENIR / PASSÉES
   ================================================== */
 
   function showUpcoming() {
@@ -174,6 +183,12 @@ document.addEventListener('DOMContentLoaded', function () {
   ================================================== */
 
   showUpcoming();
-  reorderDOM(cards);
-  render();
+
+  if (statusFromUrl && STATUS_ORDER.includes(statusFromUrl)) {
+    sortSelect.value = statusFromUrl;
+    applyFilter(statusFromUrl);
+  } else {
+    reorderDOM(cards);
+    render();
+  }
 });
