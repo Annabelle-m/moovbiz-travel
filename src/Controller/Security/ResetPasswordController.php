@@ -13,7 +13,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class ResetPasswordController extends AbstractController
 {
-    #[Route('/reset-password/{token}', name: 'app_reset_password', methods: ['GET', 'POST'])]
+    #[Route(path: '/reset-password/{token}', name: 'app_reset_password', methods: ['GET', 'POST'])]
     public function resetPassword(
         string $token,
         Request $request,
@@ -30,12 +30,12 @@ final class ResetPasswordController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        if ($request->isMethod('POST')) {
+        if ($request->isMethod(method: 'POST')) {
             $plainPassword = $request->request->get('password');
 
             if (strlen($plainPassword) < 8) {
-                $this->addFlash('error', 'Le mot de passe doit contenir au moins 8 caractères.');
-                return $this->redirectToRoute('app_reset_password', [
+                $this->addFlash(type: 'error', message: 'Le mot de passe doit contenir au moins 8 caractères.');
+                return $this->redirectToRoute(route: 'app_reset_password', parameters: [
                     'token' => $token,
                 ]);
             }
@@ -52,17 +52,17 @@ final class ResetPasswordController extends AbstractController
 
             $this->addFlash(type: 'success', message: 'Votre mot de passe a été mis à jour avec succès.');
 
-            return $this->redirectToRoute('app_login');
+            return $this->redirectToRoute(route: 'app_login');
         }
 
-        return $this->render('security/reset_password.html.twig', [
+        return $this->render(view: 'security/reset_password.html.twig', parameters: [
             'token' => $token,
         ]);
     }
 
-    #[Route('/forgot-password', name: 'app_forgot_password')]
+    #[Route(path: '/forgot-password', name: 'app_forgot_password')]
     public function forgotPassword(): Response
     {
-        return $this->render('security/forgot_password.html.twig');
+        return $this->render(view: 'security/forgot_password.html.twig');
     }
 }

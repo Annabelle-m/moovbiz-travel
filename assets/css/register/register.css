@@ -1,41 +1,86 @@
 /* ============================= */
 /*        REGISTER PAGE          */
 /* ============================= */
+ 
+ .register-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #6C5BA8, #9987d3);
+        padding: 1rem;
+    }
 
-.auth-page {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;        /* centrage vertical */
-    justify-content: center;    /* centrage horizontal */
-    padding: 40px 20px;
-    background: var(--bg-light);
-}
+    .register-card {
+        background: var(--bg-form);
+        max-width: 480px;
+        width: 100%;
+        padding: 2.5rem;
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        text-align: center;
+    }
 
-.auth-card {
-    width: 100%;
-    max-width: 520px;
-    background: var(--bg-form);
-    padding: 60px;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-medium);
-}
+    .register-card h1 {
+        margin-bottom: 0.5rem;
+        font-size: 1.8rem;
+    }
 
-/* Titre */
-.auth-title {
-    text-align: center;
-    margin-bottom: 40px;
-}
+    .subtitle {
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+        font-family: 'Nunito', sans-serif;
+    }
 
-/* Bouton centré */
-.form-actions {
-    display: flex;
-    justify-content: center;
-    margin-top: 30px;
-}
+    .form-group {
+        text-align: left;
+        margin-bottom: 1.3rem;
+        font-family: 'Nunito', sans-serif;
+        color: var(--primary);
+    }
 
-/* Texte bas de formulaire */
-.auth-footer {
-    text-align: center;
-    margin-top: 30px;
-    font-size: 15px;
-}
+    label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .input {
+        width: 100%;
+        padding: 0.75rem 0.9rem;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        font-size: 0.95rem;
+    }
+
+    .input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(102,126,234,0.2);
+    }
+
+    ul {
+        padding-left: 1.2rem;
+        margin-top: 0.3rem;
+        color: #b00020;
+        font-size: 0.8rem;
+    }
+   
+    .footer-links {
+        margin-top: 2rem;
+        font-size: 0.9rem;
+    }
+
+    .footer-links p {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-family: 'Nunito', sans-serif;
+    }
+
+    .footer-links a {
+        color: var(--secondary);
+        text-decoration: none;
+        font-family: 'Nunito', sans-serif;
+    }

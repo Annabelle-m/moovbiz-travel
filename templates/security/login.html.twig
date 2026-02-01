@@ -1,8 +1,7 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}MoovBiz Travel – Connexion{% endblock %}
 
-{% block title %}MoovBiz Travel - Se connecter
-{% endblock %}
 {% block stylesheets %}
 	{{ parent() }}
 	<link rel="stylesheet" href="{{ asset('css/security/login.css') }}">
@@ -10,72 +9,84 @@
 {% endblock %}
 
 {% block body %}
-	<div class="login-page">
-		<div class="login-card">
+<div class="login-wrapper">
+    <div class="login-card">
 
-			<h1 class="login-title">Se connecter</h1>
+        <h1>Se connecter 👋</h1>
+        <p class="subtitle">
+            Ravi de vous revoir ! Connectez-vous pour continuer.
+        </p>
 
-			{% if errorMessage %}
-				<div class="alert alert-danger">
-					{{ errorMessage }}
-				</div>
-			{% endif %}
+        {% if errorMessage %}
+            <div class="alert alert-error">
+                {{ errorMessage }}
+            </div>
+        {% endif %}
 
-			{% if app.user %}
-				<div class="mb-20">
-					Vous êtes connecté en tant que
-					<strong>{{ app.user.userIdentifier }}</strong>,
-					<a href="{{ logout_path() }}">Déconnexion</a>
-				</div>
-			{% endif %}
+        {% if app.user %}
+            <div class="alert alert-info">
+                Vous êtes connecté en tant que
+                <strong>{{ app.user.userIdentifier }}</strong>.
+                <a href="{{ logout_path() }}">Se déconnecter</a>
+            </div>
+        {% endif %}
 
-			<form method="post" class="login-form">
+        <form method="post">
+            <div class="form-group">
+                <label for="inputEmail">Adresse e-mail</label>
+                <input
+                    type="email"
+                    id="inputEmail"
+                    name="email"
+                    value="{{ last_username }}"
+                    autocomplete="email"
+                    required
+                    autofocus
+                >
+            </div>
 
-				<div class="field">
-					<label class="label" for="inputEmail">Email</label>
-					<input type="email" value="{{ last_username }}" name="email" id="inputEmail" autocomplete="email" required>
-				</div>
+            <div class="form-group">
+                <label for="inputPassword">Mot de passe</label>
+                <input
+                    type="password"
+                    id="inputPassword"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
 
-				<div class="field">
-					<label class="label" for="inputPassword">Mot de passe</label>
-					<input type="password" name="password" id="inputPassword" autocomplete="current-password" required>
-				</div>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-				<input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <div class="remember-me">
+                <label>
+                    <input type="checkbox" name="_remember_me">
+                    Se souvenir de moi
+                </label>
+            </div>
 
-				<div class="remember-me">
-					<label>
-						<input type="checkbox" name="_remember_me">
-						Se souvenir de moi
-					</label>
-				</div>
+            <button type="submit" class="btn btn-primary">
+                Se connecter
+            </button>
 
+            <div class="forgot-password">
+                <a href="{{ path('app_forgot_password') }}">
+                    Mot de passe oublié ?
+                </a>
+            </div>
+        </form>
 
-				<button class="btn btn-primary login-btn" type="submit">
-					Se connecter
-				</button>
+        <div class="footer-links">
+            <p>
+                Pas encore de compte ?
+                <a href="{{ path('app_register') }}">Créer un compte</a>
+            </p>
+            <p>
+                <a href="{{ path('app_home') }}">← Retour à l’accueil</a>
+            </p>
+        </div>
 
-				<div class="forgot-password">
-					<a href="{{ path('app_forgot_password') }}">
-						Mot de passe oublié ?
-					</a>
-				</div>
-
-
-			</form><br>
-
-			<p class="auth-footer">
-				Vous n'avez pas de compte ?
-				<a href="{{ path('app_register') }}">Créez en un ici</a>
-			</p>
-			<p class="auth-footer">
-				<a href="{{ path('app_home') }}">
-					Retour à la page d'accueil
-				</a>
-			</p>
-		</div>
-
-	</div>
-
-
+    </div>
+</div>
 {% endblock %}
+

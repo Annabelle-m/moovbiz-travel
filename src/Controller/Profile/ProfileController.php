@@ -39,8 +39,8 @@ class ProfileController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager
     ): Response {
+        $isAdmin = $this->isGranted('ROLE_ADMIN');
 
-        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
         $layout = $isAdmin
             ? 'dashboard/admin/dashboard_layout.html.twig'
             : 'dashboard/consultant/dashboard_layout.html.twig';
@@ -48,20 +48,39 @@ class ProfileController extends AbstractController
         $dashboardRoute = $isAdmin
             ? 'admin_dashboard'
             : 'consultant_dashboard';
+
+        /** @var User $user */
         $user = $this->getAuthenticatedUser();
 
         if ($request->isMethod('POST')) {
+
+            // Valeurs AVANT modification
+            $oldPhone = $user->getPhone();
+            $oldAddress = $user->getAddress();
+            $oldZipCode = $user->getZipCode();
+            $oldCity = $user->getCity();
+
+            // Nouvelles valeurs
             $user
                 ->setPhone($request->request->get('phone'))
                 ->setAddress($request->request->get('address'))
                 ->setZipCode($request->request->get('zipCode'))
                 ->setCity($request->request->get('city'));
 
-            $entityManager->flush();
+            // Vérification des changements réels
+            if (
+                $oldPhone !== $user->getPhone() ||
+                $oldAddress !== $user->getAddress() ||
+                $oldZipCode !== $user->getZipCode() ||
+                $oldCity !== $user->getCity()
+            ) {
+                $entityManager->flush();
+                $this->addFlash(type: 'success', message: 'Profil a bien été mis à jour avec succès.');
+            } else {
+                $this->addFlash(type: 'info', message: 'Aucune modification détectée.');
+            }
 
-            $this->addFlash(type: 'success', message: 'Profil mis à jour avec succès.');
-
-            return $this->redirectToRoute(route: 'profile');
+            return $this->redirectToRoute('profile');
         }
 
         return $this->render(view: 'profile/profile_edit.html.twig', parameters: [
@@ -70,6 +89,7 @@ class ProfileController extends AbstractController
             'user' => $user,
         ]);
     }
+
 
     private function getAuthenticatedUser(): User
     {
