@@ -16,10 +16,11 @@ L’objectif était de concevoir une application complète, de la réflexion fon
 * Gestion des destinations de voyage
 * Interface utilisateur intuitive
 * Navigation fluide entre les différentes pages
+* Responsive
 
 ---
 
-## 🛠️ Technologies utilisées
+## Technologies utilisées
 
 * HTML / CSS
 * JavaScript
