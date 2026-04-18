@@ -46,7 +46,7 @@ L’objectif était de concevoir une application complète, de la réflexion fon
 
 ---
 
-## 🔮 Améliorations possibles
+## Améliorations possibles
 
 * Ajout d’autres fonctionnalités ( réservations trains/hotels, note de frais)
 * Ajout d'un autre role
@@ -56,7 +56,7 @@ L’objectif était de concevoir une application complète, de la réflexion fon
 
 ---
 
-## 👤 Auteur
+## Auteur
 
 Annabelle
 GitHub : https://github.com/Annabelle-m
