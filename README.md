@@ -1,26 +1,26 @@
-## Objectif
+## Objective
 
-MoovBiz Travel est une application permettant de faciliter l’organisation de voyages professionnels ou personnels, en centralisant les informations essentielles (destinations, gestion, etc.).
-
----
-
-## Contexte
-
-Ce projet a été réalisé dans le cadre de mon projet de fin d’année.
-L’objectif était de concevoir une application complète, de la réflexion fonctionnelle jusqu’à l’implémentation technique.
+MoovBiz Travel is an application designed to facilitate the organization of business or personal trips by centralizing essential information (destinations, management, etc.).
 
 ---
 
-## Fonctionnalités
+## Context
 
-* Gestion des destinations de voyage
-* Interface utilisateur intuitive
-* Navigation fluide entre les différentes pages
+This project was carried out as part of my end-of-year project.  
+The objective was to design a complete application, from functional planning to technical implementation.
+
+---
+
+## Features
+
+* Management of travel destinations
+* Intuitive user interface
+* Smooth navigation between different pages
 * Responsive
 
 ---
 
-## Technologies utilisées
+## Technologies Used
 
 * HTML / CSS
 * JavaScript
@@ -29,34 +29,34 @@ L’objectif était de concevoir une application complète, de la réflexion fon
 
 ---
 
-## Compétences développées
+## Skills Developed
 
-* Conception d’une application web
-* Structuration d’un projet
-* Développement front-end
-* Gestion des interactions utilisateur
-
----
-
-## Ce que j’ai appris
-
-* Traduire un besoin en fonctionnalités concrètes
-* Organiser un projet de développement
-* Améliorer l’expérience utilisateur
+* Design of a web application
+* Project structuring
+* Front-end development
+* Management of user interactions
 
 ---
 
-## Améliorations possibles
+## What I Learned
 
-* Ajout d’autres fonctionnalités ( réservations trains/hotels, note de frais)
-* Ajout d'un autre role
-* Intégrer un système de notifications
-* Amélioration du design responsive
-* Version mobile
+* Translating a need into concrete features
+* Organizing a development project
+* Improving user experience
 
 ---
 
-## Auteur
+## Possible Improvements
 
-Annabelle
-GitHub : https://github.com/Annabelle-m
+* Add other features (train/hotel bookings, expense reports)
+* Add another role
+* Integrate a notification system
+* Improve responsive design
+* Mobile version
+
+---
+
+## Author
+
+Annabelle  
+GitHub: https://github.com/Annabelle-m
