@@ -1,45 +1,18 @@
-{% extends 'dashboard/admin/index.html.twig' %}
+{% extends 'dashboard/admin/dashboard_layout.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
 
-{% block title %}
-	Gestion de profil – Admin
-	{{ app.user.lastname|upper }}
-	{{ app.user.firstname|capitalize}}
-{% endblock %}
+{% block title %}Collaborateurs{% endblock %}
 
 {% block dashboard_main %}
-	<h1>Les profils</h1>
-	<p>Ici vous pouvez gérer les profils.</p>
+	<h1 class="mb-page-title">Collaborateurs</h1>
+	<p class="mb-page-subtitle">Gérez les accès et attribuez un budget à chaque collaborateur</p>
 
-	{% if is_granted('ROLE_ADMIN') %}
-		<div class="dashboard-grid">
-			<div class="card">
-				<h2 class="card-title-top">Création de profil</h2>
-				<a href="" class="btn btn-primary">Créer</a>
-			</div>
-			<div class="card">
-				<h2 class="card-title-top">Mon profil</h2>
-				<a href="{{ path('profile') }}" class="btn btn-secondary">Mon profil</a>
-			</div>
-
-			<div class="card">
-				<h2 class="card-title-top">Les profils en attente</h2>
-				<a href="" class="btn btn-secondary">Profils en attente</a>
-			</div>
-			<div class="card">
-				<h2 class="card-title-top">Les profils entreprise</h2>
-				<a href="{{ path('admin_user_list') }}" class="btn btn-secondary">Profils entreprise</a>
-			</div>
-	{% endif %}
-	</div>
-
-	{# ===== LIEN RETOUR DASHBOARD ===== #}
-	<div class="mt-4">
-		<a href="{{ path('admin_dashboard') }}" class="link-primary">
-			← Retour au tableau de bord
+	<section class="mb-tiles">
+		<a class="mb-tile" href="{{ path('admin_user_list') }}">
+			<div class="mb-tile__head"><h2 class="mb-tile__title">Profils entreprise</h2><span class="mb-tile__icon">{{ ui.icon('users', 28) }}</span></div>
 		</a>
-	</div>
-
-	{% block javascripts %}
-		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-	{% endblock %}
+		<a class="mb-tile" href="{{ path('admin_user_new') }}">
+			<div class="mb-tile__head"><h2 class="mb-tile__title">Créer un profil</h2><span class="mb-tile__icon">{{ ui.icon('user-plus', 28) }}</span></div>
+		</a>
+	</section>
 {% endblock %}

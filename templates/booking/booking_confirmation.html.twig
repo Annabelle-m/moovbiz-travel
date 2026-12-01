@@ -1,223 +1,74 @@
 {% extends layout %}
+{% import 'components/ui.html.twig' as ui %}
 
-{% block title %}
-	Détail de réservation -
-	{{ app.user.lastname|upper }}
-	{{ app.user.firstname|capitalize}}
-{% endblock %}
+{% block title %}Détail de réservation – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}{% endblock %}
 
 {% block dashboard_main %}
-	{% set months = {
-    '01': 'Janvier',
-    '02': 'Février',
-    '03': 'Mars',
-    '04': 'Avril',
-    '05': 'Mai',
-    '06': 'Juin',
-    '07': 'Juillet',
-    '08': 'Août',
-    '09': 'Septembre',
-    '10': 'Octobre',
-    '11': 'Novembre',
-    '12': 'Décembre'
-} %}
+	{% set months = {'01': 'Janvier', '02': 'Février', '03': 'Mars', '04': 'Avril', '05': 'Mai', '06': 'Juin', '07': 'Juillet', '08': 'Août', '09': 'Septembre', '10': 'Octobre', '11': 'Novembre', '12': 'Décembre'} %}
+	{% set statusTitles = {
+		approved: 'validée',
+		cancelled: 'annulée',
+		rejected: 'refusée par votre référent',
+		passed: 'passée',
+		pending: 'en attente de validation'
+	} %}
 
+	<h1 class="mb-page-title">Votre réservation {{ statusTitles[booking.status.value]|default(statusTitles.pending) }}</h1>
+	<p class="mb-page-subtitle">{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}</p>
 
-	<div class="container">
+	{% include 'components/flight_ticket.html.twig' with {
+		title: 'Vol aller',
+		date: booking.departureDate|date('j') ~ ' ' ~ months[booking.departureDate|date('m')] ~ ' ' ~ booking.departureDate|date('Y'),
+		from_city: booking.departureCity, from_time: booking.departureTime|slice(-5),
+		to_city: booking.arrivalCity, to_time: booking.arrivalTime|slice(-5),
+		airline: booking.outboundAirline, flight_number: booking.outboundFlightNumber
+	} only %}
 
-		<div
-			class="card">
+	{% if booking.returnDate %}
+		{% include 'components/flight_ticket.html.twig' with {
+			title: 'Vol retour',
+			date: booking.returnDate|date('j') ~ ' ' ~ months[booking.returnDate|date('m')] ~ ' ' ~ booking.returnDate|date('Y'),
+			from_city: booking.returnCity, from_time: booking.returnTime|slice(-5),
+			to_city: booking.arrivalReturnCity, to_time: booking.arrivalReturnTime|slice(-5),
+			airline: booking.inboundAirline, flight_number: booking.inboundFlightNumber
+		} only %}
+	{% endif %}
 
-			{# ===== TITRE PRINCIPAL ===== #}
-			<h1 class="mb-3">
-				Votre réservation
-				{% if booking.status.value == 'approved' %}
-					validée
-				{% elseif booking.status.value == 'cancelled' %}
-					annulée
-				{% elseif booking.status.value == 'rejected' %}
-					a été refusée par votre référent
-				{% elseif booking.status.value == 'passed' %}
-					passée
-				{% else %}
-					en attente de validation
-				{% endif %}
-			</h1>
-
-			<hr>
-
-			{# ===== DÉTAILS DU VOYAGE ===== #}
-			<h2>Détails du voyage</h2>
-
-			{# ===== VOL ALLER ===== #}
-			<h3>Vol aller :
-				{{ booking.departureDate|date('d') }}
-				{{ months[booking.departureDate|date('m')] }}
-				{{ booking.departureDate|date('Y') }}
-			</h3>
-			<ul class="list-unstyled">
-
-				<li>
-					<strong>Départ :</strong>
-					{{ booking.departureCity }}
-					à
-					{{ booking.departureTime|slice(-5)}}
-				</li>
-
-				<li>
-					<strong>Arrivée :</strong>
-					{{ booking.arrivalCity }}
-					à
-					{{ booking.arrivalTime|slice(-5) }}
-				</li>
-
-				<li>
-					<strong>Compagnie :</strong>
-					{{ booking.outboundAirline }}
-				</li>
-
-				<li>
-					<strong>Numéro de vol :</strong>
-					{{ booking.outboundFlightNumber }}
-				</li>
-			</ul>
-
-			{# ===== VOL RETOUR ===== #}
-			{% if booking.returnDate %}
-				<hr>
-
-				<h3>Vol retour :
-					{{ booking.returnDate|date('d') }}
-					{{ months[booking.returnDate|date('m')] }}
-					{{ booking.returnDate|date('Y') }}
-				</h3>
-				<ul class="list-unstyled">
-
-					<li>
-						<strong>Départ :</strong>
-						{{ booking.returnCity }}
-						à
-						{{ booking.returnTime|slice(-5)}}
-					</li>
-					<li>
-						<strong>Arrivée :</strong>
-						{{ booking.arrivalReturnCity }}
-						à
-						{{ booking.arrivalReturnTime|slice(-5)}}
-					</li>
-					<li>
-						<strong>Compagnie :</strong>
-						{{ booking.inboundAirline }}
-					</li>
-
-					<li>
-						<strong>Numéro de vol :</strong>
-						{{ booking.inboundFlightNumber }}
-					</li>
-				</ul>
-			{% endif %}
-
-			<hr>
-
-			{# ===== INFORMATIONS COMPLÉMENTAIRES ===== #}
-			<h2>Informations complémentaires</h2>
-			<ul class="list-unstyled">
-
-				<li>
-					<strong>Classe :</strong>
-					{{ booking.travelClass }}
-				</li>
-
-				<li>
-					<strong>Montant :</strong>
-					{{ booking.amount }}
-					€
-				</li>
-
-				<li>
-					<strong>Statut :</strong>
-					{{ booking.status.getFrenchTranslation()|capitalize }}
-				</li>
-
-				<li>
-					<strong>Date de création :</strong>
-					{{ booking.createdAt|date('d/m/Y H:i') }}
-				</li>
-			</ul>
-
-			<hr>
-
-			{# ===== VOYAGEUR ===== #}
-			<h2>Voyageur</h2>
-			<ul class="list-unstyled">
-
-				<li>
-					<strong>Nom :</strong>
-					{{ booking.user.firstName }}
-					{{ booking.user.lastName }}
-				</li>
-
-				<li>
-					<strong>Email :</strong>
-					{{ booking.user.email }}
-				</li>
-			</ul>
-
-			<div>
-				{# ===== RETOUR PAGE PRÉCÉDENTE ===== #}
-				{% if is_granted('ROLE_ADMIN') %}
-
-					{# ===== BOUTONS ADMIN===== #}
-					{% if booking.status.value == 'pending' %}
-						<div class="d-flex gap-3 mt-4">
-							<form method="POST" action="{{ path('booking_approve', {id: booking.id}) }}">
-								<button class="btn btn-primary">Accepter la réservation</button>
-							</form>
-
-							<form method="POST" action="{{ path('booking_reject', {id: booking.id}) }}">
-								<button class="btn btn-secondary">Rejeter la réservation</button>
-							</form>
-						</div>
-					{% endif %}
-
-					{% if booking.status.value == 'approved' %}
-						<form method="post" action="{{ path('booking_delete_form', {'id': booking.id}) }}">
-							<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
-							<button class="btn btn-secondary">Annuler la réservation</button>
-						</form>
-					{% endif %}
-
-				{% endif %}
-
-			</div>
+	<section class="mb-panel">
+		<h2 class="mb-panel__title">Informations</h2>
+		<div class="mb-ticket-details" style="margin-top:0;padding-top:0;border:0">
+			<div><span class="mb-label">Classe</span><b>{{ booking.travelClass }}</b></div>
+			<div><span class="mb-label">Montant</span><b>{{ booking.amount }} €</b></div>
+			<div><span class="mb-label">Créée le</span><b>{{ booking.createdAt|date('d/m/Y H:i') }}</b></div>
+			<div><span class="mb-label">Voyageur</span><b>{{ booking.user.firstName }} {{ booking.user.lastName }}</b></div>
+			<div><span class="mb-label">E-mail</span><b>{{ booking.user.email }}</b></div>
 		</div>
-		{# ===== LIEN RETOUR DASHBOARD & RESERVATIONS ===== #}
 
-		<div class="mt-4">
-			<a href="{{ path('booking_list') }}" class="link-primary">
-				← Retour à mes réservations
-			</a>
-		</div>
 		{% if is_granted('ROLE_ADMIN') %}
-			<div class="mt-3">
-				<a href="{{ path('admin_company_bookings') }}" class="link-primary">
-					← Retour à toutes les réservations entreprise
-				</a>
-				<br>
-				<a href="{{ path('admin_pending_bookings') }}" class="link-primary">
-					← Retour aux réservations en attente
-				</a>
+			<div class="mb-actions">
+				{% if booking.status.value == 'pending' %}
+					<form method="POST" action="{{ path('booking_approve', {id: booking.id}) }}">
+						<button class="mb-btn">Accepter la réservation</button>
+					</form>
+					<form method="POST" action="{{ path('booking_reject', {id: booking.id}) }}">
+						<button class="mb-btn mb-btn--outline">Rejeter la réservation</button>
+					</form>
+				{% elseif booking.status.value == 'approved' %}
+					<form method="post" action="{{ path('booking_delete_form', {id: booking.id}) }}">
+						<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
+						<button class="mb-btn mb-btn--outline">Annuler la réservation</button>
+					</form>
+				{% endif %}
 			</div>
 		{% endif %}
-		<div class="mt-4">
-			<a href="{{ path(dashboard_route) }}" class="link-primary">
-				← Retour au tableau de bord
-			</a>
-		</div>
+	</section>
+
+	<div class="mb-actions" style="justify-content:flex-start">
+		<a href="{{ path('booking_list') }}" class="mb-btn mb-btn--outline">← Mes réservations</a>
+		{% if is_granted('ROLE_ADMIN') %}
+			<a href="{{ path('admin_company_bookings') }}" class="mb-btn mb-btn--outline">Réservations entreprise</a>
+			<a href="{{ path('admin_pending_bookings') }}" class="mb-btn mb-btn--outline">En attente</a>
+		{% endif %}
+		<a href="{{ path(dashboard_route) }}" class="mb-btn mb-btn--outline">Tableau de bord</a>
 	</div>
-
-	{% block javascripts %}
-		<script src="{{ asset('js/pages/dashboard/dashboardBurger.js') }}"></script>
-	{% endblock %}
-
 {% endblock %}

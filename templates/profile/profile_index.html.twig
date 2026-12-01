@@ -1,135 +1,74 @@
 {% extends layout %}
+{% import 'components/ui.html.twig' as ui %}
 
-{% block title %}
-	Mon profil –
-	{{ app.user.lastname|upper }}
-	{{ app.user.firstname|capitalize }}
-{% endblock %}
-
-{% block stylesheets %}
-	{{ parent() }}
-	<link rel="stylesheet" href="{{ asset('css/profile/delete-account.css') }}">
-	<link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
-	<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
-{% endblock %}
+{% block title %}Mon profil – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}{% endblock %}
 
 {% block dashboard_main %}
-	<h1 id="profile-title">Mon profil</h1>
+	<h1 class="mb-page-title">Mon profil</h1>
+	<p class="mb-page-subtitle">Gérez vos informations personnelles</p>
 
-	{# ===== FLASH MESSAGES ===== #}
-	{% for label, messages in app.flashes %}
-		{% for message in messages %}
-			<div class="flash-message {{ label }}">
-				{{ message }}
-			</div>
-		{% endfor %}
-	{% endfor %}
-
-	{# ===== MODE LECTURE PROFIL ===== #}
-	<div class="card profile-card" id="profile-read">
-		<div class="profile-row">
-			<div class="profile-label">Nom :</div>
-			<div class="profile-value">{{ app.user.lastName|upper }}</div>
+	<section class="mb-panel mb-panel--primary mb-profile-head">
+		{{ ui.initials(app.user) }}
+		<div>
+			<h2>{{ app.user.lastName|upper }} {{ app.user.firstName|capitalize }}</h2>
+			<p>{{ app.user.email }}</p>
+			<p style="margin-top:var(--mb-space-3)"><span class="mb-status mb-status--passed" style="min-width:0">{{ is_granted('ROLE_ADMIN') ? 'Administrateur' : 'Collaborateur' }}</span></p>
 		</div>
-		<div class="profile-row">
-			<div class="profile-label">Prénom :</div>
-			<div class="profile-value">{{ app.user.firstName|capitalize }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Date de naissance :</div>
-			<div class="profile-value">{{ app.user.birthDate|date('d/m/Y') }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Email :</div>
-			<div class="profile-value">{{ app.user.email }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Mon budget :</div>
-			<div class="profile-value">{{ app.user.budget|number_format(0, ',', ' ') }} €
-				<small class="text-muted d-block">Seul un administrateur peut modifier votre budget.</small>
-			</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Référent :</div>
-			<div class="profile-value">
-				{% if app.user.referentAdmin %}
-					{{ app.user.referentAdmin.lastName|upper }}
-					{{ app.user.referentAdmin.firstName|capitalize }}
-				{% else %}
-					Non défini
-				{% endif %}
-			</div>
-		</div>
-	</div>
-
-	<br><br>
-
-	<h1>Mes informations personnelles</h1>
-
-	<div class="card profile-card" id="profile-read-info">
-		<div class="profile-row">
-			<div class="profile-label">Téléphone :</div>
-			<div class="profile-value">{{ '0' ~ app.user.phone }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Adresse :</div>
-			<div class="profile-value">{{ app.user.address|capitalize }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Code postal :</div>
-			<div class="profile-value">{{ app.user.zipCode }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Ville :</div>
-			<div class="profile-value">{{ app.user.city|upper }}</div>
-		</div>
-	</div>
-	<div>
-
-		<a href="{{ path('profile_edit') }}" class="btn btn-primary">Modifier</a>
-	</div>
-
-	<section class="danger-zone" aria-labelledby="danger-title">
-		<h2 id="danger-title">Supprimer mon compte</h2>
-		<p>Cette action est définitive. Vos données personnelles sont effacées et vos réservations à venir sont annulées.</p>
-		<label for="delete-account-toggle" class="btn btn-outline-danger">Supprimer mon compte</label>
 	</section>
 
-	<input type="checkbox" id="delete-account-toggle" class="modal-toggle" aria-hidden="true">
-	<div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
-		<label class="account-modal__backdrop" for="delete-account-toggle"></label>
-		<div class="account-modal__box">
-			<label class="account-modal__close" for="delete-account-toggle" aria-label="Fermer">×</label>
-			<h2 id="delete-title">Supprimer votre compte ?</h2>
-			<p>Cette action est définitive et ne peut pas être annulée.</p>
-			<ul>
-				<li>Vos informations personnelles et vos préférences sont effacées.</li>
-				<li>Vos réservations à venir sont annulées.</li>
-				<li>Les justificatifs comptables peuvent être conservés le temps imposé par la loi.</li>
+	<section class="mb-panel">
+		<h2 class="mb-panel__title">Mon budget</h2>
+		<dl class="mb-defs">
+			<div><dt>Budget attribué</dt><dd>{{ app.user.budget|number_format(0, ',', ' ') }} €</dd></div>
+			<div><dt>Référent</dt><dd>{% if app.user.referentAdmin %}{{ app.user.referentAdmin.lastName|upper }} {{ app.user.referentAdmin.firstName|capitalize }}{% else %}Non défini{% endif %}</dd></div>
+		</dl>
+		<p class="mb-hint" style="margin-top:var(--mb-space-5)">Seul un administrateur peut attribuer ou modifier votre budget.</p>
+	</section>
+
+	<section class="mb-panel">
+		<div class="mb-panel__header">
+			<h2 class="mb-panel__title">Informations personnelles</h2>
+			<a href="{{ path('profile_edit') }}" class="mb-btn mb-btn--outline">Modifier</a>
+		</div>
+		<dl class="mb-defs">
+			<div><dt>Nom</dt><dd>{{ app.user.lastName|upper }}</dd></div>
+			<div><dt>Prénom</dt><dd>{{ app.user.firstName|capitalize }}</dd></div>
+			<div><dt>Date de naissance</dt><dd>{{ app.user.birthDate|date('d/m/Y') }}</dd></div>
+			<div><dt>Téléphone</dt><dd>{{ '0' ~ app.user.phone }}</dd></div>
+			<div><dt>Adresse</dt><dd>{{ app.user.address|capitalize }}</dd></div>
+			<div><dt>Code postal</dt><dd>{{ app.user.zipCode }}</dd></div>
+			<div><dt>Ville</dt><dd>{{ app.user.city|upper }}</dd></div>
+		</dl>
+	</section>
+
+	<section class="mb-panel mb-panel--danger" aria-labelledby="danger-title">
+		<h2 class="mb-panel__title" id="danger-title">Supprimer mon compte</h2>
+		<p style="margin-bottom:var(--mb-space-5)">Conformément au RGPD, vous pouvez demander l’effacement de vos données personnelles à tout moment. Cette action est définitive.</p>
+		<label for="delete-account" class="mb-btn mb-btn--danger" style="cursor:pointer">{{ ui.icon('alert') }} Supprimer mon compte</label>
+	</section>
+
+	{% embed 'components/modal.html.twig' with {id: 'delete-account', title: 'Supprimer votre compte ?', lead: 'Cette action est définitive et ne peut pas être annulée.'} %}
+		{% block body %}
+			{% import 'components/ui.html.twig' as ui %}
+			<ul class="mb-warning-list">
+				<li>{{ ui.icon('alert', 18) }} Vos informations personnelles et vos préférences sont effacées.</li>
+				<li>{{ ui.icon('alert', 18) }} Vos réservations à venir sont annulées.</li>
+				<li>{{ ui.icon('alert', 18) }} Les justificatifs comptables peuvent être conservés le temps imposé par la loi.</li>
 			</ul>
 			<form method="post" action="{{ path('profile_delete') }}">
 				<input type="hidden" name="_token" value="{{ csrf_token('delete_account') }}">
-				<label for="delete-password" class="form-label">Confirmez avec votre mot de passe</label>
-				<input type="password" id="delete-password" name="password" class="form-control" required autocomplete="current-password">
-				<div class="account-modal__actions">
-					<label for="delete-account-toggle" class="btn btn-outline-secondary">Annuler</label>
-					<button type="submit" class="btn btn-danger">Supprimer définitivement</button>
+				<div class="mb-field">
+					<label for="delete-password">Confirmez avec votre mot de passe</label>
+					<input type="password" id="delete-password" name="password" required autocomplete="current-password">
+				</div>
+				<div class="mb-actions">
+					<label for="delete-account" class="mb-btn mb-btn--outline" style="cursor:pointer">Annuler</label>
+					<button type="submit" class="mb-btn mb-btn--danger">Supprimer définitivement</button>
 				</div>
 			</form>
-		</div>
-	</div>
+		{% endblock %}
+	{% endembed %}
 
-	<div class="mt-4">
-		<a href="{{ path(dashboard_route) }}" class="link-primary">
-			← Retour au tableau de bord
-		</a>
-	</div>
-
-	{% block javascripts %}
-		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-		<script src="{{ asset('js/components/flashMessage.js') }}"></script>
-		<script src="{{ asset('js/components/profileToggle.js') }}"></script>
-		<script src="{{ asset('js/pages/dashboard/dashboardBurger.js') }}"></script>
-	{% endblock %}
-
+	<a href="{{ path(dashboard_route) }}" class="mb-btn mb-btn--outline">← Retour au tableau de bord</a>
+	<script src="{{ asset('js/components/flashMessage.js') }}"></script>
 {% endblock %}

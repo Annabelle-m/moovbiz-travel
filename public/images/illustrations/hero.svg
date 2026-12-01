@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 520" role="img" aria-label="Illustration : un avion survole des collines le long d'un itinéraire">
+<rect width="500" height="520" fill="#8472BA"/>
+<circle cx="360" cy="150" r="84" fill="#CFBCF1"/>
+<circle cx="360" cy="150" r="52" fill="#E6E0F6"/>
+<path d="M0 330C80 270 150 290 230 320S400 330 500 270V520H0Z" fill="#574890"/>
+<path d="M0 400C90 350 170 370 260 400S420 410 500 360V520H0Z" fill="#4B3D82"/>
+<path d="M0 470C100 430 200 450 290 475S440 480 500 450V520H0Z" fill="#2A2342"/>
+<path d="M40 430C120 340 200 300 270 250C330 210 380 150 440 70" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+<circle cx="40" cy="430" r="11" fill="#fff"/>
+<circle cx="440" cy="70" r="11" fill="#fff"/>
+<g transform="translate(270 250) rotate(-38)"><path d="M-34 0L34 0M0 -26L12 0L0 26L-12 0Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M-22 -4L-34 -14L-28 -14L-14 -4ZM-22 4L-34 14L-28 14L-14 4Z" fill="#fff"/></g>
+<rect x="36" y="44" width="150" height="14" rx="7" fill="#fff" opacity=".9"/>
+<rect x="36" y="70" width="96" height="14" rx="7" fill="#fff" opacity=".45"/>
+</svg>

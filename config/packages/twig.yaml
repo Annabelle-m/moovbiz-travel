@@ -1,5 +1,8 @@
 twig:
     file_name_pattern: '*.twig'
+    globals:
+        password_min_length: '%app.password_min_length%'
+        invitation_validity_hours: '%app.invitation_validity_hours%'
 
 when@test:
     twig:

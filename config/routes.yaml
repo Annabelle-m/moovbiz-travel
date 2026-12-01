@@ -1,7 +1,36 @@
-controllers:
+# One routing entry per feature: controllers are attribute-routed.
+account_controllers:
     resource:
-        path: ../src/Controller/
-        namespace: App\Controller
+        path: ../src/Account/Controller/
+        namespace: App\Account\Controller
     type: attribute
 
+booking_controllers:
+    resource:
+        path: ../src/Booking/Controller/
+        namespace: App\Booking\Controller
+    type: attribute
 
+budget_controllers:
+    resource:
+        path: ../src/Budget/Controller/
+        namespace: App\Budget\Controller
+    type: attribute
+
+dashboard_controllers:
+    resource:
+        path: ../src/Dashboard/Controller/
+        namespace: App\Dashboard\Controller
+    type: attribute
+
+home_controllers:
+    resource:
+        path: ../src/Home/Controller/
+        namespace: App\Home\Controller
+    type: attribute
+
+security_controllers:
+    resource:
+        path: ../src/Security/Controller/
+        namespace: App\Security\Controller
+    type: attribute

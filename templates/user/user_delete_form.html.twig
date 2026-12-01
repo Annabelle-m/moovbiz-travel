@@ -1,71 +1,28 @@
-{% extends 'dashboard/admin/index.html.twig' %}
+{% extends 'dashboard/admin/dashboard_layout.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
 
-{% block title %}
-	Suppression du profil
-	{{ user.lastName|upper }}
-	{{ user.firstName|capitalize }}
-{% endblock %}
-{% block stylesheets %}
-	{{ parent() }}
-	<link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
-{% endblock %}
+{% block title %}Suppression du profil{% endblock %}
 
 {% block dashboard_main %}
+	<h1 class="mb-page-title">Supprimer le profil</h1>
 
-	{% for label, messages in app.flashes %}
-		{% for message in messages %}
-			<div class="flash-message {{ label }}">
-				{{ message }}
+	<section class="mb-panel mb-panel--danger">
+		<p style="margin-bottom:var(--mb-space-5)">
+			Êtes-vous sûr de vouloir supprimer définitivement le profil de
+			<strong>{{ user.firstName }} {{ user.lastName }}</strong> ?
+		</p>
+		<ul class="mb-warning-list">
+			<li>{{ ui.icon('alert', 18) }} Ses informations personnelles sont effacées (le compte est anonymisé).</li>
+			<li>{{ ui.icon('alert', 18) }} Ses réservations à venir sont annulées.</li>
+			<li>{{ ui.icon('alert', 18) }} Les justificatifs comptables peuvent être conservés le temps imposé par la loi.</li>
+		</ul>
+		<form method="post" action="{{ path('admin_user_delete', {id: user.id}) }}">
+			<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
+			<div class="mb-actions">
+				<a href="{{ path('admin_user_show', {id: user.id}) }}" class="mb-btn mb-btn--outline">Annuler</a>
+				<button type="submit" class="mb-btn mb-btn--danger">Supprimer le profil</button>
 			</div>
-		{% endfor %}
-	{% endfor %}
-
-	<div class="container">
-		<div class="card">
-
-			<h1 class="mb-3">
-				Suppression du profil
-				{{ user.lastName|upper }}
-				{{ user.firstName|capitalize }}
-			</h1>
-
-			<p class="mb-4">
-				Êtes-vous sûr de vouloir supprimer définitivement le profil de
-				<strong>{{ user.firstName }}
-					{{ user.lastName }}</strong>
-				?
-			</p>
-			<ul class="mb-4">
-				<li>Ses informations personnelles sont effacées (le compte est anonymisé).</li>
-				<li>Ses réservations à venir sont annulées.</li>
-				<li>Les justificatifs comptables peuvent être conservés le temps imposé par la loi.</li>
-			</ul>
-
-			<form
-				method="post" action="{{ path('admin_user_delete', { id: user.id }) }}">
-
-				{# ================= CSRF ================= #}
-				<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
-
-				<div class="d-flex gap-3 mt-4">
-
-					<button type="submit" class="btn btn-danger">
-						Supprimer le profil
-					</button>
-
-					<a href="{{ path('admin_user_show', { id: user.id }) }}" class="btn btn-secondary">
-						Annuler
-					</a>
-
-				</div>
-			</form>
-
-		</div>
-	</div>
-{% endblock %}
-
-{% block javascripts %}
-	{{ parent() }}
-	<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-    <script src="{{ asset('js/components/flashMessage.js') }}"></script>
+		</form>
+	</section>
+	<script src="{{ asset('js/components/flashMessage.js') }}"></script>
 {% endblock %}

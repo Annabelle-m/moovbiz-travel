@@ -1,29 +1,10 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-</head>
-<body style="font-family: Arial, sans-serif; line-height: 1.5;">
-    <h2>Bienvenue {{ user.firstName }} {{ user.lastName }}</h2>
-
-    <p>
-        Un administrateur vous invite à rejoindre MoovBiz Travel.
-    </p>
-
-    <p style="margin:24px 0;text-align:center">
-        <a href="{{ resetUrl }}" style="display:inline-block;background:#6C5BA8;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:999px">
-            Définir mon mot de passe
-        </a>
-    </p>
-
-    <p>
-        Ce lien est valable 48 heures. Votre mot de passe doit contenir au moins 12 caractères,
-        dont une minuscule, une majuscule, un chiffre et un caractère spécial.
-    </p>
-
-    <p>
-        À bientôt,<br>
-        L’équipe MoovBiz Travel
-    </p>
-</body>
-</html>
+{% extends 'emails/_layout.html.twig' %}
+{% block heading %}Bienvenue {{ user.firstName }} {{ user.lastName }}{% endblock %}
+{% block content %}
+	<p>Un administrateur vous invite à rejoindre MoovBiz Travel.</p>
+	<p style="margin:24px 0;text-align:center">
+		<a href="{{ resetUrl }}" style="display:inline-block;background:#6C5BA8;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:999px">Définir mon mot de passe</a>
+	</p>
+	<p>Ce lien est valable {{ invitation_validity_hours }} heures. Votre mot de passe doit contenir au moins {{ password_min_length }} caractères, dont une minuscule, une majuscule, un chiffre et un caractère spécial.</p>
+	<p>À bientôt,<br>L’équipe MoovBiz Travel</p>
+{% endblock %}

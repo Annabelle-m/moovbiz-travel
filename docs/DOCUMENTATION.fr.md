@@ -134,20 +134,21 @@ Une couche API sans état (jeton d'accès de courte durée + refresh token rotat
 ## 6. Structure du projet
 
 ```
-src/
-  Controller/        Contrôleurs Admin, Booking, Dashboard, Profile, Security
-  Entity/            User, Company, Booking, Budget
-  Enum/              Statut des réservations
-  Form/              Formulaires d'inscription et de profil
-  Security/          Authenticator, PasswordPolicy
-  Service/           AccountDeletionService, BookingApprovalPolicy, FlightSimulation
-  Validator/         Contrainte StrongPassword
+src/<Feature>/       Account, Booking, Budget, Dashboard, Home, Security, Shared
+  Controller/        HTTP uniquement : lit la requête, appelle un service, affiche
+  Service/           Règles métier et cas d'usage
+  Repository/        Requêtes Doctrine
+  Entity/ Enum/ Exception/ Form/ Validator/
+src/Shared/Constant/ Role, FlashType, CsrfToken, Routes, Limit, Template (plus de magic strings ni de magic numbers)
 migrations/          Migrations Doctrine (MySQL)
-templates/           Templates Twig
-assets/css/          Feuilles de style (assets/css/base/refonte.css = couche de design)
-public/js/           Scripts des pages
+templates/           Twig : layout/ (shell applicatif, public), components/ (macros ui, modale, listes)
+assets/css/base/     variables.css (tous les tokens de design) et globals.css (composants mb-*)
+assets/css/home/     Styles de la page d'accueil
+public/js/           Petits scripts pilotés par des attributs data
 tests/               Tests PHPUnit
 ```
+
+Flux : Controller -> Service -> Repository. Couleurs, polices, tailles et espacements ne vivent que dans `variables.css` : modifier un token restyle toute l'application. Mise en page mobile-first (mobile < 768px, tablette 768-1023px, desktop >= 1024px) sur Bootstrap 5.
 
 ---
 

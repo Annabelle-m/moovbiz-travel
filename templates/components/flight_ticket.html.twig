@@ -1,0 +1,21 @@
+{#
+  One flight leg shown as a ticket. Params: title, date, from_city, from_time, to_city, to_time, airline, flight_number
+#}
+<article class="mb-panel mb-panel--primary" style="padding:var(--mb-space-8)">
+	<p class="mb-label" style="color:rgba(255,255,255,.75)">{{ title }} · {{ date }}</p>
+	<div class="mb-ticket">
+		<div>
+			<p class="mb-ticket__city">{{ from_time }}</p>
+			<p>{{ from_city }}</p>
+		</div>
+		<div class="mb-ticket__route" style="color:#fff"><hr></div>
+		<div class="mb-ticket__end">
+			<p class="mb-ticket__city">{{ to_time }}</p>
+			<p>{{ to_city }}</p>
+		</div>
+	</div>
+	<div class="mb-ticket-details" style="border-color:rgba(255,255,255,.3)">
+		<div><span class="mb-label" style="color:rgba(255,255,255,.75)">Compagnie</span><b>{{ airline }}</b></div>
+		<div><span class="mb-label" style="color:rgba(255,255,255,.75)">Vol</span><b>{{ flight_number }}</b></div>
+	</div>
+</article>

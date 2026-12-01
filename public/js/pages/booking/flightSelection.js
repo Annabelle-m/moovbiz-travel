@@ -1,6 +1,7 @@
-console.log('flightSelection.js chargé');
-
 document.addEventListener('DOMContentLoaded', () => {
+
+    // CSS class applied to a flight button once chosen / unavailable (see globals.css)
+    const CLASS_SELECTED = 'mb-btn--outline';
 
     /* ==========================
        ÉLÉMENTS DOM
@@ -11,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const selectedOutbound = document.getElementById('selected-outbound');
     const selectedInbound = document.getElementById('selected-inbound');
 
-    const inboundCard = document.querySelector('[data-type="inbound"]')?.closest('.card');
+    const inboundCard = document.querySelector('[data-type="inbound"]')?.closest('[data-flight-section]');
 
     const amountInput = document.getElementById('amount');
     const confirmButton = document.querySelector('#booking-form button[type="submit"]');
@@ -62,8 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (parseInt(row.dataset.seats, 10) === 0) return;
 
             btn.disabled = false;
-            btn.classList.remove('btn-secondary');
-            btn.classList.add('btn-primary');
+            btn.classList.remove(CLASS_SELECTED);
         });
     };
 
@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p><strong>Classe :</strong> ${travelClass}</p>
                     <p><strong>Prix :</strong> ${priceText}</p>
                     <div class="text-center mt-3">
-                        <button class="btn btn-secondary btn-sm remove-outbound">
+                        <button class="mb-btn mb-btn--outline mb-btn--sm remove-outbound">
                             Supprimer ce vol
                         </button>
                     </div>
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p><strong>Classe :</strong> ${travelClass}</p>
                     <p><strong>Prix :</strong> ${priceText}</p>
                     <div class="text-center mt-3">
-                        <button class="btn btn-secondary btn-sm remove-inbound">
+                        <button class="mb-btn mb-btn--outline mb-btn--sm remove-inbound">
                             Supprimer ce vol
                         </button>
                     </div>
@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             resetButtons(type);
             button.disabled = true;
-            button.classList.replace('btn-primary', 'btn-secondary');
+            button.classList.add(CLASS_SELECTED);
 
             selectedFlightsContainer.style.display = 'block';
             updateTotal();

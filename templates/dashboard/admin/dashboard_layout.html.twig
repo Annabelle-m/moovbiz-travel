@@ -1,110 +1,19 @@
-{% extends 'base.html.twig' %}
+{% extends 'layout/app_shell.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+{% set home_route = 'admin_dashboard' %}
+{% set current_route = app.request.attributes.get('_route') %}
 
-{% block title %}
-	Tableau de bord Admin –
-	{{ app.user.lastname|upper }}
-	{{ app.user.firstname|capitalize }}
-{% endblock %}
+{% block title %}Tableau de bord admin – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}{% endblock %}
 
-{% block stylesheets %}
-	{{ parent() }}
-	<link rel="stylesheet" href="{{ asset('css/dashboard/dashboard.css') }}">
-	<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
-	<link rel="stylesheet" href="{{ asset('css/base/responsive.css') }}">
-{% endblock %}
-
-
-{% block body %}
-	<div
-		class="dashboard-container">
-
-		{# ================= HEADER ================= #}
-		<header class="dashboard-header d-flex align-items-center justify-content-between px-3">
-			<div class="d-flex align-items-center gap-3">
-				<a href="{{ path('admin_dashboard') }}">
-					<img src="{{ asset('images/logos/moovbiz-logo-sf.png') }}" class="logo-img" alt="Logo">
-				</a>
-			</div>
-
-			<a href="{{ path('profile') }}" class="user-avatar">
-				<img src="{{ asset('images/icons/user.png') }}" alt="Profil utilisateur">
-			</a>
-		</header>
-
-		{# ================= LAYOUT ================= #}
-		<div
-			class="dashboard-layout d-flex">
-			<!-- BOUTON MENU MOBILE -->
-			<button class="sidebar-toggle d-md-none" id="sidebarOpen">
-				<img src="{{ asset('images/icons/right-arrow.png') }}" alt="Menu fleche droit" class="menu-burger">
-			</button>
-			{# ============== SIDEBAR ================= #}
-			<aside class="sidebar" id="sidebar">
-				<nav class="sidebar-nav">
-					<ul class="menu">
-						<li>
-							<a href="{{ path('admin_dashboard') }}">Tableau de bord</a>
-						</li>
-						<hr>
-						<li class="nav-titre">>Gestion des voyages</li>
-						<li>
-							<a href="{{ path('new_booking_request')}}">Réserver</a>
-						</li>
-						<li>
-							<a href="{{ path('booking_list') }}">Mes réservations</a>
-						</li>
-						<li>
-							<a href="{{ path('admin_pending_bookings')}}">Réservations en attente</a>
-						</li>
-						<li>
-							<a href="{{ path('admin_company_bookings')}}">Réservations entreprise</a>
-						</li>
-						<hr>
-						<li class="nav-titre">>Gestion des profils</li>
-
-						<li>
-							<a href="{{ path('admin_user_new') }}">Création de profil</a>
-						</li>
-						<li>
-							<a href="{{ path('profile') }}">Mon profil</a>
-						</li>
-						<li>
-							<a href="{{ path('admin_user_list', { filter: 'inactive' }) }}">Profils en attente</a>
-						</li>
-						<li>
-							<a href="{{ path('admin_user_list')}}">Profils entreprise</a>
-						</li>
-						<hr>
-
-						<li>
-							<a href="{{ path('admin_budget') }}">Budget</a>
-						</li>
-						<hr>
-						<li>
-							<a href="{{ path('app_logout') }}">Déconnexion</a>
-						</li>
-					</ul>
-				</nav>
-				<!-- Bouton fermer mobile -->
-				<button class="sidebar-close d-md-none" id="sidebarClose">
-					<img src="{{ asset('images/icons/left-arrow.png') }}" alt="Fermer menu" class="menu-burger">
-				</button>
-			</aside>
-
-			{# ============== MAIN CONTENT ================= #}
-			<main class="main-content container-fluid">
-				<div class="row">
-					<div class="col-12">
-						{% block dashboard_main %}{% endblock %}
-					</div>
-				</div>
-			</main>
-
-		</div>
-	</div>
-
-	{% block javascripts %}
-		<script src="{{ asset('js/pages/dashboard/dashboardBurger.js') }}"></script>
-	{% endblock %}
-
+{% block navigation %}
+	{{ ui.nav_link(path('admin_dashboard'), 'Tableau de bord', 'dashboard', current_route == 'admin_dashboard') }}
+	{{ ui.nav_link(path('new_booking_request'), 'Réserver', 'plane', current_route == 'new_booking_request') }}
+	{{ ui.nav_link(path('booking_list'), 'Mes réservations', 'list', current_route == 'booking_list') }}
+	{{ ui.nav_link(path('admin_pending_bookings'), 'Réservations en attente', 'clock', current_route == 'admin_pending_bookings') }}
+	{{ ui.nav_link(path('admin_company_bookings'), 'Réservations entreprise', 'building', current_route == 'admin_company_bookings') }}
+	{{ ui.nav_link(path('admin_user_new'), 'Création de profil', 'user-plus', current_route == 'admin_user_new') }}
+	{{ ui.nav_link(path('profile'), 'Mon profil', 'user', current_route == 'profile') }}
+	{{ ui.nav_link(path('admin_user_list'), 'Collaborateurs', 'users', current_route starts with 'admin_user_' and current_route != 'admin_user_new') }}
+	{{ ui.nav_link(path('admin_budget'), 'Budget', 'wallet', current_route == 'admin_budget') }}
+	{{ ui.nav_link(path('app_logout'), 'Déconnexion', 'logout') }}
 {% endblock %}

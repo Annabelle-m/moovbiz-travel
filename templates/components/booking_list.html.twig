@@ -1,0 +1,52 @@
+{#
+  Sortable, paginated list of bookings (used by both dashboards).
+  Params: bookings (Booking[]), per_page (int, default 5), show_sort (bool)
+  Behaviour: public/js/components/bookingList.js (reads the data-* attributes below).
+#}
+{% import 'components/ui.html.twig' as ui %}
+{% set months = {'01': 'Janv.', '02': 'Fév.', '03': 'Mars', '04': 'Avr.', '05': 'Mai', '06': 'Juin', '07': 'Juil.', '08': 'Août', '09': 'Sept.', '10': 'Oct.', '11': 'Nov.', '12': 'Déc.'} %}
+
+<div data-booking-list data-per-page="{{ per_page|default(5) }}">
+	{% if show_sort|default(true) %}
+		<div class="mb-panel__header">
+			{% if list_title|default('Réservations à venir') %}<h2 class="mb-panel__title">{{ list_title|default('Réservations à venir') }}</h2>{% endif %}
+			<div class="mb-sort">
+				<label for="mb-sort-{{ list_id|default('main') }}">Trier par :</label>
+				<select id="mb-sort-{{ list_id|default('main') }}" data-booking-sort>
+					<option value="departure">Date de départ</option>
+					<option value="approved">Confirmé</option>
+					<option value="pending">En attente</option>
+					<option value="cancelled">Annulé</option>
+					<option value="rejected">Refusé</option>
+					<option value="created">Date de création</option>
+				</select>
+			</div>
+		</div>
+	{% endif %}
+
+	<div data-booking-items>
+		{% for booking in bookings %}
+			<a class="mb-row-card" href="{{ path('booking_confirmation', {id: booking.id}) }}"
+			   data-booking-item
+			   data-departure="{{ booking.departureDate|date('Y-m-d') }}"
+			   data-created="{{ booking.createdAt|date('Y-m-d H:i:s') }}"
+			   data-status="{{ booking.status.value }}">
+				<h3 class="mb-row-card__title">{{ booking.departureCity }} → {{ booking.returnCity }}</h3>
+				<span class="mb-row-card__meta">
+					{{ booking.departureDate|date('j') }} {{ months[booking.departureDate|date('m')] }} {{ booking.departureDate|date('Y') }}
+					&nbsp;·&nbsp;
+					{{ booking.returnDate|date('j') }} {{ months[booking.returnDate|date('m')] }} {{ booking.returnDate|date('Y') }}
+				</span>
+				{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}
+			</a>
+		{% endfor %}
+	</div>
+
+	<p class="mb-empty" data-booking-empty{{ bookings is empty ? '' : ' hidden' }}>Aucune réservation à afficher.</p>
+
+	<div class="mb-pager" data-booking-pager{{ bookings is empty ? ' hidden' : '' }}>
+		<button type="button" class="mb-btn" data-booking-prev disabled>Précédent</button>
+		<span data-booking-page>Page 1 / 1</span>
+		<button type="button" class="mb-btn" data-booking-next>Suivant</button>
+	</div>
+</div>

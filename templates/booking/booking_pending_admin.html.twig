@@ -1,168 +1,21 @@
 {% extends layout %}
 
-{% block title %}Réservations en attente
-{% endblock %}
+{% block title %}Réservations en attente{% endblock %}
 
 {% block dashboard_main %}
-	<div class="container">
+	<h1 class="mb-page-title">Réservations en attente</h1>
+	<p class="mb-page-subtitle">{{ app.user.company.nameCompany }}</p>
 
-		<h1 class="mb-4">
-			Réservations en attente –
-			{{ app.user.company.nameCompany }}
-		</h1>
+	<section class="mb-panel">
+		{% include 'components/admin_booking_list.html.twig' with {
+			bookings: bookings,
+			sort_options: {pending: 'En attente', referent: 'Mes collaborateurs'},
+			default_selected: true,
+			empty_text: 'Aucune réservation en attente.',
+			show_cancel: false
+		} only %}
+	</section>
 
-		<div
-			class="card">
-
-			{# ================= FILTRES ================= #}
-			<div class="row g-3 mb-4">
-
-				<div class="col-12 col-md-4">
-					<input type="text" id="collaboratorFilter" class="form-control" placeholder="Filtrer par collaborateur">
-				</div>
-
-				<div
-					class="col-12 col-md-4">
-					{# ⚠️ pending sélectionné par défaut #}
-					<select id="adminSortSelect" class="form-select">
-						<option value="pending" selected>En attente</option>
-						<option value="referent">Mes collaborateurs</option>
-					</select>
-				</div>
-
-			</div>
-
-			{% if bookings is empty %}
-				<p>Aucune réservation en attente.</p>
-			{% else %}
-
-				{# ================= CONTENEUR JS ================= #}
-				<div
-					id="admin-bookings">
-
-					{# ================= DESKTOP : TABLE ================= #}
-					<div class="d-none d-md-block">
-						<table class="table">
-							<thead>
-								<tr>
-									<th>Collaborateur</th>
-									<th>Trajet</th>
-									<th>Dates</th>
-									<th>Statut</th>
-									<th></th>
-								</tr>
-							</thead>
-							<tbody>
-								{% for booking in bookings %}
-									<tr class="booking-item" data-status="{{ booking.status.value }}" data-user="{{ booking.user.firstName|lower }} {{ booking.user.lastName|lower }}" data-is-referent="{{ booking.user.referentAdmin and booking.user.referentAdmin.id == app.user.id ? '1' : '0' }}">
-
-										<td>
-											{{ booking.user.firstName }}
-											{{ booking.user.lastName }}
-										</td>
-
-										<td>
-											{{ booking.departureCity }}
-											→
-											{{ booking.arrivalCity }}
-										</td>
-
-										<td>
-											{{ booking.departureDate|date('d/m/Y') }}
-											{% if booking.returnDate %}
-												→
-												{{ booking.returnDate|date('d/m/Y') }}
-											{% endif %}
-										</td>
-
-										<td>
-											<span class="reservation-status {{ booking.status.value }}">
-												{{ booking.status.getFrenchTranslation() }}
-											</span>
-										</td>
-
-										<td>
-											<a href="{{ path('booking_confirmation', { id: booking.id }) }}" class="link-primary">
-												Voir
-											</a>
-										</td>
-									</tr>
-								{% endfor %}
-							</tbody>
-						</table>
-					</div>
-
-					{# ================= MOBILE : CARTES ================= #}
-					<div class="d-block d-md-none">
-						<div class="row g-3">
-							{% for booking in bookings %}
-								<div class="col-12">
-									<div class="card booking-item" data-status="{{ booking.status.value }}" data-user="{{ booking.user.firstName|lower }} {{ booking.user.lastName|lower }}" data-is-referent="{{ booking.user.referentAdmin and booking.user.referentAdmin.id == app.user.id ? '1' : '0' }}">
-
-										<p class="fw-bold mb-1">
-											{{ booking.user.firstName }}
-											{{ booking.user.lastName }}
-										</p>
-
-										<p class="mb-1">
-											{{ booking.departureCity }}
-											→
-											{{ booking.arrivalCity }}
-										</p>
-
-										<p class="mb-2">
-											{{ booking.departureDate|date('d/m/Y') }}
-											{% if booking.returnDate %}
-												→
-												{{ booking.returnDate|date('d/m/Y') }}
-											{% endif %}
-										</p>
-
-										<div class="mb-3">
-											<span class="reservation-status {{ booking.status.value }}">
-												{{ booking.status.getFrenchTranslation() }}
-											</span>
-										</div>
-
-										<a href="{{ path('booking_confirmation', { id: booking.id }) }}" class="link-primary">
-											Voir le détail
-										</a>
-									</div>
-								</div>
-							{% endfor %}
-						</div>
-					</div>
-
-				</div>
-
-				{# ================= PAGINATION ================= #}
-				<div class="pagination-controls mt-4 text-center">
-					<button id="prevPage" class="btn btn-secondary">Précédent</button>
-					<span id="pageInfo" class="mx-3"></span>
-					<button id="nextPage" class="btn btn-secondary">Suivant</button>
-				</div>
-
-			{% endif %}
-		</div>
-
-		{# ===== RETOUR LISTE ENTREPRISE ===== #}
-		<div class="mt-4">
-			<a href="{{ path('admin_company_bookings') }}" class="link-primary">
-				← Retour à toutes les réservations entreprise
-			</a>
-		</div>
-		<div class="mt-4">
-			<a href="{{ path('admin_dashboard') }}" class="link-primary">
-				← Retour au tableau de bord
-			</a>
-		</div>
-
-	</div>
-
-{% block javascripts %}
-	<script src="{{ asset('js/pages/dashboard/dashboardBurger.js') }}"></script><script src="{{ asset('js/pages/dashboard/dashboardBurger.js') }}"></script>
-	<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-    <script src="{{ asset('js/pages/booking/bookingAdminControls.js') }}"></script>
-{% endblock %}
-	
+	<a href="{{ path('admin_dashboard') }}" class="mb-btn mb-btn--outline">← Retour au tableau de bord</a>
+	<script src="{{ asset('js/pages/booking/bookingAdminControls.js') }}"></script>
 {% endblock %}

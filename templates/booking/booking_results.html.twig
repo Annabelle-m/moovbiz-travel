@@ -1,16 +1,10 @@
 {% extends layout %}
 
-{% block title %}Résultats de recherche
-{% endblock %}
-
-{% block stylesheets %}
-	{{ parent() }}
-	<link rel="stylesheet" href="{{ asset('css/booking/booking-request.css') }}">
-{% endblock %}
+{% block title %}Résultats de recherche{% endblock %}
 
 {% block dashboard_main %}
 
-	{# ===================== MOIS ===================== #}
+{# ===================== MOIS ===================== #}
 	{% set months = {
     '01': 'Janvier', '02': 'Février', '03': 'Mars', '04': 'Avril',
     '05': 'Mai', '06': 'Juin', '07': 'Juillet', '08': 'Août',
@@ -32,62 +26,74 @@
     %}
 	{% endif %}
 
-	<div class="container">
+	<h1 class="mb-page-title">Résultats de recherche</h1>
 
-		<h1>Résultats de recherche</h1>
+	<section class="mb-summary">
+		<span>De <strong>{{ search.departureCity|upper }}</strong> à <strong>{{ search.arrivalCity|upper }}</strong></span>
+		<span>du <strong>{{ outboundDateFormatted }}</strong>{% if search.returnDate %} au <strong>{{ inboundDateFormatted }}</strong>{% endif %}</span>
+		<span>en classe <strong>{{ search.travelClass|capitalize }}</strong></span>
+	</section>
 
-		<p>
-			De
-			<strong>{{ search.departureCity|upper }}</strong>
-			à
-			<strong>{{ search.arrivalCity|upper }}</strong>,
-				        du
-			<strong>{{ outboundDateFormatted }}</strong>
-			{% if search.returnDate %}
-				au
-				<strong>{{ inboundDateFormatted }}</strong>
-			{% endif %}
-			en classe
-			<strong>{{ search.travelClass|capitalize }}</strong>
-		</p>
+	{# JS variables (see public/js/pages/booking/flightSelection.js) #}
+	<script>
+		window.OUTBOUND_DATE_LABEL = "{{ outboundDateFormatted }}";{% if search.returnDate %}
+		window.INBOUND_DATE_LABEL = "{{ inboundDateFormatted }}";{% endif %}
+	</script>
 
-		{# ===================== VARIABLES POUR JS ===================== #}
-		<script>
-			window.OUTBOUND_DATE_LABEL = "{{ outboundDateFormatted }}";{% if search.returnDate %}
-window.INBOUND_DATE_LABEL = "{{ inboundDateFormatted }}";{% endif %}
-		</script>
-
-		{# ===================== ALLER ===================== #}
-		<div class="card">
-			<h2>ALLER</h2>
-
-			{% if outbounds is empty %}
-				<p>Aucun vol aller trouvé.</p>
-			{% else %}
-				<div class="table-responsive">
-					<table class="table">
+	<section class="mb-panel" data-flight-section>
+		<h2 class="mb-panel__title">ALLER</h2>
+		{% if outbounds is empty %}
+			<p class="mb-empty">Aucun vol aller trouvé.</p>
+		{% else %}
+			<div class="mb-table-wrap">
+					<table class="mb-table">
 						<thead>
-							<tr>
-								<th>Compagnie</th>
-								<th>Vol</th>
-								<th>Départ</th>
-								<th>Arrivée</th>
-								<th>Classe</th>
-								<th>Prix</th>
-								<th></th>
-							</tr>
+							<tr><th>Compagnie</th><th>Vol</th><th>Départ</th><th>Arrivée</th><th>Classe</th><th>Prix</th><th></th></tr>
 						</thead>
 						<tbody>
 							{% for flight in outbounds %}
 								<tr data-type="outbound" data-seats="{{ flight.seatsAvailable }}">
 									<td>{{ flight.outboundAirline }}</td>
 									<td>{{ flight.outboundFlightNumber }}</td>
-									<td>{{ search.departureCity }}<br>{{ flight.departureTime }}</td>
-									<td>{{ search.arrivalCity }}<br>{{ flight.arrivalTime }}</td>
+									<td><span class="mb-table__city">{{ search.departureCity }}</span><span class="mb-table__time">{{ flight.departureTime }}</span></td>
+									<td><span class="mb-table__city">{{ search.arrivalCity }}</span><span class="mb-table__time">{{ flight.arrivalTime }}</span></td>
 									<td>{{ flight.travelClass }}</td>
-									<td>{{ flight.amount }}</td>
+									<td><span class="mb-table__time">{{ flight.amount }}</span></td>
 									<td>
-										<button type="button" class="btn select-flight {{ flight.seatsAvailable == 0 ? 'btn-secondary' : 'btn-primary' }} w-100" {% if flight.seatsAvailable == 0 %} disabled {% endif %}>
+										<button type="button" class="mb-btn mb-btn--block select-flight{{ flight.seatsAvailable == 0 ? ' mb-btn--outline' : '' }}"{% if flight.seatsAvailable == 0 %} disabled{% endif %}>
+											{{ flight.seatsAvailable == 0 ? 'COMPLET' : 'Sélectionner' }}
+										</button>
+									</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+		{% endif %}
+	</section>
+
+	{% if search.returnDate %}
+		<section class="mb-panel" data-flight-section>
+			<h2 class="mb-panel__title">RETOUR</h2>
+			{% if inbounds is empty %}
+				<p class="mb-empty">Aucun vol retour trouvé.</p>
+			{% else %}
+				<div class="mb-table-wrap">
+					<table class="mb-table">
+						<thead>
+							<tr><th>Compagnie</th><th>Vol</th><th>Départ</th><th>Arrivée</th><th>Classe</th><th>Prix</th><th></th></tr>
+						</thead>
+						<tbody>
+							{% for flight in inbounds %}
+								<tr data-type="inbound" data-seats="{{ flight.seatsAvailable }}">
+									<td>{{ flight.inboundAirline }}</td>
+									<td>{{ flight.inboundFlightNumber }}</td>
+									<td><span class="mb-table__city">{{ search.arrivalCity }}</span><span class="mb-table__time">{{ flight.returnTime }}</span></td>
+									<td><span class="mb-table__city">{{ search.departureCity }}</span><span class="mb-table__time">{{ flight.arrivalReturnTime }}</span></td>
+									<td>{{ flight.travelClass }}</td>
+									<td><span class="mb-table__time">{{ flight.amount }}</span></td>
+									<td>
+										<button type="button" class="mb-btn mb-btn--block select-flight{{ flight.seatsAvailable == 0 ? ' mb-btn--outline' : '' }}"{% if flight.seatsAvailable == 0 %} disabled{% endif %}>
 											{{ flight.seatsAvailable == 0 ? 'COMPLET' : 'Sélectionner' }}
 										</button>
 									</td>
@@ -97,87 +103,22 @@ window.INBOUND_DATE_LABEL = "{{ inboundDateFormatted }}";{% endif %}
 					</table>
 				</div>
 			{% endif %}
+		</section>
+	{% endif %}
+
+	<section class="mb-panel" id="selected-flights">
+		<h2 class="mb-panel__title">Votre sélection</h2>
+		<div class="mb-selection">
+			<div id="selected-outbound"><h3>Vol aller</h3><p>Aucun vol sélectionné</p></div>
+			{% if search.returnDate %}
+				<div id="selected-inbound"><h3>Vol retour</h3><p>Aucun vol sélectionné</p></div>
+			{% endif %}
 		</div>
 
-		{# ===================== RETOUR ===================== #}
-		{% if search.returnDate %}
-			<div class="card mt-4">
-				<h2>RETOUR</h2>
+		<div id="selected-total" class="mb-total"><h2>Total : —</h2></div>
 
-				{% if inbounds is empty %}
-					<p>Aucun vol retour trouvé.</p>
-				{% else %}
-					<div class="table-responsive">
-						<table class="table">
-							<thead>
-								<tr>
-									<th>Compagnie</th>
-									<th>Vol</th>
-									<th>Départ</th>
-									<th>Arrivée</th>
-									<th>Classe</th>
-									<th>Prix</th>
-									<th></th>
-								</tr>
-							</thead>
-							<tbody>
-								{% for flight in inbounds %}
-									<tr data-type="inbound" data-seats="{{ flight.seatsAvailable }}">
-										<td>{{ flight.inboundAirline }}</td>
-										<td>{{ flight.inboundFlightNumber }}</td>
-										<td>{{ search.arrivalCity }}<br>{{ flight.returnTime }}</td>
-										<td>{{ search.departureCity }}<br>{{ flight.arrivalReturnTime }}</td>
-										<td>{{ flight.travelClass }}</td>
-										<td>{{ flight.amount }}</td>
-										<td>
-											<button type="button" class="btn select-flight {{ flight.seatsAvailable == 0 ? 'btn-secondary' : 'btn-primary' }} w-100" {% if flight.seatsAvailable == 0 %} disabled {% endif %}>
-												{{ flight.seatsAvailable == 0 ? 'COMPLET' : 'Sélectionner' }}
-											</button>
-										</td>
-									</tr>
-								{% endfor %}
-							</tbody>
-						</table>
-					</div>
-				{% endif %}
-			</div>
-		{% endif %}
-
-		{# ===================== SÉLECTION ===================== #}
-		<div id="selected-flights" class="mt-5">
-
-			<h2 class="mb-4">Votre sélection</h2>
-
-			<div class="row g-4">
-
-				<div class="col-12 {% if search.returnDate %}col-md-6{% endif %}">
-					<div class="card h-100">
-						<div id="selected-outbound">
-							<h3>Vol aller</h3>
-							<p>Aucun vol sélectionné</p>
-						</div>
-					</div>
-				</div>
-
-				{% if search.returnDate %}
-					<div class="col-12 col-md-6">
-						<div class="card h-100">
-							<div id="selected-inbound">
-								<h3>Vol retour</h3>
-								<p>Aucun vol sélectionné</p>
-							</div>
-						</div>
-					</div>
-				{% endif %}
-			</div>
-
-			<div id="selected-total" class="mt-4 text-center">
-				<h2>Total : —</h2>
-			</div>
-
-			{# ===================== FORMULAIRE ===================== #}
-			<form
-				id="booking-form" method="POST" action="{{ path('booking_selection') }}" class="text-center mt-4">
+						<form
+				id="booking-form" method="POST" action="{{ path('booking_selection') }}" >
 
 				{# ===== ALLER ===== #}
 				<input type="hidden" name="departureCity" value="{{ search.departureCity }}">
@@ -206,25 +147,14 @@ window.INBOUND_DATE_LABEL = "{{ inboundDateFormatted }}";{% endif %}
 				<input type="hidden" name="travelClass" value="{{ search.travelClass }}">
 				<input type="hidden" name="amount" id="amount">
 
-				<button type="submit" class="btn btn-primary mt-3">
+				<div class="mb-actions"><button type="submit" class="mb-btn">
 					Confirmer ma sélection
-				</button>
+				</button></div>
 			</form>
-		</div>
+	</section>
 
-		<div class="mt-4">
-			<a href="{{ path(dashboard_route) }}" class="link-primary">
-				← Retour au tableau de bord
-			</a>
-		</div>
+	<a href="{{ path(dashboard_route) }}" class="mb-btn mb-btn--outline">← Retour au tableau de bord</a>
 
-	</div>
-
-	{% block javascripts %}
-		<script src="{{ asset('js/pages/booking/flightSelection.js') }}" defer></script>
-		<script src="{{ asset('js/pages/dashboard/dashboardBurger.js') }}"></script>
-		<script src="{{ asset('js/components/flashMessage.js') }}"></script>
-	{% endblock %}
-
-
+	<script src="{{ asset('js/pages/booking/flightSelection.js') }}" defer></script>
+	<script src="{{ asset('js/components/flashMessage.js') }}"></script>
 {% endblock %}

@@ -1,41 +1,8 @@
-<h2>Confirmation de votre réservation</h2>
-
-<p>
-	Bonjour {{ booking.user.firstName }} {{ booking.user.lastName }},
-</p>
-
-<p>
-	Votre réservation a été <strong>confirmée</strong>.
-</p>
-
-
-<ul>
-    <li><strong>Départ :</strong> {{ booking.departureCity }}</li>
-    <li><strong>Date de départ :</strong> {{ booking.departureDate|date('d/m/Y') }}</li>
-    <li><strong>Heure de départ :</strong> {{ booking.departureTime }}</li>
-     <li><strong>Arrivée :</strong> {{ booking.arrivalCity }}</li>
-    <li><strong>Date d'arrivée:</strong> {{ booking.arrivalDate|date('d/m/Y') }}</li>
-    <li><strong>Heure d'arrivée :</strong> {{ booking.arrivalTime }}</li>
-    <li><strong>Compagnie :</strong> {{ booking.outboundAirline }}</li>
-    <li><strong>Numéro de vol :</strong> {{ booking.outboundFlightNumber }}</li>
-
-    {% if booking.returnDate %}
-        <li><strong>Départ :</strong> {{ booking.returnCity }}</li>
-        <li><strong>Date de retour :</strong> {{ booking.returnDate|date('d/m/Y') }}</li>
-        <li><strong>Heure de départ :</strong> {{ booking.returnTime }}</li>
-        <li><strong>Arrivée :</strong> {{ booking.arrivalReturnCity }}</li>
-        <li><strong>Date d'arrivée:</strong> {{ booking.arrivalReturnDate|date('d/m/Y') }}</li>
-        <li><strong>Heure d'arrivée :</strong> {{ booking.arrivalReturnTime }}</li>
-        <li><strong>Compagnie :</strong> {{ booking.inboundAirline }}</li>
-        <li><strong>Numéro de vol :</strong> {{ booking.inboundFlightNumber }}</li>
-    {% endif %}
-
-    <li><strong>Classe :</strong> {{ booking.travelClass }}</li>
-    <li><strong>Montant :</strong> {{ booking.amount }} €</li>
-	<li><strong>Statut :</strong> {{ booking.status.value }}</li>
-</ul>
-
-<p>
-	Merci pour votre confiance,<br>
-	L’équipe MBT
-</p>
+{% extends 'emails/_layout.html.twig' %}
+{% block heading %}Confirmation de votre réservation{% endblock %}
+{% block content %}
+	<p>Bonjour {{ booking.user.firstName }} {{ booking.user.lastName }},</p>
+	<p>Votre réservation a été <strong>confirmée</strong>.</p>
+	{% include 'emails/_booking_details.html.twig' with {booking: booking, show_status: true} only %}
+	<p>Merci pour votre confiance,<br>L’équipe MBT</p>
+{% endblock %}

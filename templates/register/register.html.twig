@@ -1,87 +1,24 @@
-{% extends 'base.html.twig' %}
+{% extends 'layout/public.html.twig' %}
 
 {% block title %}MoovBiz Travel – Inscription{% endblock %}
+{% block auth_title %}Créer un compte{% endblock %}
+{% block auth_lead %}Rejoignez MoovBiz Travel en quelques secondes.{% endblock %}
 
-{% block stylesheets %}
-	<link rel="stylesheet" href="{{ asset('css/register/register.css') }}">
-	<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
-{% endblock %}
+{% block auth_content %}
+	{{ form_start(registrationForm, {attr: {class: 'mb-form-symfony'}}) }}
+		<div class="mb-grid-2">
+			<div>{{ form_label(registrationForm.firstName) }}{{ form_widget(registrationForm.firstName) }}{{ form_errors(registrationForm.firstName) }}</div>
+			<div>{{ form_label(registrationForm.lastName) }}{{ form_widget(registrationForm.lastName) }}{{ form_errors(registrationForm.lastName) }}</div>
+		</div>
+		<div>{{ form_label(registrationForm.birthDate) }}{{ form_widget(registrationForm.birthDate) }}{{ form_errors(registrationForm.birthDate) }}</div>
+		<div>{{ form_label(registrationForm.email) }}{{ form_widget(registrationForm.email) }}{{ form_errors(registrationForm.email) }}</div>
+		<div>{{ form_label(registrationForm.plainPassword.first) }}{{ form_widget(registrationForm.plainPassword.first) }}{{ form_errors(registrationForm.plainPassword.first) }}</div>
+		<div>{{ form_label(registrationForm.plainPassword.second) }}{{ form_widget(registrationForm.plainPassword.second) }}{{ form_errors(registrationForm.plainPassword.second) }}</div>
+		<button type="submit" class="mb-btn mb-btn--block">Créer mon compte</button>
+	{{ form_end(registrationForm) }}
 
-{% block body %}
-<div class="register-wrapper">
-    <div class="register-card">
-
-        <h1>Créer un compte</h1>
-        <p class="subtitle">
-            Rejoignez MoovBiz Travel en quelques secondes.
-        </p>
-
-        {{ form_start(registrationForm) }}
-
-        <div class="form-group">
-            {{ form_label(registrationForm.firstName) }}
-            {{ form_widget(registrationForm.firstName, {
-                attr: { class: 'input', placeholder: 'Prénom' }
-            }) }}
-            {{ form_errors(registrationForm.firstName) }}
-        </div>
-
-        <div class="form-group">
-            {{ form_label(registrationForm.lastName) }}
-            {{ form_widget(registrationForm.lastName, {
-                attr: { class: 'input', placeholder: 'Nom' }
-            }) }}
-            {{ form_errors(registrationForm.lastName) }}
-        </div>
-
-        <div class="form-group">
-            {{ form_label(registrationForm.birthDate) }}
-            {{ form_widget(registrationForm.birthDate, {
-                attr: { class: 'input' }
-            }) }}
-            {{ form_errors(registrationForm.birthDate) }}
-        </div>
-
-        <div class="form-group">
-            {{ form_label(registrationForm.email) }}
-            {{ form_widget(registrationForm.email, {
-                attr: { class: 'input', placeholder: 'email@exemple.com' }
-            }) }}
-            {{ form_errors(registrationForm.email) }}
-        </div>
-
-        <div class="form-group">
-            {{ form_label(registrationForm.plainPassword.first) }}
-            {{ form_widget(registrationForm.plainPassword.first, {
-                attr: { class: 'input', placeholder: 'Mot de passe' }
-            }) }}
-            {{ form_errors(registrationForm.plainPassword.first) }}
-        </div>
-
-        <div class="form-group">
-            {{ form_label(registrationForm.plainPassword.second) }}
-            {{ form_widget(registrationForm.plainPassword.second, {
-                attr: { class: 'input', placeholder: 'Confirmer le mot de passe' }
-            }) }}
-            {{ form_errors(registrationForm.plainPassword.second) }}
-        </div>
-
-        <button type="submit" class="btn btn-primary">
-            Créer mon compte
-        </button>
-
-        {{ form_end(registrationForm) }}
-
-        <div class="footer-links">
-            <p>
-                Déjà un compte ?
-                <a href="{{ path('app_login') }}">Se connecter</a>
-            </p>
-            <p>
-                <a href="{{ path('app_home') }}">← Retour à l’accueil</a>
-            </p>
-        </div>
-
-    </div>
-</div>
+	<div class="mb-auth__links">
+		<p>Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+		<a href="{{ path('app_home') }}">← Retour à l’accueil</a>
+	</div>
 {% endblock %}

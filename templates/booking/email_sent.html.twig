@@ -1,8 +1,8 @@
-{% extends 'base.html.twig' %}
+{% extends 'layout/public.html.twig' %}
 
 {% block title %}Emails envoyés{% endblock %}
-
-{% block body %}
-    <h1>Emails envoyés</h1>
-    <p>Les emails ont bien été envoyés.</p>
+{% block auth_title %}Emails envoyés{% endblock %}
+{% block auth_lead %}Les emails ont bien été envoyés.{% endblock %}
+{% block auth_content %}
+	<a href="{{ path('app_home') }}" class="mb-btn mb-btn--block">Retour à l’accueil</a>
 {% endblock %}

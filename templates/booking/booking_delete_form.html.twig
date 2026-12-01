@@ -3,45 +3,20 @@
 {% block title %}Annuler la réservation{% endblock %}
 
 {% block dashboard_main %}
-<div class="container">
-    <div class="card">
+	<h1 class="mb-page-title">Annuler la réservation</h1>
 
-        <h1 class="mb-3">Annuler la réservation</h1>
+	<section class="mb-panel">
+		<p class="mb-page-subtitle" style="margin-bottom:var(--mb-space-6)">
+			Êtes-vous sûr de vouloir annuler la réservation de
+			<strong>{{ booking.user.firstName }} {{ booking.user.lastName }}</strong> ?
+		</p>
 
-        <p class="mb-4">
-            Êtes-vous sûr de vouloir annuler la réservation de
-            <strong>{{ booking.user.firstName }} {{ booking.user.lastName }}</strong> ?
-        </p>
-
-        <form method="post"
-              action="{{ path('booking_delete', { id: booking.id }) }}">
-
-            {# ================= CSRF ================= #}
-            <input type="hidden"
-                   name="_token"
-                   value="{{ csrf_token('delete' ~ booking.id) }}">
-
-            <div class="d-flex gap-3 mt-4">
-
-                {# ===== ACTION PRINCIPALE ===== #}
-                <button type="submit" class="btn btn-danger">
-                    Annuler la réservation
-                </button>
-
-                {# ===== RETOUR PAGE PRÉCÉDENTE ===== #}
-                <a href="javascript:history.back()"
-                   class="btn btn-secondary">
-                    Retour
-                </a>
-
-            </div>
-        </form>
-
-    </div>
-</div>
-{% endblock %}
-
-{% block javascripts %}
-    <script src="{{ asset('js/pages/dashboard/dashboardBurger.js') }}"></script>
-    <script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
+		<form method="post" action="{{ path('booking_delete', {id: booking.id}) }}">
+			<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
+			<div class="mb-actions">
+				<a href="javascript:history.back()" class="mb-btn mb-btn--outline">Retour</a>
+				<button type="submit" class="mb-btn mb-btn--danger">Annuler la réservation</button>
+			</div>
+		</form>
+	</section>
 {% endblock %}

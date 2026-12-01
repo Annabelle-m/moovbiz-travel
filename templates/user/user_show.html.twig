@@ -1,122 +1,52 @@
-{% extends 'dashboard/admin/index.html.twig' %}
+{% extends 'dashboard/admin/dashboard_layout.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
 
-{% block title %}
-	Profil
-{% endblock %}
-
-{% block stylesheets %}
-	{{ parent() }}
-	<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
-	<link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
-{% endblock %}
+{% block title %}Profil de {{ user.lastName|upper }} {{ user.firstName|capitalize }}{% endblock %}
 
 {% block dashboard_main %}
-	<h1>Profil utilisateur</h1>
+	<h1 class="mb-page-title">Profil utilisateur</h1>
+	<p class="mb-page-subtitle">Informations et règles de réservation</p>
 
-	{# ===== FLASH MESSAGES ===== #}
-	{% for label, messages in app.flashes %}
-		{% for message in messages %}
-			<div class="flash-message {{ label }}">
-				{{ message }}
-			</div>
-		{% endfor %}
-	{% endfor %}
-
-
-	<div class="card profile-card" id="profile-read">
-		<h2>Les informations principales</h2>
-
-		<div class="profile-row">
-			<div class="profile-label">ID :</div>
-			<div class="profile-value">{{ user.id }}</div>
+	<section class="mb-panel mb-panel--primary mb-profile-head">
+		{{ ui.initials(user) }}
+		<div>
+			<h2>{{ user.lastName|upper }} {{ user.firstName|capitalize }}</h2>
+			<p>{{ user.email }}</p>
+			<p style="margin-top:var(--mb-space-3)">
+				<span class="mb-status mb-status--{{ user.isActive ? 'passed' : 'rejected' }}" style="min-width:0">{{ user.isActive ? 'Compte actif' : 'Compte inactif' }}</span>
+			</p>
 		</div>
-		<div class="profile-row">
-			<div class="profile-label">Nom :</div>
-			<div class="profile-value">{{ user.lastName|upper }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Prénom :</div>
-			<div class="profile-value">{{user.firstName|capitalize }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Date de naissance :</div>
-			<div class="profile-value">{{ user.birthDate ? user.birthDate|date('d/m/Y') : '—' }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Email :</div>
-			<div class="profile-value">{{ user.email }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Référent :</div>
-			<div class="profile-value">
-				{% if user.isAdmin() %}
-					Pas de référent requis (admin).
-				{% else %}
-					{% if user.referentAdmin %}
-						{{ user.referentAdmin.lastName|upper }}
-						{{ user.referentAdmin.firstName|capitalize }}
-					{% else %}
-						<span class="text-danger-custom">Aucun référent renseigné</span>
-					{% endif %}
-				{% endif %}
+	</section>
 
-			</div>
+	<section class="mb-panel">
+		<h2 class="mb-panel__title">Informations principales</h2>
+		<dl class="mb-defs">
+			<div><dt>Date de naissance</dt><dd>{{ user.birthDate ? user.birthDate|date('d/m/Y') : '—' }}</dd></div>
+			<div><dt>Référent</dt><dd>
+				{% if user.isAdmin() %}Pas de référent requis (admin)
+				{% elseif user.referentAdmin %}{{ user.referentAdmin.lastName|upper }} {{ user.referentAdmin.firstName|capitalize }}
+				{% else %}<span class="mb-error">Aucun référent renseigné</span>{% endif %}
+			</dd></div>
+			<div><dt>Budget annuel</dt><dd>{{ user.budget|number_format(0, ',', ' ') }} €</dd></div>
+			<div><dt>Plafond par voyage</dt><dd>{{ user.tripCap is not null ? user.tripCap|number_format(0, ',', ' ') ~ ' €' : '—' }}</dd></div>
+			<div><dt>Validation</dt><dd>{{ user.requiresValidation ? 'À chaque réservation' : 'Automatique sous ' ~ user.autoValidationThreshold ~ ' €' }}</dd></div>
+		</dl>
+	</section>
+
+	<section class="mb-panel">
+		<h2 class="mb-panel__title">Informations complémentaires</h2>
+		<dl class="mb-defs">
+			<div><dt>Téléphone</dt><dd>{{ user.phone ? '0' ~ user.phone : '—' }}</dd></div>
+			<div><dt>Adresse</dt><dd>{{ user.address ? user.address|capitalize : '—' }}</dd></div>
+			<div><dt>Code postal</dt><dd>{{ user.zipCode ?: '—' }}</dd></div>
+			<div><dt>Ville</dt><dd>{{ user.city ? user.city|upper : '—' }}</dd></div>
+		</dl>
+		<div class="mb-actions">
+			<a href="{{ path('admin_user_delete_form', {id: user.id}) }}" class="mb-btn mb-btn--danger">Supprimer</a>
+			<a href="{{ path('admin_user_edit', {id: user.id}) }}" class="mb-btn">Modifier</a>
 		</div>
-		<div class="profile-row">
-			<div class="profile-label">Profil actif :</div>
-			<div class="profile-value">{{ user.isActive ? 'Oui' : 'Non' }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Budget utilisateur :</div>
-			<div class="profile-value">{{ user.budget }}</div>
-		</div>
+	</section>
 
-
-		<br><br>
-
-		<h2>Les informations complémentaires</h2>
-
-		<div class="profile-row">
-			<div class="profile-label">Téléphone :</div>
-			<div class="profile-value">{{ '0' ~ user.phone }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Adresse :</div>
-			<div class="profile-value">{{ user.address|capitalize }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Code postal :</div>
-			<div class="profile-value">{{ user.zipCode }}</div>
-		</div>
-		<div class="profile-row">
-			<div class="profile-label">Ville :</div>
-			<div class="profile-value">{{ user.city|upper }}</div>
-		</div>
-	</div>
-	<div>
-
-		<a href="{{ path('admin_user_edit', { id: user.id }) }}" class="btn btn-primary">Modifier</a>
-		<a href="{{ path('admin_user_delete_form', { id: user.id }) }}"
-   class="btn btn-danger">
-    Supprimer
-</a>
-	</div>
-
-
-
-	{# ================= LIEN ================= #}
-	<div class="mt-4">
-		<a href="javascript:history.back()" class="link-primary">
-			← Retour
-		</a>
-		<br>
-		<a href="{{ path('admin_dashboard') }}" class="link-primary">
-			← Retour au tableau de bord
-		</a>
-	</div>
-
-	{% block javascripts %}
-		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-        <script src="{{ asset('js/components/flashMessage.js') }}"></script>
-	{% endblock %}
+	<a href="{{ path('admin_user_list') }}" class="mb-btn mb-btn--outline">← Retour aux collaborateurs</a>
+	<script src="{{ asset('js/components/flashMessage.js') }}"></script>
 {% endblock %}
