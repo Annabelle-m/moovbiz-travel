@@ -2,14 +2,13 @@ document.addEventListener('DOMContentLoaded', () => {
 	const searchInput = document.getElementById('userSearch');
 	const filterSelect = document.getElementById('userFilter');
 
-	const desktopRows = Array.from(document.querySelectorAll('tbody tr'));
-	const mobileCards = Array.from(document.querySelectorAll('.d-md-none .card'));
+	const rows = Array.from(document.querySelectorAll('.user-item'));
 
 	function applySearchAndFilter() {
 		const search = searchInput.value.toLowerCase();
 		const filter = filterSelect.value;
 
-		[...desktopRows, ...mobileCards].forEach(el => {
+		rows.forEach(el => {
 			const name = el.dataset.name;
 			const firstname = el.dataset.firstname;
 			const email = el.dataset.email;
@@ -34,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	function sortByName(direction) {
-		const sorted = [...desktopRows].sort((a, b) =>
+		const sorted = [...rows].sort((a, b) =>
 			direction === 'asc'
 				? a.dataset.name.localeCompare(b.dataset.name)
 				: b.dataset.name.localeCompare(a.dataset.name)

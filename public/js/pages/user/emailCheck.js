@@ -21,7 +21,9 @@
                 feedback.textContent = data.exists
                     ? 'Cette adresse e-mail est déjà associée à un compte.'
                     : 'Adresse disponible.';
-                feedback.style.color = data.exists ? '#B3261E' : '';
+                feedback.classList.toggle('mb-error', data.exists);
+                feedback.classList.toggle('mb-hint', !data.exists);
+                input.classList.toggle('is-invalid', data.exists);
                 input.setAttribute('aria-invalid', data.exists ? 'true' : 'false');
                 if (submit) submit.disabled = data.exists;
             } catch (e) { /* the server-side check remains authoritative */ }

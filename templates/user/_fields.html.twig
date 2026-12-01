@@ -1,0 +1,32 @@
+{#
+  Shared fields of the create / edit profile forms.
+  Params: user (User|null), admins (User[]), edit (bool)
+#}
+{% import 'components/ui.html.twig' as ui %}
+{% set u = user|default(null) %}
+
+<h2 class="mb-panel__title">Informations principales</h2>
+<div class="mb-grid-2">
+	{{ ui.field('lastName', 'Nom', u ? u.lastName : '', 'text', null, null, 'required') }}
+	{{ ui.field('firstName', 'Prénom', u ? u.firstName : '', 'text', null, null, 'required') }}
+</div>
+<div class="mb-grid-2">
+	{{ ui.field('birthDate', 'Date de naissance', u and u.birthDate ? u.birthDate|date('Y-m-d') : '', 'date', null, null, 'required') }}
+	<div class="mb-field">
+		<label for="email">Email professionnel</label>
+		<input type="email" id="email" name="email" value="{{ u ? u.email : '' }}" required autocomplete="off" data-check-url="{{ path('admin_user_email_exists') }}">
+		<p id="email-feedback" class="mb-hint" role="status">Nous vérifions que cette adresse n’est pas déjà associée à un compte.</p>
+	</div>
+</div>
+
+<div class="mb-field">
+	<label for="referentAdmin">Référent</label>
+	<select id="referentAdmin" name="referentAdmin">
+		<option value="">Aucun</option>
+		{% for admin in admins %}
+			<option value="{{ admin.id }}"{{ u and u.referentAdmin and u.referentAdmin.id == admin.id ? ' selected' : '' }}>
+				{{ admin.lastName|upper }} {{ admin.firstName|capitalize }} ({{ admin.email }})
+			</option>
+		{% endfor %}
+	</select>
+</div>

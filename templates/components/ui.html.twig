@@ -64,3 +64,26 @@
 {% macro nav_link(href, label, icon, active = false) %}
 	<li><a class="mb-nav-link{{ active ? ' is-active' : '' }}" href="{{ href }}"{{ active ? ' aria-current="page"' : '' }}>{{ _self.icon(icon) }}{{ label }}</a></li>
 {% endmacro %}
+
+{# ---- Toggle switch (real checkbox). hint is optional help text. ---- #}
+{% macro switch(id, name, label, checked = false, hint = '', disabled = false) %}
+	<div class="mb-switch-row">
+		<div>
+			<label for="{{ id }}"><strong>{{ label }}</strong></label>
+			{% if hint %}<p class="mb-hint">{{ hint }}</p>{% endif %}
+		</div>
+		<input type="checkbox" role="switch" class="mb-toggle" id="{{ id }}" name="{{ name }}"{{ checked ? ' checked' : '' }}{{ disabled ? ' disabled' : '' }}>
+	</div>
+{% endmacro %}
+
+{# ---- Select field. options = {value: label}; selected = current value ---- #}
+{% macro select(id, label, options, selected = '', name = null) %}
+	<div class="mb-field">
+		<label for="{{ id }}">{{ label }}</label>
+		<select id="{{ id }}" name="{{ name ?? id }}">
+			{% for value, text in options %}
+				<option value="{{ value }}"{{ value == selected ? ' selected' : '' }}>{{ text }}</option>
+			{% endfor %}
+		</select>
+	</div>
+{% endmacro %}

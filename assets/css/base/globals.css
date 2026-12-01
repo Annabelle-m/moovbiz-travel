@@ -219,12 +219,6 @@ a.mb-row-card:hover { background: var(--mb-color-primary-light); transform: tran
 
 /* ---------- Switch row (toggle) --------------------------------------------- */
 .mb-switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--mb-space-4); padding: 18px 0; border-top: 1px solid var(--mb-color-line-soft); }
-.mb-switch { position: relative; flex: 0 0 auto; width: 52px; height: 30px; border-radius: 99px; background: var(--mb-color-primary); }
-.mb-switch::after { content: ""; position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--mb-color-card); }
-.mb-switch.is-off { background: var(--mb-color-disabled-bg); }
-.mb-switch.is-off::after { right: auto; left: 4px; }
-.mb-switch-input { position: absolute; opacity: 0; }
-.mb-switch-input:checked + .mb-switch-row__control { background: var(--mb-color-primary); }
 
 /* ---------- Modal (CSS-only: checkbox toggle) -------------------------------- */
 .mb-modal { display: none; position: fixed; inset: 0; z-index: 1050; align-items: center; justify-content: center; padding: var(--mb-space-5); }
@@ -361,3 +355,16 @@ a.mb-row-card:hover { background: var(--mb-color-primary-light); transform: tran
 @media (max-width: 767.98px) {
 	.mb-profile-head .mb-initials { flex-basis: 64px; width: 64px; height: 64px; font-size: 22px; }
 }
+
+/* ---------- Toggle (checkbox styled as a switch) ------------------------------ */
+.mb-toggle {
+	appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 auto; width: 52px; height: 30px; margin: 0;
+	border-radius: 99px; background: var(--mb-color-disabled-bg); cursor: pointer; transition: background var(--mb-transition);
+}
+.mb-toggle::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--mb-color-card); transition: transform var(--mb-transition); }
+.mb-toggle:checked { background: var(--mb-color-primary); }
+.mb-toggle:checked::after { transform: translateX(22px); }
+.mb-toggle:focus-visible { outline: none; box-shadow: var(--mb-focus-ring); }
+.mb-toggle:disabled { opacity: .5; cursor: not-allowed; }
+.mb-field input.is-invalid { border-color: var(--mb-color-danger); box-shadow: var(--mb-focus-ring-danger); }
+.mb-field input.is-valid { border-color: var(--mb-color-primary); }
