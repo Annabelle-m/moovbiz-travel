@@ -12,7 +12,6 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-#[ORM\Table(name: '`user`')] // "user" is a reserved word in PostgreSQL
 #[UniqueEntity(fields: ['email'], message: 'Cette adresse e-mail est déjà associée à un compte.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
