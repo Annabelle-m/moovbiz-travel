@@ -134,20 +134,21 @@ A stateless API layer (short-lived access token + rotating refresh token in an `
 ## 6. Project structure
 
 ```
-src/
-  Controller/        Admin, Booking, Dashboard, Profile, Security controllers
-  Entity/            User, Company, Booking, Budget
-  Enum/              Booking Status
-  Form/              Registration and profile forms
-  Security/          Authenticator, PasswordPolicy
-  Service/           AccountDeletionService, BookingApprovalPolicy, FlightSimulation
-  Validator/         StrongPassword constraint
+src/<Feature>/       Account, Booking, Budget, Dashboard, Home, Security, Shared
+  Controller/        HTTP only: reads the request, calls a service, renders
+  Service/           Business rules and use cases
+  Repository/        Doctrine queries
+  Entity/ Enum/ Exception/ Form/ Validator/
+src/Shared/Constant/ Role, FlashType, CsrfToken, Routes, Limit, Template (no magic strings or numbers)
 migrations/          Doctrine migrations (MySQL)
-templates/           Twig templates
-assets/css/          Stylesheets (assets/css/base/refonte.css = design layer)
-public/js/           Page scripts
+templates/           Twig: layout/ (app shell, public), components/ (ui macros, modal, lists)
+assets/css/base/     variables.css (all design tokens) and globals.css (mb-* components)
+assets/css/home/     Landing page styles
+public/js/           Small page scripts driven by data attributes
 tests/               PHPUnit tests
 ```
+
+Flow: Controller -> Service -> Repository. Colours, fonts, sizes and spacing live only in `variables.css`; changing a token restyles the whole app. Layout is mobile-first (mobile < 768px, tablet 768-1023px, desktop >= 1024px) on top of Bootstrap 5.
 
 ---
 
