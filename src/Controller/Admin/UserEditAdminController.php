@@ -61,8 +61,14 @@ final class UserEditAdminController extends AbstractController
             // Budget (ENTIER UNIQUEMENT)
             $user->setBudget((int) $request->request->get('budget'));
 
-            // Actif
-            $user->setIsActive($request->request->has('isActive'));
+            // Account status: only administrators reach this controller (ROLE_ADMIN),
+            // and nobody can lock himself out by deactivating his own account.
+            $wantsActive = $request->request->has('isActive');
+            if (!$wantsActive && $user === $this->getUser()) {
+                $this->addFlash('error', 'Vous ne pouvez pas désactiver votre propre compte.');
+                return $this->redirectToRoute('admin_user_edit', ['id' => $user->getId()]);
+            }
+            $user->setIsActive($wantsActive);
 
             // ===================== RÉFÉRENT ADMIN =====================
             $referentId = $request->request->get('referentAdmin');
