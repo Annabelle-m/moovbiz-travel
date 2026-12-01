@@ -1,132 +1,82 @@
 {% extends 'dashboard/admin/dashboard_layout.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
 
-{% block title %}Budget entreprise
-{% endblock %}
-
-{% block stylesheets %}
-	{{ parent() }}
-	<link rel="stylesheet" href="{{ asset('css/budget/budget.css') }}">
-{% endblock %}
+{% block title %}Budget entreprise{% endblock %}
 
 {% block dashboard_main %}
-	<div
-		class="budget-container">
+	{% set total = budgetTotal|default(0) %}
+	{% set spent = approvedAmount|default(0) %}
+	{% set percent = total > 0 ? min(100, (spent / total * 100)|round) : 0 %}
 
-		{# ===== HEADER + YEAR SELECTOR ===== #}
-		<div class="budget-header">
-			<h1>Budget
-				{{ year }}</h1>
+	<h1 class="mb-page-title">Budget {{ year }}</h1>
+	<p class="mb-page-subtitle">Contrôlez les dépenses et respectez le budget alloué</p>
 
-			<form method="get" class="year-selector">
-				<label for="year">Année :</label>
-				<select name="year" id="year" onchange="this.form.submit()">
-					{% for y in range(year - 1, year + 2) %}
-						<option value="{{ y }}" {{ y == year ? 'selected' : '' }}>
-							{{ y }}
-						</option>
-					{% endfor %}
-				</select>
-			</form>
+	<form method="get" class="mb-sort" style="margin-bottom:var(--mb-space-5)">
+		<label for="year">Année :</label>
+		<select name="year" id="year" data-auto-submit>
+			{% for y in range(year - 1, year + 2) %}
+				<option value="{{ y }}"{{ y == year ? ' selected' : '' }}>{{ y }}</option>
+			{% endfor %}
+		</select>
+	</form>
+
+	<section class="mb-panel mb-panel--primary" style="padding:var(--mb-space-4)">
+		<div class="mb-kpis">
+			<div class="mb-kpi">
+				<span class="mb-label">Budget annuel</span>
+				<div class="mb-kpi__value">{{ total|number_format(0, ',', ' ') }} €</div>
+				<label for="edit-budget" class="mb-btn mb-btn--outline mb-btn--sm" style="cursor:pointer;align-self:flex-start">Modifier</label>
+			</div>
+			<div class="mb-kpi">
+				<span class="mb-label">Dépensé</span>
+				<div class="mb-kpi__value">{{ spent|number_format(0, ',', ' ') }} €</div>
+				<div class="mb-bar"><i style="width:{{ percent }}%"></i></div>
+				<p class="mb-hint">{{ percent }} % du budget annuel</p>
+			</div>
+			<div class="mb-kpi">
+				<span class="mb-label">En attente</span>
+				<div class="mb-kpi__value">{{ pendingAmount|default(0)|number_format(0, ',', ' ') }} €</div>
+			</div>
+			<div class="mb-kpi">
+				<span class="mb-label">Restant</span>
+				<div class="mb-kpi__value">{{ remainingAmount|default(0)|number_format(0, ',', ' ') }} €</div>
+			</div>
 		</div>
+	</section>
 
-		{# ===== KPI CARD ===== #}
-		<div class="budget-kpis card">
+	<section class="mb-panel">
+		<h2 class="mb-panel__title">Dépenses par collaborateur</h2>
+		<div class="mb-field">
+			<label for="userSearch">Rechercher</label>
+			<input type="text" id="userSearch" placeholder="Nom d’un collaborateur">
+		</div>
+		{% for user in byUser %}
+			<div class="mb-row-card" data-budget-user="{{ (user.firstName ~ ' ' ~ user.lastName)|lower }}">
+				{{ ui.initials(user) }}
+				<h3 class="mb-row-card__title" style="font-size:var(--mb-text-lg)">{{ user.firstName }} {{ user.lastName }}</h3>
+				<span class="mb-row-card__price" style="flex-basis:auto">{{ user.total|number_format(0, ',', ' ') }} €</span>
+			</div>
+		{% else %}
+			<p class="mb-empty">Aucune dépense enregistrée.</p>
+		{% endfor %}
+	</section>
 
-			{# === BUDGET TOTAL (EDITABLE) === #}
-			{# === BUDGET TOTAL === #}
-				<div class="kpi"> <span>Budget total</span>
-
-				{# ===== MODE AFFICHAGE ===== #}
-				<div id="kpi budget-display">
-					<strong>
-						{{ budgetTotal|default(0)|number_format(0, ' ', ' ') }}
-						€
-					</strong>
-
-					<a href="#" class="link-primary ms-2" onclick="toggleBudgetEdit(event)">
-						Modifier
-					</a>
+	{% embed 'components/modal.html.twig' with {id: 'edit-budget', title: 'Modifier le budget annuel', lead: 'Seul un administrateur peut modifier le budget.'} %}
+		{% block body %}
+			<form method="post">
+				<div class="mb-field">
+					<label for="amountTotal">Budget annuel (€)</label>
+					<input type="number" id="amountTotal" name="amountTotal" step="0.01" min="0" value="{{ budgetTotal|default(0) }}" required inputmode="decimal">
 				</div>
+				<div class="mb-actions">
+					<label for="edit-budget" class="mb-btn mb-btn--outline" style="cursor:pointer">Annuler</label>
+					<button type="submit" class="mb-btn">Enregistrer</button>
+				</div>
+			</form>
+		{% endblock %}
+	{% endembed %}
 
-				{# ===== MODE ÉDITION ===== #}
-				<form method="post" id="budget-edit-form" class="budget-edit-form" style="display: none;">
-					<input type="number" name="amountTotal" step="0.01" min="0" value="{{ budgetTotal|default(0) }}" class="budget-input" required>
-
-					<button type="submit" class="btn btn-primary btn-sm">
-						Enregistrer
-					</button>
-
-					<a href="#" class="link-secondary ms-2" onclick="toggleBudgetEdit(event)">
-						Annuler
-					</a>
-				</form>
-
-			</div>
-			<div class="kpi">
-				<span>Dépensé</span>
-				<strong>
-					{{ approvedAmount|default(0)|number_format(0, ' ', ' ') }}
-					€
-				</strong>
-			</div>
-
-			<div class="kpi">
-				<span>En attente</span>
-				<strong>
-					{{ pendingAmount|default(0)|number_format(0, ' ', ' ') }}
-					€
-				</strong>
-			</div>
-
-			<div class="kpi">
-				<span>Restant</span>
-				<strong>
-					{{ remainingAmount|default(0)|number_format(0, ' ', ' ') }}
-					€
-				</strong>
-			</div>
-
-		</div>
-
-		{# ===== BY USER ===== #}
-		<div class="card">
-			<h2>Dépenses par collaborateur</h2>
-
-			<input type="text" id="userSearch" placeholder="Rechercher un collaborateur..." class="budget-filter">
-
-			<table class="budget-table">
-				<thead>
-					<tr>
-						<th>Collaborateur</th>
-						<th>Dépensé</th>
-					</tr>
-				</thead>
-				<tbody id="userTable">
-					{% for user in byUser %}
-						<tr>
-							<td>{{ user.firstName }}
-								{{ user.lastName }}</td>
-							<td>{{ user.total|number_format(0, ' ', ' ') }}
-								€</td>
-						</tr>
-					{% else %}
-						<tr>
-							<td colspan="2" class="text-center text-muted">
-								Aucune dépense enregistrée
-							</td>
-						</tr>
-					{% endfor %}
-				</tbody>
-			</table>
-		</div>
-
-	</div>
-
-	{% block javascripts %}
-    {{ parent() }}
-    <script src="{{ asset('js/pages/budget/budgetUserFilter.js') }}"></script>
-    <script src="{{ asset('js/pages/budget/budgetEdit.js') }}"></script>
+	<script src="{{ asset('js/components/autoSubmit.js') }}"></script>
+	<script src="{{ asset('js/components/flashMessage.js') }}"></script>
+	<script src="{{ asset('js/pages/budget/budgetUserFilter.js') }}"></script>
 {% endblock %}
-{% endblock %}
-
-

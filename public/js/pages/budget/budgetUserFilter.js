@@ -1,15 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const input = document.getElementById('userSearch');
-    const rows = document.querySelectorAll('#userTable tr');
+	const input = document.getElementById('userSearch');
+	const rows = document.querySelectorAll('[data-budget-user]');
 
-    if (!input) return;
+	if (!input) return;
 
-    input.addEventListener('keyup', () => {
-        const value = input.value.toLowerCase();
-
-        rows.forEach(row => {
-            const name = row.children[0].textContent.toLowerCase();
-            row.style.display = name.includes(value) ? '' : 'none';
-        });
-    });
+	input.addEventListener('input', () => {
+		const value = input.value.toLowerCase();
+		rows.forEach((row) => {
+			row.hidden = !row.dataset.budgetUser.includes(value);
+		});
+	});
 });
