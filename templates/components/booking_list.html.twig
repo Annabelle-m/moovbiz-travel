@@ -9,10 +9,10 @@
 <div data-booking-list data-per-page="{{ per_page|default(5) }}">
 	{% if show_sort|default(true) %}
 		<div class="mb-panel__header">
-			<h2 class="mb-panel__title">{{ list_title|default('Réservations à venir') }}</h2>
+			{% if list_title|default('Réservations à venir') %}<h2 class="mb-panel__title">{{ list_title|default('Réservations à venir') }}</h2>{% endif %}
 			<div class="mb-sort">
-				<label for="mb-sort">Trier par :</label>
-				<select id="mb-sort" data-booking-sort>
+				<label for="mb-sort-{{ list_id|default('main') }}">Trier par :</label>
+				<select id="mb-sort-{{ list_id|default('main') }}" data-booking-sort>
 					<option value="departure">Date de départ</option>
 					<option value="approved">Confirmé</option>
 					<option value="pending">En attente</option>

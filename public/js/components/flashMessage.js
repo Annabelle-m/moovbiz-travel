@@ -1,17 +1,13 @@
+/** Auto-dismiss flash messages (.mb-flash) after a short delay. */
 document.addEventListener('DOMContentLoaded', () => {
-    const flash = document.querySelector('.flash-message');
-    if (flash) {
-        // Faire apparaître la notification
-        setTimeout(() => {
-            flash.style.opacity = '1';
-            flash.style.transform = 'translateX(-50%) translateY(0)'; // glisse vers le bas
-        }, 100); // petit délai pour transition
+	const DISPLAY_MS = 5000;
+	const FADE_MS = 500;
 
-        // Faire disparaître après 3 secondes
-        setTimeout(() => {
-            flash.style.opacity = '0';
-            flash.style.transform = 'translateX(-50%) translateY(50px)'; // glisse vers le bas
-            setTimeout(() => flash.remove(), 500); // suppression du DOM
-        }, 3000);
-    }
+	document.querySelectorAll('.mb-flash').forEach((flash) => {
+		flash.style.transition = `opacity ${FADE_MS}ms`;
+		setTimeout(() => {
+			flash.style.opacity = '0';
+			setTimeout(() => flash.remove(), FADE_MS);
+		}, DISPLAY_MS);
+	});
 });

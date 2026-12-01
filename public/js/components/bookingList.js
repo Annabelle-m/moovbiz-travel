@@ -54,6 +54,13 @@ document.addEventListener('DOMContentLoaded', () => {
 			render();
 		});
 
+		// Pre-select a status coming from the URL (?status=approved)
+		const urlStatus = new URLSearchParams(window.location.search).get('status');
+		if (sortSelect && urlStatus && Array.from(sortSelect.options).some((o) => o.value === urlStatus)) {
+			sortSelect.value = urlStatus;
+			sortSelect.dispatchEvent(new Event('change'));
+		}
+
 		prevButton?.addEventListener('click', () => { page -= 1; render(); });
 		nextButton?.addEventListener('click', () => { page += 1; render(); });
 
