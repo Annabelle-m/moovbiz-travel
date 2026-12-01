@@ -10,6 +10,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'budget')]
 class Budget
 {
+    /** Month value that marks the yearly budget row (0 = whole year). */
+    public const ANNUAL_MONTH = 0;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

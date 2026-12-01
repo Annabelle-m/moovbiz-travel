@@ -3,113 +3,81 @@
 namespace App\Booking\Controller;
 
 use App\Booking\Entity\Booking;
-use App\Booking\Enum\Status;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Booking\Exception\InvalidBookingTransitionException;
+use App\Booking\Service\BookingWorkflowService;
+use App\Shared\Constant\CsrfToken;
+use App\Shared\Constant\FlashType;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
+use App\Shared\Service\LayoutResolver;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use App\Shared\Constant\Role;
-use App\Shared\Constant\FlashType;
-use App\Shared\Constant\Routes;
-use App\Shared\Constant\CsrfToken;
 
 #[Route(path: '/booking')]
 #[IsGranted(attribute: Role::ADMIN)]
 class BookingAdminController extends AbstractController
 {
-    // =============================
-    // APPROUVER UNE RÉSERVATION
-    // =============================
+    public function __construct(private readonly BookingWorkflowService $workflow)
+    {
+    }
+
     #[Route(path: '/{id}/approve', name: Routes::BOOKING_APPROVE, methods: ['POST'])]
-    public function approve(Booking $booking, EntityManagerInterface $em): Response
+    public function approve(Booking $booking): Response
     {
-        if ($booking->getStatus() !== Status::PENDING) {
+        try {
+            $this->workflow->approve($booking);
+        } catch (InvalidBookingTransitionException) {
             throw $this->createAccessDeniedException();
         }
+        $this->addFlash(FlashType::SUCCESS, 'Réservation acceptée.');
 
-        $booking->setStatus(Status::APPROVED);
-        $booking->setUpdatedAt(new \DateTimeImmutable());
-
-        $em->flush();
-
-        $this->addFlash(type: FlashType::SUCCESS, message: 'Réservation acceptée.');
-
-        return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, [
-            'id' => $booking->getId(),
-        ]);
+        return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, ['id' => $booking->getId()]);
     }
 
-    // =============================
-    // REJETER UNE RÉSERVATION
-    // =============================
     #[Route(path: '/{id}/reject', name: Routes::BOOKING_REJECT, methods: ['POST'])]
-    public function reject(Booking $booking, EntityManagerInterface $em): Response
+    public function reject(Booking $booking): Response
     {
-        if ($booking->getStatus() !== Status::PENDING) {
+        try {
+            $this->workflow->reject($booking);
+        } catch (InvalidBookingTransitionException) {
             throw $this->createAccessDeniedException();
         }
+        $this->addFlash(FlashType::SUCCESS, 'Réservation rejetée.');
 
-        $booking->setStatus(Status::REJECTED);
-        $booking->setUpdatedAt(new \DateTimeImmutable());
-
-        $em->flush();
-
-        $this->addFlash(type: FlashType::SUCCESS, message: 'Réservation rejetée.');
-
-        return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, [
-            'id' => $booking->getId(),
-        ]);
+        return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, ['id' => $booking->getId()]);
     }
 
-    // =============================
-    // AFFICHER LA PAGE D’ANNULATION
-    // =============================
+    /** Confirmation page shown before cancelling. */
     #[Route(path: '/{id}/delete', name: Routes::BOOKING_DELETE_FORM, methods: ['POST'])]
-    public function deleteForm(Booking $booking): Response
+    public function deleteForm(Booking $booking, LayoutResolver $layoutResolver): Response
     {
-        if (!in_array($booking->getStatus(), [Status::PENDING, Status::APPROVED], true)) {
+        if (!$this->workflow->canBeCancelled($booking)) {
             throw $this->createAccessDeniedException();
         }
 
-        return $this->render(view: 'booking/booking_delete_form.html.twig', parameters: [
-            'layout' => 'dashboard/admin/dashboard_layout.html.twig',
+        return $this->render('booking/booking_delete_form.html.twig', $layoutResolver->viewContext() + [
             'booking' => $booking,
         ]);
     }
 
-    // =============================
-    // CONFIRMER L’ANNULATION
-    // =============================
     #[Route(path: '/{id}/delete/confirm', name: Routes::BOOKING_DELETE, methods: ['POST'])]
-    public function delete(
-        Booking $booking,
-        Request $request,
-        EntityManagerInterface $em
-    ): Response {
-        if (
-            !$this->isCsrfTokenValid(
-                CsrfToken::deleteEntity($booking->getId()),
-                $request->request->get(CsrfToken::FORM_FIELD)
-            )
-        ) {
+    public function delete(Booking $booking, Request $request): Response
+    {
+        $token = (string) $request->request->get(CsrfToken::FORM_FIELD);
+        if (!$this->isCsrfTokenValid(CsrfToken::deleteEntity($booking->getId()), $token)) {
             throw $this->createAccessDeniedException('CSRF invalide');
         }
 
-        if ($booking->getStatus() !== Status::APPROVED) {
+        try {
+            $this->workflow->cancel($booking);
+        } catch (InvalidBookingTransitionException) {
             throw $this->createAccessDeniedException('Statut invalide');
         }
+        $this->addFlash(FlashType::DANGER, 'Votre réservation est bien annulée.');
 
-        $booking->setStatus(Status::CANCELLED);
-        $booking->setUpdatedAt(new \DateTimeImmutable());
-
-        $em->flush();
-
-        $this->addFlash(type: FlashType::DANGER, message: 'Votre réservation est bien annulée.');
-
-        return $this->redirectToRoute(route: Routes::BOOKING_CONFIRMATION, parameters: [
-            'id' => $booking->getId(),
-        ]);
+        return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, ['id' => $booking->getId()]);
     }
 }

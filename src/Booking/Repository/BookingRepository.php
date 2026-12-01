@@ -4,6 +4,7 @@ namespace App\Booking\Repository;
 
 use App\Booking\Entity\Booking;
 use App\Account\Entity\Company;
+use App\Account\Entity\User;
 use App\Booking\Enum\Status;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -164,5 +165,57 @@ class BookingRepository extends ServiceEntityRepository
             ->setParameter('end', $end)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /* ===================================================== */
+    /* ================= BOOKINGS OF ONE USER ============== */
+    /* ===================================================== */
+
+    /** Bookings that have not departed yet (soonest first), passed ones excluded. */
+    public function findUpcomingByUser(User $user): array
+    {
+        return $this->createQueryBuilder('b')
+            ->where('b.user = :user')
+            ->andWhere('b.departureDate >= :today')
+            ->andWhere('b.status != :passed')
+            ->setParameter('user', $user)
+            ->setParameter('today', new \DateTimeImmutable())
+            ->setParameter('passed', Status::PASSED)
+            ->orderBy('b.departureDate', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** Bookings flagged as passed (most recent first). */
+    public function findPastByUser(User $user): array
+    {
+        return $this->createQueryBuilder('b')
+            ->where('b.user = :user')
+            ->andWhere('b.status = :passed')
+            ->setParameter('user', $user)
+            ->setParameter('passed', Status::PASSED)
+            ->orderBy('b.returnDate', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findCancelledByUser(User $user): array
+    {
+        return $this->findBy(
+            ['user' => $user, 'status' => Status::CANCELLED],
+            ['departureDate' => 'DESC']
+        );
+    }
+
+    /** Every booking of the user, ordered by departure date. */
+    public function findAllByUser(User $user): array
+    {
+        return $this->findBy(['user' => $user], ['departureDate' => 'ASC']);
+    }
+
+    public function save(Booking $booking): void
+    {
+        $this->getEntityManager()->persist($booking);
+        $this->getEntityManager()->flush();
     }
 }

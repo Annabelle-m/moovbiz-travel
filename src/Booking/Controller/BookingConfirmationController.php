@@ -11,13 +11,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Shared\Constant\Role;
 use App\Shared\Constant\FlashType;
 use App\Shared\Constant\Routes;
+use App\Shared\Service\LayoutResolver;
 
 #[Route(path: '/booking')]
 #[IsGranted(attribute: Role::CONSULTANT)]
 class BookingConfirmationController extends AbstractController
 {
     #[Route(path: '/{id}/confirmation', name: Routes::BOOKING_CONFIRMATION, methods: ['GET'])]
-    public function bookingConfirmation(Booking $booking): Response
+    public function bookingConfirmation(Booking $booking, LayoutResolver $layoutResolver): Response
     {
         /** @var User|null $user */
         $user = $this->getUser();
@@ -54,21 +55,8 @@ class BookingConfirmationController extends AbstractController
             $this->addFlash(type: FlashType::SUCCESS, message: 'Votre demande de réservation est bien prise en compte.');
         }
 
-        // =============================
-        // LAYOUT & ROUTES SELON LE RÔLE
-        // =============================
-        $layout = $isAdmin
-            ? 'dashboard/admin/dashboard_layout.html.twig'
-            : 'dashboard/consultant/dashboard_layout.html.twig';
-
-        $dashboardRoute = $isAdmin
-            ? Routes::ADMIN_DASHBOARD
-            : Routes::CONSULTANT_DASHBOARD;
-
-        return $this->render(view: 'booking/booking_confirmation.html.twig', parameters: [
-            'layout' => $layout,
-            'dashboard_route' => $dashboardRoute,
+        return $this->render('booking/booking_confirmation.html.twig', [
             'booking' => $booking,
-        ]);
+        ] + $layoutResolver->viewContext());
     }
 }

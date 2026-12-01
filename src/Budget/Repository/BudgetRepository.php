@@ -43,7 +43,7 @@ class BudgetRepository extends ServiceEntityRepository
         $budget = $this->findOneBy([
             'company' => $company,
             'year'    => $year,
-            'month'   => 0,
+            'month'   => Budget::ANNUAL_MONTH,
         ]);
 
         if (!$budget) {
@@ -51,7 +51,7 @@ class BudgetRepository extends ServiceEntityRepository
             $budget
                 ->setCompany($company)
                 ->setYear($year)
-                ->setMonth(0)
+                ->setMonth(Budget::ANNUAL_MONTH)
                 ->setAmountTotal(0);
 
             $this->getEntityManager()->persist($budget);
@@ -72,7 +72,7 @@ class BudgetRepository extends ServiceEntityRepository
             ->select('COALESCE(SUM(b.amountTotal), 0)')
             ->where('b.company = :company')
             ->andWhere('b.year = :year')
-            ->andWhere('b.month = 0')
+            ->andWhere('b.month = ' . Budget::ANNUAL_MONTH)
             ->setParameter('company', $company)
             ->setParameter('year', $year)
             ->getQuery()
@@ -155,5 +155,11 @@ class BudgetRepository extends ServiceEntityRepository
             ->setParameter('end', $this->yearEnd($year))
             ->getQuery()
             ->getArrayResult();
+    }
+
+    public function save(Budget $budget): void
+    {
+        $this->getEntityManager()->persist($budget);
+        $this->getEntityManager()->flush();
     }
 }

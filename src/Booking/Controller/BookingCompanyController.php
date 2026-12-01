@@ -2,35 +2,31 @@
 
 namespace App\Booking\Controller;
 
-use App\Booking\Repository\BookingRepository;
+use App\Account\Entity\User;
+use App\Booking\Service\BookingQueryService;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
+use App\Shared\Service\LayoutResolver;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use App\Shared\Constant\Role;
-use App\Shared\Constant\Routes;
 
 #[Route(path: '/admin/bookings')]
 #[IsGranted(attribute: Role::ADMIN)]
 class BookingCompanyController extends AbstractController
 {
     #[Route(path: '/company', name: Routes::ADMIN_COMPANY_BOOKINGS, methods: ['GET'])]
-    public function index(BookingRepository $bookingRepository): Response
+    public function index(BookingQueryService $bookingQuery, LayoutResolver $layoutResolver): Response
     {
-        /** @var \App\Entity\User $admin */
+        /** @var User $admin */
         $admin = $this->getUser();
-
-        if (!$admin || !$admin->getCompany()) {
+        if (!$admin->getCompany()) {
             throw $this->createAccessDeniedException();
         }
 
-        $bookings = $bookingRepository->findByCompany(
-            $admin->getCompany()
-        );
-
-        return $this->render(view: 'booking/booking_company.html.twig', parameters: [
-            'layout'   => 'dashboard/admin/dashboard_layout.html.twig',
-            'bookings' => $bookings,
+        return $this->render('booking/booking_company.html.twig', $layoutResolver->viewContext() + [
+            'bookings' => $bookingQuery->forCompany($admin->getCompany()),
         ]);
     }
 }
