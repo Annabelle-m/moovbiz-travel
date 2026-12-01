@@ -2,9 +2,9 @@
 
 namespace App\Tests\Unit;
 
-use App\Entity\Booking;
-use App\Entity\User;
-use App\Enum\Status;
+use App\Booking\Entity\Booking;
+use App\Account\Entity\User;
+use App\Booking\Enum\Status;
 use PHPUnit\Framework\TestCase;
 
 class BookingStatusTest extends TestCase

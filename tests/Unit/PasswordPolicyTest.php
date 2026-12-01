@@ -2,7 +2,7 @@
 
 namespace App\Tests\Unit;
 
-use App\Security\PasswordPolicy;
+use App\Account\Service\PasswordPolicy;
 use PHPUnit\Framework\TestCase;
 
 final class PasswordPolicyTest extends TestCase

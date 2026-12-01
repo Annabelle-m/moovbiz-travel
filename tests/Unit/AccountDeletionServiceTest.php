@@ -2,10 +2,10 @@
 
 namespace App\Tests\Unit;
 
-use App\Entity\User;
-use App\Exception\LastAdminException;
-use App\Repository\UserRepository;
-use App\Service\AccountDeletionService;
+use App\Account\Entity\User;
+use App\Account\Exception\LastAdminException;
+use App\Account\Repository\UserRepository;
+use App\Account\Service\AccountDeletionService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
