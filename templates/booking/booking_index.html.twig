@@ -1,47 +1,28 @@
 {% extends layout %}
+{% import 'components/ui.html.twig' as ui %}
 
-{% block title %}
-	Mes Voyages –
-	{{ app.user.lastname|upper }}
-	{{ app.user.firstname|capitalize}}
-{% endblock %}
+{% block title %}Mes voyages – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}{% endblock %}
 
 {% block dashboard_main %}
-	<h1>Mes voyages</h1>
-	<p>Ici vous pouvez gérer vos réservations et vos demandes de voyages.</p>
+	<h1 class="mb-page-title">Mes voyages</h1>
+	<p class="mb-page-subtitle">Gérez vos réservations et vos demandes de voyages.</p>
 
-	<div class="dashboard-grid">
-		<div class="card">
-			<h2 class="card-title-top">Nouvelle réservation</h2>
-			<a href="{{ path('new_booking_request') }}" class="btn btn-primary">Réserver un voyage</a>
-		</div>
-		<div class="card">
-			<h2 class="card-title-top">Mes réservations</h2>
-			<a href="{{ path('booking_list') }}" class="btn btn-secondary">Mes réservations</a>
-		</div>
-        {% if is_granted('ROLE_ADMIN') %}
-		<div class="card">
-			<h2 class="card-title-top">Réservations en attente</h2>
-			<a href="{{ path('admin_pending_bookings') }}" class="btn btn-secondary">Réservations en attente</a>
-		</div>
-		<div class="card">
-			<h2 class="card-title-top">Les réservations entreprise</h2>
-			<a href="{{ path('admin_company_bookings') }}" class="btn btn-secondary">Réservations entreprise</a>
-		</div>
-        {% endif %}
-	</div>
-
-	{# ===== LIEN RETOUR DASHBOARD ===== #}
-	<div class="mt-4">
-		<a href="{{ path(dashboard_route) }}" class="link-primary">
-			← Retour au tableau de bord
+	<section class="mb-tiles">
+		<a class="mb-tile" href="{{ path('new_booking_request') }}">
+			<div class="mb-tile__head"><h2 class="mb-tile__title">Réserver un voyage</h2><span class="mb-tile__icon">{{ ui.icon('plane', 28) }}</span></div>
 		</a>
-	</div>
+		<a class="mb-tile" href="{{ path('booking_list') }}">
+			<div class="mb-tile__head"><h2 class="mb-tile__title">Mes réservations</h2><span class="mb-tile__icon">{{ ui.icon('list', 28) }}</span></div>
+		</a>
+		{% if is_granted('ROLE_ADMIN') %}
+			<a class="mb-tile" href="{{ path('admin_pending_bookings') }}">
+				<div class="mb-tile__head"><h2 class="mb-tile__title">Réservations en attente</h2><span class="mb-tile__icon">{{ ui.icon('clock', 28) }}</span></div>
+			</a>
+			<a class="mb-tile" href="{{ path('admin_company_bookings') }}">
+				<div class="mb-tile__head"><h2 class="mb-tile__title">Réservations entreprise</h2><span class="mb-tile__icon">{{ ui.icon('building', 28) }}</span></div>
+			</a>
+		{% endif %}
+	</section>
 
-{% block javascripts %}
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="{{ asset('js/pages/budget/budgetChart.js') }}"></script>
-	<script src="{{ asset('js/pages/budget/budgetUserFilter.js') }}"></script>
-    <script src="{{ asset('js/pages/budget/budgetEdit.js') }}"></script>
-{% endblock %}
+	<a href="{{ path(dashboard_route) }}" class="mb-btn mb-btn--outline">← Retour au tableau de bord</a>
 {% endblock %}

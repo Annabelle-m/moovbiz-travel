@@ -1,0 +1,20 @@
+{#
+  CSS-only modal. Use with embed:
+    {% embed 'components/modal.html.twig' with {id: 'invite', title: '…', lead: '…'} %}
+      {% block body %} … {% endblock %}
+    {% endembed %}
+  Open it with  <label for="invite" class="mb-btn">…</label>; close with the X, the overlay or any <label for="invite">.
+  Set `open: true` to render it already open.
+#}
+<input type="checkbox" id="{{ id }}" class="mb-modal-toggle mb-visually-hidden-input" aria-label="{{ title }}"{{ open|default(false) ? ' checked' : '' }}>
+<div class="mb-modal" role="dialog" aria-modal="true" aria-labelledby="{{ id }}-title">
+	<label class="mb-modal__overlay" for="{{ id }}"></label>
+	<div class="mb-modal__dialog">
+		<label class="mb-modal__close" for="{{ id }}" aria-label="Fermer">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+		</label>
+		<h2 class="mb-modal__title" id="{{ id }}-title">{{ title }}</h2>
+		{% if lead|default('') %}<p class="mb-modal__lead">{{ lead }}</p>{% endif %}
+		{% block body %}{% endblock %}
+	</div>
+</div>

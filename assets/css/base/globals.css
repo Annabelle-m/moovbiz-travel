@@ -228,7 +228,7 @@ a.mb-row-card:hover { background: var(--mb-color-primary-light); transform: tran
 
 /* ---------- Modal (CSS-only: checkbox toggle) -------------------------------- */
 .mb-modal { display: none; position: fixed; inset: 0; z-index: 1050; align-items: center; justify-content: center; padding: var(--mb-space-5); }
-#mb-modal-toggle:checked ~ .mb-modal, .mb-modal.is-open { display: flex; }
+.mb-modal-toggle:checked + .mb-modal, .mb-modal.is-open { display: flex; }
 .mb-modal__overlay { position: absolute; inset: 0; background: var(--mb-color-overlay); cursor: pointer; }
 .mb-modal__dialog { position: relative; width: 100%; max-width: var(--mb-modal-width); max-height: 92vh; overflow: auto; padding: 40px; background: var(--mb-color-card); border-radius: 36px; box-shadow: var(--mb-shadow-modal); }
 .mb-modal__title { margin-bottom: var(--mb-space-2); padding-right: 56px; font-size: 40px; }
@@ -348,3 +348,16 @@ a.mb-row-card:hover { background: var(--mb-color-primary-light); transform: tran
 .mb-selection > div { padding: var(--mb-space-6); background: var(--mb-color-surface); border-radius: var(--mb-radius-md); }
 .mb-selection h3 { margin-bottom: var(--mb-space-3); font-size: var(--mb-text-lg); }
 .mb-total { margin: var(--mb-space-6) 0; text-align: center; }
+
+/* ---------- Profile header, definition list, danger zone ---------------------- */
+.mb-profile-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-6); }
+.mb-profile-head .mb-initials { flex-basis: 96px; width: 96px; height: 96px; background: var(--mb-color-card); color: var(--mb-color-primary-dark); font-size: 34px; }
+.mb-profile-head h2 { margin: 0 0 var(--mb-space-1); color: var(--mb-color-on-primary); font-size: var(--mb-text-2xl); }
+.mb-defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--mb-space-5) var(--mb-space-8); margin: 0; }
+.mb-defs dt { margin-bottom: var(--mb-space-1); font: var(--mb-weight-medium) var(--mb-text-xs)/1.4 var(--mb-font-mono); letter-spacing: var(--mb-tracking-label); text-transform: uppercase; color: var(--mb-color-muted); }
+.mb-defs dd { margin: 0; font-size: var(--mb-text-md); font-weight: var(--mb-weight-semibold); overflow-wrap: anywhere; }
+.mb-panel--danger { border-color: var(--mb-color-danger-bg); }
+.mb-panel--danger .mb-panel__title { color: var(--mb-color-danger-ink); }
+@media (max-width: 767.98px) {
+	.mb-profile-head .mb-initials { flex-basis: 64px; width: 64px; height: 64px; font-size: 22px; }
+}

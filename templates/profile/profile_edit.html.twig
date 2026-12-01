@@ -1,80 +1,28 @@
 {% extends layout %}
+{% import 'components/ui.html.twig' as ui %}
 
-{% block title %}
-    Modifier mon profil – {{ app.user.lastName|upper }} {{ app.user.firstName|capitalize }}
-{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
-{% endblock %}
+{% block title %}Modifier mon profil – {{ app.user.lastName|upper }} {{ app.user.firstName|capitalize }}{% endblock %}
 
 {% block dashboard_main %}
+	<h1 class="mb-page-title">Modifier mon profil</h1>
+	<p class="mb-page-subtitle">Renseignez les informations à modifier</p>
 
-	{% for label, messages in app.flashes %}
-		{% for message in messages %}
-			<div class="flash-message {{ label }}">
-				{{ message }}
+	<section class="mb-panel">
+		<h2 class="mb-panel__title">Informations personnelles</h2>
+		<form method="POST">
+			<div class="mb-grid-2">
+				{{ ui.field('phone', 'Téléphone', user.phone ? '0' ~ user.phone : '', 'tel') }}
+				{{ ui.field('city', 'Ville', user.city) }}
 			</div>
-		{% endfor %}
-	{% endfor %}
-    
-<h1>Mon profil</h1>
-{# ===== MODE LECTURE PROFIL ===== #}
-<div class="card profile-card" id="profile-read">
-    <div class="profile-row">
-        <div class="profile-label">Nom :</div>
-        <div class="profile-value">{{ app.user.lastName|upper }}</div>
-    </div>
-    <div class="profile-row">
-        <div class="profile-label">Prénom :</div>
-        <div class="profile-value">{{ app.user.firstName|capitalize }}</div>
-    </div>
-    <div class="profile-row">
-        <div class="profile-label">Date de naissance :</div>
-        <div class="profile-value">{{ app.user.birthDate|date('d/m/Y') }}</div>
-    </div>
-    <div class="profile-row">
-        <div class="profile-label">Email :</div>
-        <div class="profile-value">{{ app.user.email }}</div>
-    </div>
-</div>
+			{{ ui.field('address', 'Adresse', user.address) }}
+			{{ ui.field('zipCode', 'Code postal', user.zipCode) }}
 
-<br>
-<h1>Modifier mes informations personnelles</h1>
-<p>Renseignez les informations à modifier :</p>
-{# ===== MODE EDIT===== #}
-<div class="card profile-card">
-    <form method="POST">
-        <div class="profile-row">
-            <label class="profile-label" for="phone">Téléphone :</label>
-            <input class="profile-value"  type="text" id="phone" name="phone" value="{{ user.phone ? '0' ~ user.phone : '' }}">
-        </div>
+			<div class="mb-actions">
+				<a href="{{ path('profile') }}" class="mb-btn mb-btn--outline">Annuler</a>
+				<button class="mb-btn" type="submit">Enregistrer</button>
+			</div>
+		</form>
+	</section>
 
-        <div class="profile-row">
-            <label class="profile-label" for="address">Adresse :</label>
-            <input class="profile-value"  type="text" id="address" name="address"  value="{{ user.address }}">
-        </div>
-
-        <div class="profile-row">
-            <label class="profile-label" for="zipCode">Code postal :</label>
-            <input class="profile-value"  type="text" id="zipCode" name="zipCode" value="{{ user.zipCode }}">
-        </div>
-
-        <div class="profile-row">
-            <label class="profile-label" for="city">Ville :</label>
-            <input class="profile-value" type="text" id="city" name="city"  value="{{ user.city }}">
-        </div>
-
-        <div class="form-actions mt-3">
-            <button class="btn btn-primary" type="submit">Enregistrer</button>
-            <a href="{{ path('profile') }}" class="btn btn-secondary">Annuler</a>
-        </div>
-    </form>
-</div>
-
-	{% block javascripts %}
-		<script src="{{ asset('js/components/flashMessage.js') }}"></script>
-		<script src="{{ asset('js/components/profileToggle.js') }}"></script>
-	{% endblock %}
+	<script src="{{ asset('js/components/flashMessage.js') }}"></script>
 {% endblock %}
