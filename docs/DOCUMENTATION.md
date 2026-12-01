@@ -1,5 +1,7 @@
 # MoovBiz Travel: technical documentation
 
+🇫🇷 [Version française](DOCUMENTATION.fr.md)
+
 Detailed documentation for developers. For a general presentation of the project, see the [README](../README.md).
 
 ## Contents

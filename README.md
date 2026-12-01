@@ -1,5 +1,7 @@
 # MoovBiz Travel
 
+🇫🇷 [Version française](README.fr.md)
+
 Business-travel web application: employees request flights, administrators validate them, and budgets are allocated and tracked per collaborator.
 
 Built with **PHP 8 / Symfony 6.4**, Doctrine ORM, Twig and **MySQL**.
