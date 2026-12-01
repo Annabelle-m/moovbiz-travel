@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use App\Service\BookingApprovalPolicy;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -50,8 +51,26 @@ final class UserEditAdminController extends AbstractController
             $user->setZipCode($request->request->get('zipCode'));
             $user->setCity($request->request->get('city'));
 
-            // Budget (ENTIER UNIQUEMENT)
+            // Budget (ENTIER UNIQUEMENT) – only administrators can allocate it
             $user->setBudget((int) $request->request->get('budget'));
+
+            // Booking rules: cap per trip, validation on every booking (default) or automatic threshold
+            $capRaw = trim((string) $request->request->get('tripCap'));
+            $tripCap = $capRaw !== '' ? (int) $capRaw : null;
+            $requiresValidation = $request->request->has('requiresValidation');
+            $thresholdRaw = trim((string) $request->request->get('autoValidationThreshold'));
+            $threshold = $thresholdRaw !== '' ? (int) $thresholdRaw : null;
+
+            $error = BookingApprovalPolicy::validateSettings($tripCap, $requiresValidation, $threshold);
+            if ($error !== null) {
+                $this->addFlash('error', $error);
+                return $this->redirectToRoute('admin_user_edit', ['id' => $user->getId()]);
+            }
+
+            $user
+                ->setTripCap($tripCap)
+                ->setRequiresValidation($requiresValidation)
+                ->setAutoValidationThreshold($requiresValidation ? null : $threshold);
 
             // Actif
             $user->setIsActive($request->request->has('isActive'));

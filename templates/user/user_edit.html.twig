@@ -76,6 +76,26 @@
 				<input class="profile-value" type="number" id="budget" name="budget" min="0" step="1" value="{{ user.budget }}">
 			</div>
 
+			<div class="profile-row">
+				<label class="profile-label" for="tripCap">Plafond par voyage (€) :</label>
+				<input class="profile-value" type="number" id="tripCap" name="tripCap" min="0" step="1" value="{{ user.tripCap }}">
+			</div>
+
+			<div class="profile-row">
+				<label class="profile-label" for="requiresValidation">Validation à chaque réservation :</label>
+				<div class="form-check form-switch">
+					<input class="form-check-input" type="checkbox" role="switch" id="requiresValidation" name="requiresValidation" {% if user.requiresValidation %} checked {% endif %}>
+				</div>
+				<small class="text-muted">Activé par défaut : chaque demande doit être approuvée par un administrateur.</small>
+			</div>
+
+			<div class="profile-row" id="auto-validation-row" {% if user.requiresValidation %} hidden {% endif %}>
+				<label class="profile-label" for="autoValidationThreshold">Validation automatique sous (€) :</label>
+				<input class="profile-value" type="number" id="autoValidationThreshold" name="autoValidationThreshold" min="0" step="1" value="{{ user.autoValidationThreshold }}">
+				<small id="threshold-hint" class="text-muted">Les réservations sous ce montant sont validées sans approbation. Ce seuil ne peut pas dépasser le plafond par voyage.</small>
+				<div id="threshold-error" class="text-danger" role="alert" hidden>Le seuil de validation automatique ne peut pas être supérieur au plafond par voyage.</div>
+			</div>
+
 			<h2 class="mt-4">Les informations complémentaires</h2>
 
 			<div class="profile-row">
@@ -99,7 +119,7 @@
 			</div>
 
 			<div class="form-actions mt-3">
-				<button type="submit" class="btn btn-primary">Enregistrer</button>
+				<button type="submit" id="save-profile" class="btn btn-primary">Enregistrer</button>
 				<a href="{{ path('profile') }}" class="btn btn-secondary">Annuler</a>
 			</div>
 
@@ -116,6 +136,7 @@
 		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
 		<script src="{{ asset('js/components/flashMessage.js') }}"></script>
 		<script src="{{ asset('js/components/profileToggle.js') }}"></script>
+		<script src="{{ asset('js/pages/user/budgetRules.js') }}"></script>
 	{% endblock %}
 
 {% endblock %}
