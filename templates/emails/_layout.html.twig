@@ -1,0 +1,19 @@
+{#
+  Shared e-mail shell. E-mail clients ignore CSS variables and external CSS, so the charter
+  is mirrored here as Twig variables (keep in sync with assets/css/base/variables.css).
+#}
+{% set brand = {primary: '#6C5BA8', dark: '#4B3D82', light: '#E6E0F6', surface: '#F5F3FA', ink: '#1F1B2E', muted: '#5F5A73'} %}
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:24px 12px;background:{{ brand.surface }};font-family:'DM Sans',Arial,sans-serif;line-height:1.6;color:{{ brand.ink }}">
+	<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto">
+		<tr><td style="padding:0 0 16px 8px;font-size:24px;font-weight:800;color:{{ brand.dark }}">moovbiz<span style="font-weight:500;color:{{ brand.primary }}">travel</span></td></tr>
+		<tr><td style="background:#ffffff;border:1px solid {{ brand.light }};border-radius:28px;padding:32px">
+			<h2 style="margin:0 0 16px;font-size:26px;line-height:1.15;color:{{ brand.dark }}">{% block heading %}{% endblock %}</h2>
+			{% block content %}{% endblock %}
+		</td></tr>
+		<tr><td style="padding:16px 8px;font-size:13px;color:{{ brand.muted }}">MoovBiz Travel – Solution de gestion des voyages d’affaires</td></tr>
+	</table>
+</body>
+</html>

@@ -5,6 +5,7 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     # Business values exposed to Twig (single source: the PHP constants)
+    app.invitation_validity_hours: !php/const App\Shared\Constant\Limit::INVITATION_VALIDITY_HOURS
     app.password_min_length: !php/const App\Account\Service\PasswordPolicy::MIN_LENGTH
 
 services:

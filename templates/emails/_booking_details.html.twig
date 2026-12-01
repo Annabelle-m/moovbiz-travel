@@ -1,0 +1,30 @@
+{# Flight details table shared by the booking e-mails. Param: booking, show_status (bool) #}
+{% macro row(label, value) %}
+	<tr>
+		<td style="padding:8px 0;border-top:1px solid #E6E0F6;color:#5F5A73;width:45%">{{ label }}</td>
+		<td style="padding:8px 0;border-top:1px solid #E6E0F6;font-weight:600">{{ value }}</td>
+	</tr>
+{% endmacro %}
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px 0">
+	{{ _self.row('Départ', booking.departureCity) }}
+	{{ _self.row('Date de départ', booking.departureDate|date('d/m/Y')) }}
+	{{ _self.row('Heure de départ', booking.departureTime) }}
+	{{ _self.row('Arrivée', booking.arrivalCity) }}
+	{{ _self.row('Date d’arrivée', booking.arrivalDate|date('d/m/Y')) }}
+	{{ _self.row('Heure d’arrivée', booking.arrivalTime) }}
+	{{ _self.row('Compagnie', booking.outboundAirline) }}
+	{{ _self.row('Numéro de vol', booking.outboundFlightNumber) }}
+	{% if booking.returnDate %}
+		{{ _self.row('Départ (retour)', booking.returnCity) }}
+		{{ _self.row('Date de retour', booking.returnDate|date('d/m/Y')) }}
+		{{ _self.row('Heure de départ', booking.returnTime) }}
+		{{ _self.row('Arrivée (retour)', booking.arrivalReturnCity) }}
+		{{ _self.row('Date d’arrivée', booking.arrivalReturnDate|date('d/m/Y')) }}
+		{{ _self.row('Heure d’arrivée', booking.arrivalReturnTime) }}
+		{{ _self.row('Compagnie', booking.inboundAirline) }}
+		{{ _self.row('Numéro de vol', booking.inboundFlightNumber) }}
+	{% endif %}
+	{{ _self.row('Classe', booking.travelClass) }}
+	{{ _self.row('Montant', booking.amount ~ ' €') }}
+	{% if show_status|default(false) %}{{ _self.row('Statut', booking.status.getFrenchTranslation()) }}{% endif %}
+</table>
