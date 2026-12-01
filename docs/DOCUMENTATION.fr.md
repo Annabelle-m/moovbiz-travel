@@ -1,0 +1,177 @@
+# MoovBiz Travel : documentation technique
+
+🇬🇧 [English version](DOCUMENTATION.md)
+
+Documentation détaillée pour les développeurs. Pour une présentation générale du projet, voir le [README](../README.fr.md).
+
+## Sommaire
+
+1. Rôles et droits
+2. Démarrage en local
+3. Configuration
+4. Règles métier
+5. Sécurité
+6. Structure du projet
+7. Tests
+8. Organisation Git
+
+---
+
+## 1. Rôles et droits
+
+| Rôle | Peut faire |
+|---|---|
+| `ROLE_CONSULTANT` (collaborateur) | Rechercher et réserver des vols, voir ses réservations, modifier ses coordonnées, **voir** son budget, supprimer son compte |
+| `ROLE_ADMIN` | Tout ce qui précède, plus : inviter et modifier les utilisateurs, **attribuer les budgets**, définir les règles de réservation, activer ou désactiver les comptes, valider ou refuser les réservations, supprimer n'importe quel compte |
+
+La hiérarchie des rôles est `ROLE_ADMIN > ROLE_CONSULTANT > ROLE_USER`.
+Seuls les administrateurs peuvent modifier le budget d'un utilisateur et l'interrupteur **compte actif**.
+
+---
+
+## 2. Démarrage en local
+
+### Prérequis
+
+- PHP >= 8.1 avec `ext-ctype` et `ext-iconv`
+- [Composer](https://getcomposer.org/)
+- MySQL 8 et phpMyAdmin (par exemple avec **XAMPP**, **Laragon** ou **MAMP**)
+
+### Installation
+
+```bash
+git clone https://github.com/Annabelle-m/moovbiz-travel.git
+cd moovbiz-travel
+composer install
+
+cp .env.example .env        # puis modifier .env (voir section 3)
+```
+
+1. Démarrer MySQL et ouvrir phpMyAdmin.
+2. Créer une base vide nommée `moovbiz_travel` (interclassement `utf8mb4_general_ci`).
+3. Créer les tables :
+
+```bash
+php bin/console doctrine:schema:update --force
+```
+
+> Sur une base existante et à jour, utiliser plutôt `php bin/console doctrine:migrations:migrate`.
+> Les migrations de ce dépôt ne contiennent pas la création initiale des tables `user` et `booking` : utiliser `schema:update` pour une toute nouvelle base.
+
+4. Lancer l'application :
+
+```bash
+symfony server:start        # ou : php -S localhost:8000 -t public
+```
+
+5. Créer un premier administrateur. Charger les fixtures en développement (`php bin/console doctrine:fixtures:load`) ou insérer un utilisateur dans phpMyAdmin avec les rôles `["ROLE_ADMIN"]`, `is_active = 1`, `must_change_password = 0` et un mot de passe haché généré par `php bin/console security:hash-password`.
+
+---
+
+## 3. Configuration
+
+`.env` n'est **pas suivi par Git** (il contient des secrets). Copier `.env.example` et renseigner :
+
+| Variable | Description |
+|---|---|
+| `APP_ENV` | `dev` en local, `prod` en production |
+| `APP_SECRET` | Longue chaîne aléatoire (par ex. `php -r "echo bin2hex(random_bytes(32));"`) |
+| `DATABASE_URL` | par ex. `mysql://root:@127.0.0.1:3306/moovbiz_travel?serverVersion=8.0&charset=utf8mb4` |
+| `MESSENGER_TRANSPORT_DSN` | Transport Messenger (par défaut : Doctrine) |
+| `MAILER_DSN` | Transport des e-mails (en développement, utiliser un outil local comme Mailpit) |
+
+Ne jamais commiter de vrais identifiants. Les valeurs propres à une machine vont dans `.env.local`.
+
+---
+
+## 4. Règles métier
+
+### Mots de passe (politique de type CNIL)
+
+Un mot de passe doit contenir au moins **12 caractères**, avec une minuscule, une majuscule, un chiffre et un caractère spécial, et ne doit pas contenir le prénom, le nom ou l'e-mail de l'utilisateur. La règle se trouve dans `App\Security\PasswordPolicy`, exposée par la contrainte de validation `StrongPassword`, et utilisée à l'inscription et à la réinitialisation du mot de passe.
+
+### E-mail unique
+
+Une adresse e-mail ne peut être liée qu'à un seul compte (`UniqueEntity` sur `User`). Le formulaire d'invitation vérifie la disponibilité en direct (`GET /admin/user/email-exists`) et le serveur revérifie à l'envoi.
+
+### Invitations
+
+Un administrateur invite un collaborateur par e-mail. Le collaborateur reçoit un lien, valable **48 heures**, pour choisir lui-même son mot de passe. Aucun mot de passe temporaire n'est envoyé.
+
+### Suppression de compte (RGPD)
+
+`App\Service\AccountDeletionService` efface les données personnelles et **anonymise** la ligne, afin que les réservations gardent une référence valide (les pièces comptables peuvent être conservées pendant la durée légale). Les réservations à venir sont annulées. Le dernier administrateur actif ne peut pas être supprimé.
+
+- Un utilisateur supprime son propre compte depuis **Profil**, après confirmation de son mot de passe.
+- Un administrateur peut supprimer n'importe quel compte depuis la page de l'utilisateur.
+
+### Budget et validation des réservations
+
+Pour chaque utilisateur, un administrateur définit :
+
+- **Budget** : montant alloué (en lecture seule pour l'utilisateur)
+- **Plafond par voyage** : montant maximal d'un seul voyage
+- **Validation à chaque réservation** : activée par défaut
+- **Seuil de validation automatique** : uniquement quand l'interrupteur précédent est désactivé ; les réservations jusqu'à ce montant sont validées automatiquement
+
+Le seuil ne peut **jamais dépasser le plafond par voyage**. Cette règle est contrôlée dans le navigateur, puis de nouveau côté serveur (`BookingApprovalPolicy::validateSettings`). Une réservation au-dessus du plafond est refusée.
+
+---
+
+## 5. Sécurité
+
+- Authentification par session avec un authenticator personnalisé, protection CSRF et « se souvenir de moi »
+- Les comptes inactifs, et ceux qui doivent encore choisir leur mot de passe, ne peuvent pas se connecter
+- Contrôle d'accès par rôles (`access_control` et `#[IsGranted]`)
+- Les secrets restent hors de Git (`.env`, `config/jwt/*.pem`)
+
+### JWT et refresh tokens (branche optionnelle)
+
+Une couche API sans état (jeton d'accès de courte durée + refresh token rotatif dans un cookie `HttpOnly`) est disponible sur la branche **`feat/jwt-refresh-tokens`**. Elle n'est pas fusionnée dans `main`, car elle demande de nouveaux paquets Composer. Voir `docs/AUTH_JWT.md` sur cette branche (rédigé en français).
+
+---
+
+## 6. Structure du projet
+
+```
+src/
+  Controller/        Contrôleurs Admin, Booking, Dashboard, Profile, Security
+  Entity/            User, Company, Booking, Budget
+  Enum/              Statut des réservations
+  Form/              Formulaires d'inscription et de profil
+  Security/          Authenticator, PasswordPolicy
+  Service/           AccountDeletionService, BookingApprovalPolicy, FlightSimulation
+  Validator/         Contrainte StrongPassword
+migrations/          Migrations Doctrine (MySQL)
+templates/           Templates Twig
+assets/css/          Feuilles de style (assets/css/base/refonte.css = couche de design)
+public/js/           Scripts des pages
+tests/               Tests PHPUnit
+```
+
+---
+
+## 7. Tests
+
+```bash
+composer install
+php bin/phpunit
+```
+
+Les tests unitaires couvrent la politique de mot de passe, les garde-fous de suppression de compte et les règles d'approbation des réservations.
+
+---
+
+## 8. Organisation Git
+
+Les fonctionnalités sont développées sur des branches `feat/*` avec de petits commits explicites, puis fusionnées dans `main` :
+
+| Branche | Contenu |
+|---|---|
+| `feat/password-policy` | Politique de mot de passe de type CNIL |
+| `feat/unique-email-and-invitation` | E-mail unique, invitation par e-mail |
+| `feat/delete-account` | Suppression de compte RGPD |
+| `feat/admin-only-account-status` | Interrupteur « actif » réservé aux admins |
+| `feat/budget-validation-rules` | Plafond par voyage, interrupteur de validation, seuil |
+| `feat/ui-refonte` | Couche de design |
+| `feat/jwt-refresh-tokens` | JWT + refresh tokens (non fusionnée) |
