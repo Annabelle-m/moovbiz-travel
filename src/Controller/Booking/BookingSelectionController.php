@@ -4,6 +4,7 @@ namespace App\Controller\Booking;
 
 use App\Entity\Booking;
 use App\Enum\Status;
+use App\Service\BookingApprovalPolicy;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,7 +17,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class BookingSelectionController extends AbstractController
 {
     #[Route(path: '/selection', name: 'booking_selection', methods: ['POST'])]
-    public function selection(Request $request, EntityManagerInterface $em): Response
+    public function selection(Request $request, EntityManagerInterface $em, BookingApprovalPolicy $approvalPolicy): Response
     {
         /** @var \App\Entity\User $user */
         $user = $this->getUser();
@@ -74,6 +75,14 @@ class BookingSelectionController extends AbstractController
             return $this->redirectToRoute(route: 'booking_request');
         }
 
+        if (!$isAdmin && $approvalPolicy->exceedsCap($user, (float) $amount)) {
+            $this->addFlash(type: 'error', message: sprintf(
+                'Ce voyage dépasse votre plafond par voyage (%d €).',
+                $user->getTripCap()
+            ));
+            return $this->redirectToRoute(route: 'booking_request');
+        }
+
         /* =============================
            CRÉATION BOOKING
         ============================== */
@@ -107,7 +116,7 @@ class BookingSelectionController extends AbstractController
         $booking->setTravelClass(travelClass: $travelClass);
         $booking->setAmount(amount: (float) $amount);
         $booking->setStatus(
-            status: $isAdmin ? Status::APPROVED : Status::PENDING
+            status: $approvalPolicy->statusFor($user, $isAdmin, (float) $amount)
         );
         $booking->setCreatedAt(createdAt: new \DateTimeImmutable());
         $booking->setUpdatedAt(updatedAt: new \DateTimeImmutable());

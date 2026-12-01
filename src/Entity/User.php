@@ -53,6 +53,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'float')]
     private float $budget = 0;
 
+    /** Maximum amount of a single trip, in euros (null = no cap). */
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $tripCap = null;
+
+    /** When true (default) every booking request must be approved by an administrator. */
+    #[ORM\Column(type: 'boolean', options: ['default' => true])]
+    private bool $requiresValidation = true;
+
+    /** Bookings up to this amount are approved automatically (only when requiresValidation is false). */
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $autoValidationThreshold = null;
+
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
@@ -258,6 +270,39 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setBudget(float $budget): self
     {
         $this->budget = $budget;
+        return $this;
+    }
+
+    public function getTripCap(): ?int
+    {
+        return $this->tripCap;
+    }
+
+    public function setTripCap(?int $tripCap): self
+    {
+        $this->tripCap = $tripCap;
+        return $this;
+    }
+
+    public function requiresValidation(): bool
+    {
+        return $this->requiresValidation;
+    }
+
+    public function setRequiresValidation(bool $requiresValidation): self
+    {
+        $this->requiresValidation = $requiresValidation;
+        return $this;
+    }
+
+    public function getAutoValidationThreshold(): ?int
+    {
+        return $this->autoValidationThreshold;
+    }
+
+    public function setAutoValidationThreshold(?int $threshold): self
+    {
+        $this->autoValidationThreshold = $threshold;
         return $this;
     }
 
