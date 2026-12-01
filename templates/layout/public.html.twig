@@ -1,0 +1,22 @@
+{# Public shell (login, register, password): pill topbar + centred card. Fill `auth_content`. #}
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% block body %}
+	<div class="mb-public">
+		<header class="mb-topbar">
+			<a class="mb-logo" href="{{ path('app_home') }}">moovbiz<b>travel</b></a>
+			<div class="mb-topbar__actions">
+				<a class="mb-btn mb-btn--outline mb-btn--sm" href="{{ path('app_login') }}">Connexion</a>
+			</div>
+		</header>
+		<main class="mb-auth">
+			<div class="mb-auth__card">
+				<h1 class="mb-auth__title">{% block auth_title %}{% endblock %}</h1>
+				<p class="mb-auth__lead">{% block auth_lead %}{% endblock %}</p>
+				{{ ui.flashes() }}
+				{% block auth_content %}{% endblock %}
+			</div>
+		</main>
+	</div>
+{% endblock %}

@@ -1,5 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
+    globals:
+        password_min_length: '%app.password_min_length%'
 
 when@test:
     twig:

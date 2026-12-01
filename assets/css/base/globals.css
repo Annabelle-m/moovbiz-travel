@@ -165,7 +165,7 @@ h1, h2, h3, h4 {
 .mb-error { margin: 0; font-size: var(--mb-text-sm); font-weight: var(--mb-weight-medium); color: var(--mb-color-danger); }
 .mb-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--mb-space-5); }
 /* Symfony form_row() output */
-.mb-form-symfony > div, .mb-form-symfony .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--mb-space-5); }
+.mb-form-symfony > div, .mb-form-symfony .mb-grid-2 > div, .mb-form-symfony .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--mb-space-5); }
 .mb-form-symfony label { font: var(--mb-weight-medium) var(--mb-text-xs)/1.4 var(--mb-font-mono); letter-spacing: var(--mb-tracking-label); text-transform: uppercase; color: var(--mb-color-muted); }
 .mb-form-symfony input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), .mb-form-symfony select, .mb-form-symfony textarea { width: 100%; height: var(--mb-control-height); padding: 0 18px; border: 1.5px solid var(--mb-color-line); border-radius: var(--mb-radius-sm); background: var(--mb-color-card); font: var(--mb-weight-medium) var(--mb-text-md)/1.3 var(--mb-font-body); outline: none; }
 .mb-form-symfony input:focus, .mb-form-symfony select:focus, .mb-form-symfony textarea:focus { border-color: var(--mb-color-primary); box-shadow: var(--mb-focus-ring); }
@@ -368,3 +368,19 @@ a.mb-row-card:hover { background: var(--mb-color-primary-light); transform: tran
 .mb-toggle:disabled { opacity: .5; cursor: not-allowed; }
 .mb-field input.is-invalid { border-color: var(--mb-color-danger); box-shadow: var(--mb-focus-ring-danger); }
 .mb-field input.is-valid { border-color: var(--mb-color-primary); }
+
+/* ---------- Public pages (login, register, password) --------------------------- */
+.mb-public { display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: var(--mb-space-4); }
+.mb-public .mb-topbar { width: 100%; max-width: 1200px; }
+.mb-auth { display: flex; flex: 1; align-items: center; justify-content: center; width: 100%; padding: var(--mb-space-8) 0; }
+.mb-auth__card { width: 100%; max-width: 560px; padding: var(--mb-space-10); background: var(--mb-color-card); border: 1px solid var(--mb-color-line-soft); border-radius: var(--mb-radius-xl); }
+.mb-auth__title { margin-bottom: var(--mb-space-2); font-size: var(--mb-text-2xl); }
+.mb-auth__lead { margin-bottom: var(--mb-space-6); color: var(--mb-color-muted); }
+.mb-auth__links { display: flex; flex-direction: column; gap: var(--mb-space-2); margin-top: var(--mb-space-6); text-align: center; font-size: var(--mb-text-base); }
+.mb-auth__links a, .mb-link { font-weight: var(--mb-weight-semibold); text-decoration: underline; text-underline-offset: 3px; }
+.mb-check { display: flex; align-items: center; gap: var(--mb-space-2); margin-bottom: var(--mb-space-5); }
+.mb-check input { accent-color: var(--mb-color-primary); width: 20px; height: 20px; }
+.mb-rules { margin: 0 0 var(--mb-space-2); padding-left: var(--mb-space-5); font-size: var(--mb-text-sm); color: var(--mb-color-muted); }
+@media (max-width: 767.98px) {
+	.mb-auth__card { padding: var(--mb-space-6) var(--mb-space-5); border-radius: var(--mb-radius-lg); }
+}
