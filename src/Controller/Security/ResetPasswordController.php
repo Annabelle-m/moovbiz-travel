@@ -3,6 +3,7 @@
 namespace App\Controller\Security;
 
 use App\Entity\User;
+use App\Security\PasswordPolicy;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -31,13 +32,24 @@ final class ResetPasswordController extends AbstractController
         }
 
         if ($request->isMethod(method: 'POST')) {
-            $plainPassword = $request->request->get('password');
+            $plainPassword = (string) $request->request->get('password');
+            $confirmation = $request->request->get('password_confirm');
 
-            if (strlen($plainPassword) < 8) {
-                $this->addFlash(type: 'error', message: 'Le mot de passe doit contenir au moins 8 caractères.');
-                return $this->redirectToRoute(route: 'app_reset_password', parameters: [
-                    'token' => $token,
-                ]);
+            if ($confirmation !== null && $confirmation !== $plainPassword) {
+                $this->addFlash('error', 'Les deux mots de passe ne correspondent pas.');
+                return $this->redirectToRoute('app_reset_password', ['token' => $token]);
+            }
+
+            $violations = PasswordPolicy::violations($plainPassword, [
+                $user->getFirstName(),
+                $user->getLastName(),
+                strstr((string) $user->getEmail(), '@', true) ?: '',
+            ]);
+            if ($violations !== []) {
+                foreach ($violations as $message) {
+                    $this->addFlash('error', $message);
+                }
+                return $this->redirectToRoute('app_reset_password', ['token' => $token]);
             }
 
             $user->setPassword(

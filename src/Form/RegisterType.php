@@ -11,7 +11,7 @@ use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\Length;
+use App\Validator\StrongPassword;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 class RegisterType extends AbstractType
@@ -47,11 +47,7 @@ class RegisterType extends AbstractType
                 'invalid_message' => 'Les mots de passe ne correspondent pas',
                 'constraints' => [
                     new NotBlank(['message' => 'Veuillez entrer un mot de passe']),
-                    new Length([
-                        'min' => 6,
-                        'minMessage' => 'Votre mot de passe doit faire au moins {{ limit }} caractères',
-                        'max' => 4096,
-                    ]),
+                    new StrongPassword(),
                 ],
             ]);
     }
