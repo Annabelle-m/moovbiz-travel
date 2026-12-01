@@ -1,146 +1,27 @@
 {% extends 'dashboard/consultant/dashboard_layout.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
 
-{% block title %}
-    Dashboard – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
-{% endblock %}
+{% block title %}Tableau de bord – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}{% endblock %}
 
 {% block dashboard_main %}
-{% set months = {
-    '01': 'Janv.',
-    '02': 'Fév.',
-    '03': 'Mar.',
-    '04': 'Avr.',
-    '05': 'Mai',
-    '06': 'Juin',
-    '07': 'Juil.',
-    '08': 'Août',
-    '09': 'Sept.',
-    '10': 'Oct.',
-    '11': 'Nov.',
-    '12': 'Déc.'
-} %} 
-<h1>
-    Bonjour {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}
-</h1>
+	<h1 class="mb-page-title">Bonjour <span style="color:var(--mb-color-primary)">{{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}</span></h1>
+	<p class="mb-page-subtitle">Voici un aperçu de vos prochains déplacements</p>
 
-<p class="text-secondary">
-    Voici un aperçu de vos prochains déplacements
-</p>
+	<section class="mb-tiles" aria-label="Raccourcis">
+		<a class="mb-tile" href="{{ path('booking_list', {status: 'approved'}) }}">
+			<div class="mb-tile__head"><h2 class="mb-tile__title">Voyages confirmés</h2><span class="mb-tile__icon">{{ ui.icon('plane', 28) }}</span></div>
+		</a>
+		<a class="mb-tile" href="{{ path('booking_list', {status: 'pending'}) }}">
+			<div class="mb-tile__head"><h2 class="mb-tile__title">Voyages en attente</h2><span class="mb-tile__icon">{{ ui.icon('clock', 28) }}</span></div>
+		</a>
+		<a class="mb-tile" href="{{ path('booking_list') }}">
+			<div class="mb-tile__head"><h2 class="mb-tile__title">Tous mes voyages</h2><span class="mb-tile__icon">{{ ui.icon('list', 28) }}</span></div>
+		</a>
+	</section>
 
-{# ===================== INFO CARDS ===================== #}
-<div class="dashboard-grid">
-    <div class="card info-card-container">
-        <div class="info-card">
+	<section class="mb-panel">
+		{% include 'components/booking_list.html.twig' with {bookings: upcomingBookings} only %}
+	</section>
 
-            <div class="card info-approved-booking">
-                <h2>Voyages Confirmés</h2>
-                <a href="{{ path('booking_list', {'status': 'approved'}) }}">
-                    <img src="{{ asset('images/icons/check-2.png') }}" alt="Confirmés">
-                </a>
-            </div>
-
-            <div class="card info-waiting-booking">
-                <h2>Voyages en Attente</h2>
-                <a href="{{ path('booking_list', {'status': 'pending'}) }}">
-                    <img src="{{ asset('images/icons/hourglass-2.png') }}" alt="En attente">
-                </a>
-            </div>
-
-            <div class="card info-total-booking">
-                <h2>Tous mes Voyages</h2>
-                <a href="{{ path('booking_list') }}">
-                    <img src="{{ asset('images/icons/bookings-list.png') }}" alt="Tous">
-                </a>
-            </div>
-
-        </div>
-    </div>
-</div>
-
-{# ===================== BOOKINGS GRID ===================== #}
-<div class="card">
-    <h2>Réservations à venir</h2>
-
-    {# ===== TRI ===== #}
-    <div class="table-header">
-        <div class="sort-container">
-            <label for="sortSelect">Trier par :</label>
-            <select id="sortSelect">
-                <option value="departure">Date de départ</option>
-                <option value="approved">Confirmé</option>
-                <option value="pending">En attente</option>
-                <option value="cancelled">Annulé</option>
-                <option value="rejected">Refusé</option>
-				<option value="created">Date de création</option>
-            </select>
-        </div>
-    </div>
-
-    {# ===== GRID RESERVATION ===== #}
-    <div class="bookings-grid" id="bookings-grid">
-        {% for booking in upcomingBookings %}
-            <div
-                class="booking-card"
-                data-departure="{{ booking.departureDate|date('Y-m-d') }}"
-                data-created="{{ booking.createdAt|date('Y-m-d H:i:s') }}"
-                data-status="{{ booking.status.value }}"
-            >
-
-                <div class="booking-route">
-                    {{ booking.departureCity }} → {{ booking.returnCity }}
-                </div>
-
-                <div class="booking-dates">
-                    <div>
-                        <span class="booking-date">
-                            {{ booking.departureDate|date('d') }} {{ months[booking.departureDate|date('m')] }} {{ booking.departureDate|date('Y') }}
-                        </span>
-                    </div>
-                    <div>
-                        <span class="booking-date">
-                            {{ booking.returnDate|date('d') }} {{ months[booking.returnDate|date('m')] }} {{ booking.returnDate|date('Y') }}
-                        </span>
-                    </div>
-                </div>
-
-                <div class="booking-status">
-                    <a
-                        href="{{ path('booking_confirmation', { id: booking.id }) }}"
-                        class="reservation-status {{ booking.status.value }}">
-                        {{ booking.status.getFrenchTranslation() }}
-                    </a>
-                </div>
-
-            </div>
-        {% endfor %}
-    </div>
-
-    {# ===== MESSAGE AUCUN RÉSULTAT (géré par JS) ===== #}
-    <div
-        id="no-bookings-message"
-        class="no-bookings-message"
-        style="display: none;"
-    >
-        Aucune réservation correspondant à ce filtre.
-    </div>
-
-    {# ===== PAGINATION (seulement si données serveur) ===== #}
-    {% if upcomingBookings is not empty %}
-        <div class="pagination-controls">
-            <button class="prev-page btn btn-primary" disabled>
-                Précédent
-            </button>
-            <span class="page-info">Page 1 / 1</span>
-            <button class="next-page btn btn-primary">
-                Suivant
-            </button>
-        </div>
-    {% endif %}
-</div>
-
-{# ===================== SCRIPTS ===================== #}
-<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
-<script src="{{ asset('js/pages/dashboard/dashboardControls.js') }}"></script>
-<script src="{{ asset('js/pages/dashboard/dashboardBurger.js') }}"></script>
-
+	<script src="{{ asset('js/components/bookingList.js') }}"></script>
 {% endblock %}

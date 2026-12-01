@@ -1,0 +1,66 @@
+{#
+  Reusable UI macros — import with:  {% import 'components/ui.html.twig' as ui %}
+  Styles: assets/css/base/globals.css (tokens in variables.css).
+#}
+
+{# ---- Icons (24x24 stroke icons, inherit currentColor) ---- #}
+{% macro icon(name, size = 20) %}
+	{%- set paths = {
+		'dashboard': '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+		'plane': '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21 4 19 4s-2.5 1-4 2.5L11 10 2.8 8.2 1.5 9.5l6.3 3.8-3 3-3-.5L1 17l3.5 1.5L6 22l1.1-.8-.5-3 3-3 3.8 6.3z"/>',
+		'list': '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+		'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+		'building': '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 21v-4h6v4"/>',
+		'user-plus': '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>',
+		'user': '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+		'users': '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6"/>',
+		'wallet': '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1"/>',
+		'logout': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+		'close': '<path d="M6 6l12 12M18 6L6 18"/>',
+		'alert': '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+		'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>'
+	} -%}
+	<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ paths[name]|default('')|raw }}</svg>
+{% endmacro %}
+
+{# ---- Buttons: variant = primary | outline | white | danger ---- #}
+{% macro button(label, variant = 'primary', type = 'submit', extra = '') %}
+	<button type="{{ type }}" class="mb-btn{{ variant != 'primary' ? ' mb-btn--' ~ variant : '' }} {{ extra }}">{{ label }}</button>
+{% endmacro %}
+
+{% macro link_button(label, href, variant = 'primary', extra = '') %}
+	<a href="{{ href }}" class="mb-btn{{ variant != 'primary' ? ' mb-btn--' ~ variant : '' }} {{ extra }}">{{ label }}</a>
+{% endmacro %}
+
+{# ---- Status pill: status = approved | pending | rejected | cancelled | past ---- #}
+{% macro status(status, label) %}
+	<span class="mb-status mb-status--{{ status }}">{{ label }}</span>
+{% endmacro %}
+
+{# ---- Initials avatar (e.g. "MC") ---- #}
+{% macro initials(user) %}
+	<span class="mb-initials" aria-hidden="true">{{ (user.firstname|first ~ user.lastname|first)|upper }}</span>
+{% endmacro %}
+
+{# ---- Plain text field (id, label, value...) ---- #}
+{% macro field(id, label, value = '', type = 'text', name = null, error = null, extra = '') %}
+	<div class="mb-field{{ error ? ' has-error' : '' }}">
+		<label for="{{ id }}">{{ label }}</label>
+		<input id="{{ id }}" name="{{ name ?? id }}" type="{{ type }}" value="{{ value }}"{{ error ? ' aria-invalid="true"' : '' }} {{ extra|raw }}>
+		{% if error %}<p class="mb-error">{{ error }}</p>{% endif %}
+	</div>
+{% endmacro %}
+
+{# ---- Flash messages: all types ---- #}
+{% macro flashes() %}
+	{% for type, messages in app.flashes %}
+		{% for message in messages %}
+			<div class="mb-flash mb-flash--{{ type }}" role="alert">{{ message }}</div>
+		{% endfor %}
+	{% endfor %}
+{% endmacro %}
+
+{# ---- Sidebar link ---- #}
+{% macro nav_link(href, label, icon, active = false) %}
+	<li><a class="mb-nav-link{{ active ? ' is-active' : '' }}" href="{{ href }}"{{ active ? ' aria-current="page"' : '' }}>{{ _self.icon(icon) }}{{ label }}</a></li>
+{% endmacro %}

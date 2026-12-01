@@ -15,29 +15,22 @@
 		<link
 		rel="icon" type="image/svg+xml" href="{{ asset('images/logos/moovbiz-favicon.svg') }}">
 
-		{# ===== POLICES ===== #}
+		{# ===== FONTS (Bricolage Grotesque, DM Sans, JetBrains Mono) ===== #}
 		{% block fonts %}
-			<!-- Poppins & Nunito -->
 			<link rel="preconnect" href="https://fonts.googleapis.com">
 			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-			<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+			<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 		{% endblock %}
 
-		{# ===== BOOTSTRAP ===== #}
-		<link
-		href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+		{# ===== BOOTSTRAP 5 (grid, utilities, components) ===== #}
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-		{# ===== STYLES ===== #}
-		{% block stylesheets %}
-			<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
-			<link rel="stylesheet" href="{{ asset('css/base/responsive.css') }}">
+		{# ===== DESIGN SYSTEM: tokens first, then global components ===== #}
+		<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
+		<link rel="stylesheet" href="{{ asset('css/base/globals.css') }}">
 
-		{% endblock %}
-
-		{# ===== REFONTE (loaded after page styles so it can restyle them) ===== #}
-		<link rel="preconnect" href="https://fonts.googleapis.com">
-		<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-		<link rel="stylesheet" href="{{ asset('css/base/refonte.css') }}">
+		{# ===== PAGE-SPECIFIC STYLES (optional) ===== #}
+		{% block stylesheets %}{% endblock %}
 
 		{# ===== JS ===== #}
 		{% block javascripts %}
