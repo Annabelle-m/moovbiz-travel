@@ -43,6 +43,12 @@
 			<div class="profile-value">{{ app.user.email }}</div>
 		</div>
 		<div class="profile-row">
+			<div class="profile-label">Mon budget :</div>
+			<div class="profile-value">{{ app.user.budget|number_format(0, ',', ' ') }} €
+				<small class="text-muted d-block">Seul un administrateur peut modifier votre budget.</small>
+			</div>
+		</div>
+		<div class="profile-row">
 			<div class="profile-label">Référent :</div>
 			<div class="profile-value">
 				{% if app.user.referentAdmin %}
