@@ -3,6 +3,8 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use App\Exception\LastAdminException;
+use App\Service\AccountDeletionService;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -63,18 +65,21 @@ final class UserAdminController extends AbstractController
     public function delete(
         Request $request,
         User $user,
-        EntityManagerInterface $entityManager
+        AccountDeletionService $accountDeletion
     ): Response {
-        if (
-            $this->isCsrfTokenValid(
-                'delete' . $user->getId(),
-                $request->request->get('_token')
-            )
-        ) {
-            $entityManager->remove($user);
-            $entityManager->flush();
+        if (!$this->isCsrfTokenValid('delete' . $user->getId(), (string) $request->request->get('_token'))) {
+            $this->addFlash(type: 'error', message: 'Jeton de sécurité invalide, veuillez réessayer.');
 
-            $this->addFlash(type: 'success', message: 'Le profil a bien été supprimé avec succès.');
+            return $this->redirectToRoute(route: 'admin_user_list');
+        }
+
+        try {
+            $accountDeletion->delete($user);
+            $this->addFlash(type: 'success', message: 'Le compte a bien été supprimé : ses données personnelles sont effacées et ses réservations à venir annulées.');
+        } catch (LastAdminException $e) {
+            $this->addFlash(type: 'error', message: $e->getMessage());
+
+            return $this->redirectToRoute(route: 'admin_user_show', parameters: ['id' => $user->getId()]);
         }
 
         return $this->redirectToRoute(route: 'admin_user_list');

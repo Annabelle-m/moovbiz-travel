@@ -35,6 +35,11 @@
 					{{ user.lastName }}</strong>
 				?
 			</p>
+			<ul class="mb-4">
+				<li>Ses informations personnelles sont effacées (le compte est anonymisé).</li>
+				<li>Ses réservations à venir sont annulées.</li>
+				<li>Les justificatifs comptables peuvent être conservés le temps imposé par la loi.</li>
+			</ul>
 
 			<form
 				method="post" action="{{ path('admin_user_delete', { id: user.id }) }}">

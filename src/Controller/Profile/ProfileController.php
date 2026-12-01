@@ -3,12 +3,16 @@
 namespace App\Controller\Profile;
 
 use App\Entity\User;
+use App\Exception\LastAdminException;
+use App\Service\AccountDeletionService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 #[Route(path: '/profile')]
 #[IsGranted(attribute: 'ROLE_CONSULTANT')]
@@ -90,6 +94,44 @@ class ProfileController extends AbstractController
         ]);
     }
 
+
+    #[Route(path: '/delete', name: 'profile_delete', methods: ['POST'])]
+    public function delete(
+        Request $request,
+        AccountDeletionService $accountDeletion,
+        UserPasswordHasherInterface $passwordHasher,
+        TokenStorageInterface $tokenStorage
+    ): Response {
+        $user = $this->getAuthenticatedUser();
+
+        if (!$this->isCsrfTokenValid('delete_account', (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Jeton de sécurité invalide, veuillez réessayer.');
+
+            return $this->redirectToRoute('profile');
+        }
+
+        // Re-authentication: a stolen session must not be enough to erase an account.
+        if (!$passwordHasher->isPasswordValid($user, (string) $request->request->get('password'))) {
+            $this->addFlash('error', 'Mot de passe incorrect : le compte n’a pas été supprimé.');
+
+            return $this->redirectToRoute('profile');
+        }
+
+        try {
+            $accountDeletion->delete($user);
+        } catch (LastAdminException $e) {
+            $this->addFlash('error', $e->getMessage());
+
+            return $this->redirectToRoute('profile');
+        }
+
+        $tokenStorage->setToken(null);
+        $session = $request->getSession();
+        $session->invalidate();
+        $session->getFlashBag()->add('success', 'Votre compte a été supprimé. Vos données personnelles ont été effacées.');
+
+        return $this->redirectToRoute('app_home');
+    }
 
     private function getAuthenticatedUser(): User
     {
