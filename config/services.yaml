@@ -4,6 +4,9 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    app.mailer_from: 'noreply@moovbiz.com'
+    # Admin automatically set as referent of self-registered accounts
+    app.default_referent_admin_id: 52
     # Business values exposed to Twig (single source: the PHP constants)
     app.invitation_validity_hours: !php/const App\Shared\Constant\Limit::INVITATION_VALIDITY_HOURS
     app.password_min_length: !php/const App\Account\Service\PasswordPolicy::MIN_LENGTH
@@ -13,6 +16,9 @@ services:
     _defaults:
         autowire: true      # Automatically injects dependencies in your services.
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        bind:
+            string $mailerFrom: '%app.mailer_from%'
+            int $defaultReferentAdminId: '%app.default_referent_admin_id%'
 
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name

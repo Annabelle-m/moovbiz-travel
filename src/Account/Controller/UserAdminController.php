@@ -5,8 +5,7 @@ namespace App\Account\Controller;
 use App\Account\Entity\User;
 use App\Account\Exception\LastAdminException;
 use App\Account\Service\AccountDeletionService;
-use App\Account\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Account\Service\UserManagementService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,22 +28,22 @@ final class UserAdminController extends AbstractController
     }
 
     #[Route(path: '/list', name: Routes::ADMIN_USER_LIST, methods: ['GET'])]
-    public function userList(UserRepository $userRepository): Response
+    public function userList(UserManagementService $userManagement): Response
     {
         return $this->render('user/user_list.html.twig', [
-            'users' => $userRepository->findAll(),
+            'users' => $userManagement->all(),
         ]);
     }
 
     #[Route(path: '/email-exists', name: Routes::ADMIN_USER_EMAIL_EXISTS, methods: ['GET'])]
-    public function emailExists(Request $request, UserRepository $userRepository): JsonResponse
+    public function emailExists(Request $request, UserManagementService $userManagement): JsonResponse
     {
-        $email = mb_strtolower(trim((string) $request->query->get('email')));
-        $excludeId = $request->query->getInt('exclude');
+        $taken = $userManagement->emailTaken(
+            (string) $request->query->get('email'),
+            $request->query->getInt('exclude')
+        );
 
-        $user = $email !== '' ? $userRepository->findOneBy(['email' => $email]) : null;
-
-        return new JsonResponse(['exists' => $user !== null && $user->getId() !== $excludeId]);
+        return new JsonResponse(['exists' => $taken]);
     }
 
     #[Route(path: '/{id}', name: Routes::ADMIN_USER_SHOW, requirements: ['id' => '\d+'])]
