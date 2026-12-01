@@ -8,6 +8,7 @@
 
 {% block stylesheets %}
 	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/profile/delete-account.css') }}">
 	<link rel="stylesheet" href="{{ asset('css/profile/profile.css') }}">
 	<link rel="stylesheet" href="{{ asset('css/base/variables.css') }}">
 {% endblock %}
@@ -80,6 +81,36 @@
 	<div>
 
 		<a href="{{ path('profile_edit') }}" class="btn btn-primary">Modifier</a>
+	</div>
+
+	<section class="danger-zone" aria-labelledby="danger-title">
+		<h2 id="danger-title">Supprimer mon compte</h2>
+		<p>Cette action est définitive. Vos données personnelles sont effacées et vos réservations à venir sont annulées.</p>
+		<label for="delete-account-toggle" class="btn btn-outline-danger">Supprimer mon compte</label>
+	</section>
+
+	<input type="checkbox" id="delete-account-toggle" class="modal-toggle" aria-hidden="true">
+	<div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+		<label class="account-modal__backdrop" for="delete-account-toggle"></label>
+		<div class="account-modal__box">
+			<label class="account-modal__close" for="delete-account-toggle" aria-label="Fermer">×</label>
+			<h2 id="delete-title">Supprimer votre compte ?</h2>
+			<p>Cette action est définitive et ne peut pas être annulée.</p>
+			<ul>
+				<li>Vos informations personnelles et vos préférences sont effacées.</li>
+				<li>Vos réservations à venir sont annulées.</li>
+				<li>Les justificatifs comptables peuvent être conservés le temps imposé par la loi.</li>
+			</ul>
+			<form method="post" action="{{ path('profile_delete') }}">
+				<input type="hidden" name="_token" value="{{ csrf_token('delete_account') }}">
+				<label for="delete-password" class="form-label">Confirmez avec votre mot de passe</label>
+				<input type="password" id="delete-password" name="password" class="form-control" required autocomplete="current-password">
+				<div class="account-modal__actions">
+					<label for="delete-account-toggle" class="btn btn-outline-secondary">Annuler</label>
+					<button type="submit" class="btn btn-danger">Supprimer définitivement</button>
+				</div>
+			</form>
+		</div>
 	</div>
 
 	<div class="mt-4">
