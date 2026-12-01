@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -29,51 +30,15 @@ final class UserAdminController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/new', name: 'admin_user_new', methods: ['GET', 'POST'])]
-    public function new(
-        Request $request,
-        EntityManagerInterface $entityManager,
-        UserRepository $userRepository
-    ): Response {
-        // ===================== LISTE DES ADMINS (pour le select) =====================
-        $admins = array_filter(
-            $userRepository->findAll(),
-            static fn(User $u) => in_array('ROLE_ADMIN', $u->getRoles(), true)
-        );
+    #[Route(path: '/email-exists', name: 'admin_user_email_exists', methods: ['GET'])]
+    public function emailExists(Request $request, UserRepository $userRepository): JsonResponse
+    {
+        $email = mb_strtolower(trim((string) $request->query->get('email')));
+        $excludeId = $request->query->getInt('exclude');
 
-        // ===================== TRAITEMENT DU FORMULAIRE =====================
-        if ($request->isMethod('POST')) {
+        $user = $email !== '' ? $userRepository->findOneBy(['email' => $email]) : null;
 
-            $user = new User();
-
-            // Champs obligatoires
-            $user
-                ->setLastName($request->request->get('lastName'))
-                ->setFirstName($request->request->get('firstName'))
-                ->setEmail($request->request->get('email'))
-                ->setBirthDate(new \DateTime($request->request->get('birthDate')))
-                ->setIsActive(true);
-
-            // Référent admin (optionnel)
-            $referentId = $request->request->get('referentAdmin');
-            if ($referentId) {
-                $referent = $userRepository->find($referentId);
-                $user->setReferentAdmin($referent);
-            }
-
-            // Sauvegarde
-            $entityManager->persist($user);
-            $entityManager->flush();
-
-            $this->addFlash(type: 'success', message: 'Profil créé avec succès.');
-
-            return $this->redirectToRoute('admin_user_list');
-        }
-
-        // ===================== AFFICHAGE =====================
-        return $this->render(view: 'user/user_new.html.twig', parameters: [
-            'admins' => $admins,
-        ]);
+        return new JsonResponse(['exists' => $user !== null && $user->getId() !== $excludeId]);
     }
 
     #[Route(path: '/{id}', name: 'admin_user_show', requirements: ['id' => '\d+'])]

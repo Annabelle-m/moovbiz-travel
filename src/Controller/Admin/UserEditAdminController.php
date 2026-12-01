@@ -33,6 +33,14 @@ final class UserEditAdminController extends AbstractController
         // ===================== TRAITEMENT DU FORMULAIRE =====================
         if ($request->isMethod(method: 'POST')) {
 
+            // E-mail must stay unique across accounts
+            $newEmail = mb_strtolower(trim((string) $request->request->get('email')));
+            $existing = $userRepository->findOneBy(['email' => $newEmail]);
+            if ($existing && $existing->getId() !== $user->getId()) {
+                $this->addFlash('error', 'Cette adresse e-mail est déjà associée à un compte.');
+                return $this->redirectToRoute('admin_user_edit', ['id' => $user->getId()]);
+            }
+
             // Identité
             $user->setLastName($request->request->get('lastName'));
             $user->setFirstName($request->request->get('firstName'));
@@ -44,7 +52,7 @@ final class UserEditAdminController extends AbstractController
             }
 
             // Contact
-            $user->setEmail($request->request->get('email'));
+            $user->setEmail($newEmail);
             $user->setPhone($request->request->get('phone'));
             $user->setAddress($request->request->get('address'));
             $user->setZipCode($request->request->get('zipCode'));

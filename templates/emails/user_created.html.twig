@@ -7,26 +7,23 @@
     <h2>Bienvenue {{ user.firstName }} {{ user.lastName }}</h2>
 
     <p>
-        Votre compte a été créé avec succès.
+        Un administrateur vous invite à rejoindre MoovBiz Travel.
+    </p>
+
+    <p style="margin:24px 0;text-align:center">
+        <a href="{{ resetUrl }}" style="display:inline-block;background:#6C5BA8;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:999px">
+            Définir mon mot de passe
+        </a>
     </p>
 
     <p>
-        <strong>Mot de passe temporaire :</strong><br>
-        {{ temporaryPassword }}
-    </p>
-
-    <p>
-        Pour des raisons de sécurité, vous devez modifier votre mot de passe
-        lors de votre première connexion.
-    </p>
-
-    <p>
-        👉 <a href="{{ resetUrl }}">Cliquez ici pour définir votre nouveau mot de passe</a>
+        Ce lien est valable 48 heures. Votre mot de passe doit contenir au moins 12 caractères,
+        dont une minuscule, une majuscule, un chiffre et un caractère spécial.
     </p>
 
     <p>
         À bientôt,<br>
-        L’équipe
+        L’équipe MoovBiz Travel
     </p>
 </body>
 </html>

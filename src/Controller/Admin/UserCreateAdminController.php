@@ -40,16 +40,21 @@ final class UserCreateAdminController extends AbstractController
             $lastName  = trim((string) $request->request->get('lastName'));
             $firstName = trim((string) $request->request->get('firstName'));
             $birthDate = $request->request->get('birthDate');
-            $email     = trim((string) $request->request->get('email'));
-            $password  = $request->request->get('password');
+            $email     = mb_strtolower(trim((string) $request->request->get('email')));
 
             if (!$lastName || !$firstName || !$birthDate || !$email) {
                 $this->addFlash('error', 'Tous les champs obligatoires doivent être renseignés.');
                 return $this->redirectToRoute('admin_user_new');
             }
 
-            if (!$password) {
-                $this->addFlash('error', 'Veuillez générer un mot de passe temporaire.');
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $this->addFlash('error', 'Adresse e-mail invalide.');
+                return $this->redirectToRoute('admin_user_new');
+            }
+
+            // An e-mail address can only be linked to one account.
+            if ($userRepository->findOneBy(['email' => $email])) {
+                $this->addFlash('error', 'Cette adresse e-mail est déjà associée à un compte : l’invitation n’a pas été envoyée.');
                 return $this->redirectToRoute('admin_user_new');
             }
 
@@ -88,8 +93,10 @@ final class UserCreateAdminController extends AbstractController
             }
 
             /* ===================== MOT DE PASSE ===================== */
+            // The invited user chooses his own password through the link: until then
+            // the account holds a random, never-disclosed password.
             $user->setPassword(
-                $passwordHasher->hashPassword($user, $password)
+                $passwordHasher->hashPassword($user, bin2hex(random_bytes(32)))
             );
 
             /* ===================== TOKEN RESET ===================== */
@@ -98,7 +105,7 @@ final class UserCreateAdminController extends AbstractController
             $user
                 ->setResetToken($resetToken)
                 ->setResetTokenExpiresAt(
-                    (new \DateTime())->modify('+24 hours')
+                    (new \DateTime())->modify('+48 hours')
                 );
 
             /* ===================== SAUVEGARDE ===================== */
@@ -116,11 +123,10 @@ final class UserCreateAdminController extends AbstractController
             $message = (new Email())
                 ->from('noreply@moovbiz.com')
                 ->to($user->getEmail())
-                ->subject('Votre compte a été créé')
+                ->subject('Invitation à rejoindre MoovBiz Travel')
                 ->html(
                     $this->renderView('emails/user_created.html.twig', [
                         'user' => $user,
-                        'temporaryPassword' => $password,
                         'resetUrl' => $resetUrl,
                     ])
                 );
@@ -130,7 +136,7 @@ final class UserCreateAdminController extends AbstractController
             /* ===================== FEEDBACK ===================== */
             $this->addFlash(
                 'success',
-                'Profil créé avec succès. Un email avec les instructions a été envoyé.'
+                'Invitation envoyée : le collaborateur va recevoir un lien pour définir son mot de passe.'
             );
 
             return $this->redirectToRoute('admin_user_list');
