@@ -8,12 +8,15 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\FlashType;
+use App\Shared\Constant\Routes;
 
 #[Route(path: '/booking')]
-#[IsGranted(attribute: 'ROLE_CONSULTANT')]
+#[IsGranted(attribute: Role::CONSULTANT)]
 class BookingConfirmationController extends AbstractController
 {
-    #[Route(path: '/{id}/confirmation', name: 'booking_confirmation', methods: ['GET'])]
+    #[Route(path: '/{id}/confirmation', name: Routes::BOOKING_CONFIRMATION, methods: ['GET'])]
     public function bookingConfirmation(Booking $booking): Response
     {
         /** @var User|null $user */
@@ -23,7 +26,7 @@ class BookingConfirmationController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
+        $isAdmin = $this->isGranted(attribute: Role::ADMIN);
 
         /**
          * =============================
@@ -48,7 +51,7 @@ class BookingConfirmationController extends AbstractController
 
         // Message utilisateur (uniquement pour le créateur)
         if ($booking->getUser() === $user) {
-            $this->addFlash(type: 'success', message: 'Votre demande de réservation est bien prise en compte.');
+            $this->addFlash(type: FlashType::SUCCESS, message: 'Votre demande de réservation est bien prise en compte.');
         }
 
         // =============================
@@ -59,8 +62,8 @@ class BookingConfirmationController extends AbstractController
             : 'dashboard/consultant/dashboard_layout.html.twig';
 
         $dashboardRoute = $isAdmin
-            ? 'admin_dashboard'
-            : 'consultant_dashboard';
+            ? Routes::ADMIN_DASHBOARD
+            : Routes::CONSULTANT_DASHBOARD;
 
         return $this->render(view: 'booking/booking_confirmation.html.twig', parameters: [
             'layout' => $layout,

@@ -10,12 +10,14 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
 
 #[Route(path: '/booking')]
-#[IsGranted('ROLE_CONSULTANT')]
+#[IsGranted(Role::CONSULTANT)]
 class BookingEmailController extends AbstractController
 {
-    #[Route(path: '/{id}/send-emails', name: 'booking_send_emails', methods: ['GET'])]
+    #[Route(path: '/{id}/send-emails', name: Routes::BOOKING_SEND_EMAILS, methods: ['GET'])]
     public function sendEmails(
         Booking $booking,
         MailerInterface $mailer
@@ -28,7 +30,7 @@ class BookingEmailController extends AbstractController
         }
 
         // Sécurité : la réservation appartient à l'utilisateur
-        if ($booking->getUser() !== $user && !$this->isGranted('ROLE_ADMIN')) {
+        if ($booking->getUser() !== $user && !$this->isGranted(Role::ADMIN)) {
             throw $this->createAccessDeniedException();
         }
 

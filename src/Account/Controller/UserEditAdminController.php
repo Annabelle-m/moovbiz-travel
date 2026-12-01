@@ -11,13 +11,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\FlashType;
+use App\Shared\Constant\Routes;
 
 #[Route(path: '/admin/user')]
-#[IsGranted(attribute: 'ROLE_ADMIN')]
+#[IsGranted(attribute: Role::ADMIN)]
 final class UserEditAdminController extends AbstractController
 {
 
-    #[Route(path: '/{id}/edit', name: 'admin_user_edit', requirements: ['id' => '\d+'])]
+    #[Route(path: '/{id}/edit', name: Routes::ADMIN_USER_EDIT, requirements: ['id' => '\d+'])]
 
     public function userEdit(
         Request $request,
@@ -28,7 +31,7 @@ final class UserEditAdminController extends AbstractController
         // ===================== LISTE DES ADMINS (pour le select) =====================
         $admins = array_filter(
             $userRepository->findAll(),
-            static fn(User $u) => in_array('ROLE_ADMIN', $u->getRoles(), true)
+            static fn(User $u) => in_array(Role::ADMIN, $u->getRoles(), true)
         );
 
         // ===================== TRAITEMENT DU FORMULAIRE =====================
@@ -38,8 +41,8 @@ final class UserEditAdminController extends AbstractController
             $newEmail = mb_strtolower(trim((string) $request->request->get('email')));
             $existing = $userRepository->findOneBy(['email' => $newEmail]);
             if ($existing && $existing->getId() !== $user->getId()) {
-                $this->addFlash('error', 'Cette adresse e-mail est déjà associée à un compte.');
-                return $this->redirectToRoute('admin_user_edit', ['id' => $user->getId()]);
+                $this->addFlash(FlashType::ERROR, 'Cette adresse e-mail est déjà associée à un compte.');
+                return $this->redirectToRoute(Routes::ADMIN_USER_EDIT, ['id' => $user->getId()]);
             }
 
             // Identité
@@ -71,8 +74,8 @@ final class UserEditAdminController extends AbstractController
 
             $error = BookingApprovalPolicy::validateSettings($tripCap, $requiresValidation, $threshold);
             if ($error !== null) {
-                $this->addFlash('error', $error);
-                return $this->redirectToRoute('admin_user_edit', ['id' => $user->getId()]);
+                $this->addFlash(FlashType::ERROR, $error);
+                return $this->redirectToRoute(Routes::ADMIN_USER_EDIT, ['id' => $user->getId()]);
             }
 
             $user
@@ -84,8 +87,8 @@ final class UserEditAdminController extends AbstractController
             // and nobody can lock himself out by deactivating his own account.
             $wantsActive = $request->request->has('isActive');
             if (!$wantsActive && $user === $this->getUser()) {
-                $this->addFlash('error', 'Vous ne pouvez pas désactiver votre propre compte.');
-                return $this->redirectToRoute('admin_user_edit', ['id' => $user->getId()]);
+                $this->addFlash(FlashType::ERROR, 'Vous ne pouvez pas désactiver votre propre compte.');
+                return $this->redirectToRoute(Routes::ADMIN_USER_EDIT, ['id' => $user->getId()]);
             }
             $user->setIsActive($wantsActive);
 
@@ -102,9 +105,9 @@ final class UserEditAdminController extends AbstractController
             // ===================== SAUVEGARDE =====================
             $entityManager->flush();
 
-            $this->addFlash(type: 'success', message: 'Profil a bien été mis à jour avec succès.');
+            $this->addFlash(type: FlashType::SUCCESS, message: 'Profil a bien été mis à jour avec succès.');
 
-            return $this->redirectToRoute(route: 'admin_user_show', parameters: ['id' => $user->getId()]);
+            return $this->redirectToRoute(route: Routes::ADMIN_USER_SHOW, parameters: ['id' => $user->getId()]);
         }
 
         // ===================== AFFICHAGE =====================

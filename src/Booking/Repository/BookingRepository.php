@@ -7,6 +7,7 @@ use App\Account\Entity\Company;
 use App\Booking\Enum\Status;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Shared\Constant\Limit;
 
 class BookingRepository extends ServiceEntityRepository
 {
@@ -139,7 +140,7 @@ class BookingRepository extends ServiceEntityRepository
             ->setParameter('company', $company)
             ->setParameter('today', new \DateTimeImmutable('today'))
             ->orderBy('b.departureDate', 'ASC')
-            ->setMaxResults(10)
+            ->setMaxResults(Limit::TOP_DESTINATIONS)
             ->getQuery()
             ->getResult();
     }

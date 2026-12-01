@@ -8,26 +8,28 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
 
 #[Route(path: '/booking')]
-#[IsGranted(attribute: 'ROLE_CONSULTANT')]
+#[IsGranted(attribute: Role::CONSULTANT)]
 class BookingResultsController extends AbstractController
 {
-    #[Route(path: '/results', name: 'booking_results', methods: ['GET', 'POST'])]
+    #[Route(path: '/results', name: Routes::BOOKING_RESULTS, methods: ['GET', 'POST'])]
     public function results(Request $request, FlightSimulation $sim): Response
     {
         // =============================
         // Détermination du layout selon le rôle
         // =============================
-        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
+        $isAdmin = $this->isGranted(attribute: Role::ADMIN);
 
         $layout = $isAdmin
             ? 'dashboard/admin/dashboard_layout.html.twig'
             : 'dashboard/consultant/dashboard_layout.html.twig';
 
         $dashboardRoute = $isAdmin
-            ? 'admin_dashboard'
-            : 'consultant_dashboard';
+            ? Routes::ADMIN_DASHBOARD
+            : Routes::CONSULTANT_DASHBOARD;
 
 
         $search = [

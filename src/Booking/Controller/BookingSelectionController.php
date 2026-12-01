@@ -11,12 +11,15 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\FlashType;
+use App\Shared\Constant\Routes;
 
 #[Route(path: '/booking')]
-#[IsGranted(attribute: 'ROLE_CONSULTANT')]
+#[IsGranted(attribute: Role::CONSULTANT)]
 class BookingSelectionController extends AbstractController
 {
-    #[Route(path: '/selection', name: 'booking_selection', methods: ['POST'])]
+    #[Route(path: '/selection', name: Routes::BOOKING_SELECTION, methods: ['POST'])]
     public function selection(Request $request, EntityManagerInterface $em, BookingApprovalPolicy $approvalPolicy): Response
     {
         /** @var \App\Entity\User $user */
@@ -26,7 +29,7 @@ class BookingSelectionController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
+        $isAdmin = $this->isGranted(attribute: Role::ADMIN);
 
         /* =============================
            DONNÉES FORMULAIRE (RECHERCHE)
@@ -59,9 +62,9 @@ class BookingSelectionController extends AbstractController
            VALIDATIONS MINIMALES
         ============================== */
         if (!$departureCity || !$arrivalCity || !$departureDate || !$travelClass) {
-            $this->addFlash(type: 'error', message: 'Données de réservation incomplètes.');
+            $this->addFlash(type: FlashType::ERROR, message: 'Données de réservation incomplètes.');
             return $this->redirectToRoute(
-                route: $isAdmin ? 'admin_dashboard' : 'consultant_dashboard'
+                route: $isAdmin ? Routes::ADMIN_DASHBOARD : Routes::CONSULTANT_DASHBOARD
             );
         }
 
@@ -71,16 +74,16 @@ class BookingSelectionController extends AbstractController
             !$departureTime ||
             !$arrivalTime
         ) {
-            $this->addFlash(type: 'error', message: 'Veuillez sélectionner un vol aller.');
-            return $this->redirectToRoute(route: 'booking_request');
+            $this->addFlash(type: FlashType::ERROR, message: 'Veuillez sélectionner un vol aller.');
+            return $this->redirectToRoute(route: Routes::NEW_BOOKING_REQUEST);
         }
 
         if (!$isAdmin && $approvalPolicy->exceedsCap($user, (float) $amount)) {
-            $this->addFlash(type: 'error', message: sprintf(
+            $this->addFlash(type: FlashType::ERROR, message: sprintf(
                 'Ce voyage dépasse votre plafond par voyage (%d €).',
                 $user->getTripCap()
             ));
-            return $this->redirectToRoute(route: 'booking_request');
+            return $this->redirectToRoute(route: Routes::NEW_BOOKING_REQUEST);
         }
 
         /* =============================
@@ -127,7 +130,7 @@ class BookingSelectionController extends AbstractController
         $em->persist(object: $booking);
         $em->flush();
 
-        return $this->redirectToRoute(route: 'booking_confirmation', parameters: [
+        return $this->redirectToRoute(route: Routes::BOOKING_CONFIRMATION, parameters: [
             'id' => $booking->getId(),
         ]);
     }

@@ -7,12 +7,14 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
 
 #[Route(path: '/admin/bookings')]
-#[IsGranted(attribute: 'ROLE_ADMIN')]
+#[IsGranted(attribute: Role::ADMIN)]
 class BookingCompanyController extends AbstractController
 {
-    #[Route(path: '/company', name: 'admin_company_bookings', methods: ['GET'])]
+    #[Route(path: '/company', name: Routes::ADMIN_COMPANY_BOOKINGS, methods: ['GET'])]
     public function index(BookingRepository $bookingRepository): Response
     {
         /** @var \App\Entity\User $admin */

@@ -6,13 +6,15 @@ use App\Booking\Repository\BookingRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
 
 final class ConsultantDashboardController extends AbstractController
 {
-    #[Route('/consultant/dashboard', name: 'consultant_dashboard')]
+    #[Route('/consultant/dashboard', name: Routes::CONSULTANT_DASHBOARD)]
     public function dashboard(BookingRepository $bookingRepository): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_CONSULTANT'); 
+        $this->denyAccessUnlessGranted(Role::CONSULTANT); 
 
         $user = $this->getUser();
         $now = new \DateTimeImmutable();

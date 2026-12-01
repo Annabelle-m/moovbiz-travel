@@ -6,22 +6,24 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
 
 #[Route(path: '/booking')]
-#[IsGranted(attribute: 'ROLE_CONSULTANT')]
+#[IsGranted(attribute: Role::CONSULTANT)]
 class BookingController extends AbstractController
 {
 
-    #[Route(path: '/home', name: 'booking_index')]
+    #[Route(path: '/home', name: Routes::BOOKING_INDEX)]
     public function bookingList(): Response
     {
-        $layout = $this->isGranted('ROLE_ADMIN')
+        $layout = $this->isGranted(Role::ADMIN)
             ? 'dashboard/admin/dashboard_layout.html.twig'
             : 'dashboard/consultant/dashboard_layout.html.twig';
 
-                  $dashboardRoute = $this->isGranted(attribute: 'ROLE_ADMIN')
-            ? 'admin_dashboard'
-            : 'consultant_dashboard';
+                  $dashboardRoute = $this->isGranted(attribute: Role::ADMIN)
+            ? Routes::ADMIN_DASHBOARD
+            : Routes::CONSULTANT_DASHBOARD;
 
         return $this->render(view: 'booking/booking_index.html.twig', parameters: [
             'layout' => $layout,
@@ -29,16 +31,16 @@ class BookingController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/request', name: 'new_booking_request')]
+    #[Route(path: '/request', name: Routes::NEW_BOOKING_REQUEST)]
     public function newBookingRequest(): Response
     {
-        $layout = $this->isGranted(attribute: 'ROLE_ADMIN')
+        $layout = $this->isGranted(attribute: Role::ADMIN)
             ? 'dashboard/admin/dashboard_layout.html.twig'
             : 'dashboard/consultant/dashboard_layout.html.twig';
 
-        $dashboardRoute = $this->isGranted(attribute: 'ROLE_ADMIN')
-            ? 'admin_dashboard'
-            : 'consultant_dashboard';
+        $dashboardRoute = $this->isGranted(attribute: Role::ADMIN)
+            ? Routes::ADMIN_DASHBOARD
+            : Routes::CONSULTANT_DASHBOARD;
 
         return $this->render(view: 'booking/booking_request_form.html.twig', parameters: [
             'layout' => $layout,

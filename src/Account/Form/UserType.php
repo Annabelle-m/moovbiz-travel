@@ -15,6 +15,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Limit;
 
 class UserType extends AbstractType
 {
@@ -29,7 +31,7 @@ class UserType extends AbstractType
     {
         $admins = array_filter(
             $this->userRepository->findAll(),
-            static fn (User $user) => in_array('ROLE_ADMIN', $user->getRoles(), true)
+            static fn (User $user) => in_array(Role::ADMIN, $user->getRoles(), true)
         );
 
         $builder
@@ -48,7 +50,7 @@ class UserType extends AbstractType
                 'label' => 'Date de naissance',
                 'required' => false,
                 'widget' => 'choice',
-                'years' => range(date('Y') - 100, date('Y')),
+                'years' => range(date('Y') - Limit::BIRTH_YEAR_RANGE, date('Y')),
             ])
 
             /* ===================== CONTACT ===================== */

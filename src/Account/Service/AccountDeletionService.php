@@ -9,6 +9,7 @@ use App\Account\Exception\LastAdminException;
 use App\Account\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use App\Shared\Constant\Limit;
 
 /**
  * GDPR account erasure.
@@ -73,7 +74,7 @@ final class AccountDeletionService
             ->setResetTokenExpiresAt(null)
             ->setReferentAdmin(null)
             ->setUpdatedAt($now)
-            ->setPassword($this->hasher->hashPassword($user, bin2hex(random_bytes(32))));
+            ->setPassword($this->hasher->hashPassword($user, bin2hex(random_bytes(Limit::RANDOM_PASSWORD_BYTES))));
     }
 
     private function countActiveAdmins(): int

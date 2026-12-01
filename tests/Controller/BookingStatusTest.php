@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tests\Unit;
+namespace App\Tests\Controller;
 
 use App\Booking\Entity\Booking;
 use App\Account\Entity\User;

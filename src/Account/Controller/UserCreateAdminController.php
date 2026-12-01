@@ -14,12 +14,16 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\FlashType;
+use App\Shared\Constant\Routes;
+use App\Shared\Constant\Limit;
 
 #[Route('/admin/user')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Role::ADMIN)]
 final class UserCreateAdminController extends AbstractController
 {
-    #[Route('/new', name: 'admin_user_new', methods: ['GET', 'POST'])]
+    #[Route('/new', name: Routes::ADMIN_USER_NEW, methods: ['GET', 'POST'])]
     public function new(
         Request $request,
         EntityManagerInterface $entityManager,
@@ -30,7 +34,7 @@ final class UserCreateAdminController extends AbstractController
         /* ===================== LISTE DES ADMINS (RÉFÉRENT) ===================== */
         $admins = array_filter(
             $userRepository->findAll(),
-            static fn (User $u) => in_array('ROLE_ADMIN', $u->getRoles(), true)
+            static fn (User $u) => in_array(Role::ADMIN, $u->getRoles(), true)
         );
 
         /* ===================== TRAITEMENT DU FORMULAIRE ===================== */
@@ -43,19 +47,19 @@ final class UserCreateAdminController extends AbstractController
             $email     = mb_strtolower(trim((string) $request->request->get('email')));
 
             if (!$lastName || !$firstName || !$birthDate || !$email) {
-                $this->addFlash('error', 'Tous les champs obligatoires doivent être renseignés.');
-                return $this->redirectToRoute('admin_user_new');
+                $this->addFlash(FlashType::ERROR, 'Tous les champs obligatoires doivent être renseignés.');
+                return $this->redirectToRoute(Routes::ADMIN_USER_NEW);
             }
 
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $this->addFlash('error', 'Adresse e-mail invalide.');
-                return $this->redirectToRoute('admin_user_new');
+                $this->addFlash(FlashType::ERROR, 'Adresse e-mail invalide.');
+                return $this->redirectToRoute(Routes::ADMIN_USER_NEW);
             }
 
             // An e-mail address can only be linked to one account.
             if ($userRepository->findOneBy(['email' => $email])) {
-                $this->addFlash('error', 'Cette adresse e-mail est déjà associée à un compte : l’invitation n’a pas été envoyée.');
-                return $this->redirectToRoute('admin_user_new');
+                $this->addFlash(FlashType::ERROR, 'Cette adresse e-mail est déjà associée à un compte : l’invitation n’a pas été envoyée.');
+                return $this->redirectToRoute(Routes::ADMIN_USER_NEW);
             }
 
             /* ===================== CRÉATION UTILISATEUR ===================== */
@@ -96,16 +100,16 @@ final class UserCreateAdminController extends AbstractController
             // The invited user chooses his own password through the link: until then
             // the account holds a random, never-disclosed password.
             $user->setPassword(
-                $passwordHasher->hashPassword($user, bin2hex(random_bytes(32)))
+                $passwordHasher->hashPassword($user, bin2hex(random_bytes(Limit::RESET_TOKEN_BYTES)))
             );
 
             /* ===================== TOKEN RESET ===================== */
-            $resetToken = bin2hex(random_bytes(32));
+            $resetToken = bin2hex(random_bytes(Limit::RESET_TOKEN_BYTES));
 
             $user
                 ->setResetToken($resetToken)
                 ->setResetTokenExpiresAt(
-                    (new \DateTime())->modify('+48 hours')
+                    (new \DateTime())->modify('+' . Limit::INVITATION_VALIDITY_HOURS . ' hours')
                 );
 
             /* ===================== SAUVEGARDE ===================== */
@@ -114,7 +118,7 @@ final class UserCreateAdminController extends AbstractController
 
             /* ===================== LIEN RESET ===================== */
             $resetUrl = $this->generateUrl(
-                'app_reset_password',
+                Routes::APP_RESET_PASSWORD,
                 ['token' => $resetToken],
                 UrlGeneratorInterface::ABSOLUTE_URL
             );
@@ -135,11 +139,11 @@ final class UserCreateAdminController extends AbstractController
 
             /* ===================== FEEDBACK ===================== */
             $this->addFlash(
-                'success',
+                FlashType::SUCCESS,
                 'Invitation envoyée : le collaborateur va recevoir un lien pour définir son mot de passe.'
             );
 
-            return $this->redirectToRoute('admin_user_list');
+            return $this->redirectToRoute(Routes::ADMIN_USER_LIST);
         }
 
         /* ===================== AFFICHAGE ===================== */

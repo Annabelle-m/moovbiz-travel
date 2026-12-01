@@ -10,15 +10,19 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\FlashType;
+use App\Shared\Constant\Routes;
+use App\Shared\Constant\CsrfToken;
 
 #[Route(path: '/booking')]
-#[IsGranted(attribute: 'ROLE_ADMIN')]
+#[IsGranted(attribute: Role::ADMIN)]
 class BookingAdminController extends AbstractController
 {
     // =============================
     // APPROUVER UNE RÉSERVATION
     // =============================
-    #[Route(path: '/{id}/approve', name: 'booking_approve', methods: ['POST'])]
+    #[Route(path: '/{id}/approve', name: Routes::BOOKING_APPROVE, methods: ['POST'])]
     public function approve(Booking $booking, EntityManagerInterface $em): Response
     {
         if ($booking->getStatus() !== Status::PENDING) {
@@ -30,9 +34,9 @@ class BookingAdminController extends AbstractController
 
         $em->flush();
 
-        $this->addFlash(type: 'success', message: 'Réservation acceptée.');
+        $this->addFlash(type: FlashType::SUCCESS, message: 'Réservation acceptée.');
 
-        return $this->redirectToRoute('booking_confirmation', [
+        return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, [
             'id' => $booking->getId(),
         ]);
     }
@@ -40,7 +44,7 @@ class BookingAdminController extends AbstractController
     // =============================
     // REJETER UNE RÉSERVATION
     // =============================
-    #[Route(path: '/{id}/reject', name: 'booking_reject', methods: ['POST'])]
+    #[Route(path: '/{id}/reject', name: Routes::BOOKING_REJECT, methods: ['POST'])]
     public function reject(Booking $booking, EntityManagerInterface $em): Response
     {
         if ($booking->getStatus() !== Status::PENDING) {
@@ -52,9 +56,9 @@ class BookingAdminController extends AbstractController
 
         $em->flush();
 
-        $this->addFlash(type: 'success', message: 'Réservation rejetée.');
+        $this->addFlash(type: FlashType::SUCCESS, message: 'Réservation rejetée.');
 
-        return $this->redirectToRoute('booking_confirmation', [
+        return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, [
             'id' => $booking->getId(),
         ]);
     }
@@ -62,7 +66,7 @@ class BookingAdminController extends AbstractController
     // =============================
     // AFFICHER LA PAGE D’ANNULATION
     // =============================
-    #[Route(path: '/{id}/delete', name: 'booking_delete_form', methods: ['POST'])]
+    #[Route(path: '/{id}/delete', name: Routes::BOOKING_DELETE_FORM, methods: ['POST'])]
     public function deleteForm(Booking $booking): Response
     {
         if (!in_array($booking->getStatus(), [Status::PENDING, Status::APPROVED], true)) {
@@ -78,7 +82,7 @@ class BookingAdminController extends AbstractController
     // =============================
     // CONFIRMER L’ANNULATION
     // =============================
-    #[Route(path: '/{id}/delete/confirm', name: 'booking_delete', methods: ['POST'])]
+    #[Route(path: '/{id}/delete/confirm', name: Routes::BOOKING_DELETE, methods: ['POST'])]
     public function delete(
         Booking $booking,
         Request $request,
@@ -86,8 +90,8 @@ class BookingAdminController extends AbstractController
     ): Response {
         if (
             !$this->isCsrfTokenValid(
-                'delete' . $booking->getId(),
-                $request->request->get('_token')
+                CsrfToken::deleteEntity($booking->getId()),
+                $request->request->get(CsrfToken::FORM_FIELD)
             )
         ) {
             throw $this->createAccessDeniedException('CSRF invalide');
@@ -102,9 +106,9 @@ class BookingAdminController extends AbstractController
 
         $em->flush();
 
-        $this->addFlash(type: 'danger', message: 'Votre réservation est bien annulée.');
+        $this->addFlash(type: FlashType::DANGER, message: 'Votre réservation est bien annulée.');
 
-        return $this->redirectToRoute(route: 'booking_confirmation', parameters: [
+        return $this->redirectToRoute(route: Routes::BOOKING_CONFIRMATION, parameters: [
             'id' => $booking->getId(),
         ]);
     }

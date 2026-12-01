@@ -10,10 +10,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
 
 final class RegisterController extends AbstractController
 {
-    #[Route('/register', name: 'app_register')]
+    #[Route('/register', name: Routes::APP_REGISTER)]
     public function register(
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
@@ -34,7 +36,7 @@ final class RegisterController extends AbstractController
             );
 
             // Définir rôle par défaut et compte inactif
-            $user->setRoles(['ROLE_CONSULTANT']);
+            $user->setRoles([Role::CONSULTANT]);
             $user->setIsActive(false);
             $user->setBudget(0);
 
@@ -48,7 +50,7 @@ final class RegisterController extends AbstractController
             $em->persist($user);
             $em->flush();
 
-            return $this->redirectToRoute('app_login');
+            return $this->redirectToRoute(Routes::APP_LOGIN);
         }
 
         return $this->render('register/register.html.twig', [

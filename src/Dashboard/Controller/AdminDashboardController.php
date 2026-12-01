@@ -8,15 +8,17 @@ use App\Budget\Repository\BudgetRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
 
 class AdminDashboardController extends AbstractController
 {
-    #[Route('/admin/dashboard', name: 'admin_dashboard')]
+    #[Route('/admin/dashboard', name: Routes::ADMIN_DASHBOARD)]
     public function index(
         BookingRepository $bookingRepository,
         BudgetRepository $budgetRepository
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted(Role::ADMIN);
 
         /** @var User $user */
         $user = $this->getUser();

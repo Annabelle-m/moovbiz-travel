@@ -11,10 +11,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use App\Shared\Constant\FlashType;
+use App\Shared\Constant\Routes;
 
 final class ResetPasswordController extends AbstractController
 {
-    #[Route(path: '/reset-password/{token}', name: 'app_reset_password', methods: ['GET', 'POST'])]
+    #[Route(path: '/reset-password/{token}', name: Routes::APP_RESET_PASSWORD, methods: ['GET', 'POST'])]
     public function resetPassword(
         string $token,
         Request $request,
@@ -27,8 +29,8 @@ final class ResetPasswordController extends AbstractController
         ]);
 
         if (!$user || $user->getResetTokenExpiresAt() < new \DateTime()) {
-            $this->addFlash('error', 'Lien de réinitialisation invalide ou expiré.');
-            return $this->redirectToRoute('app_login');
+            $this->addFlash(FlashType::ERROR, 'Lien de réinitialisation invalide ou expiré.');
+            return $this->redirectToRoute(Routes::APP_LOGIN);
         }
 
         if ($request->isMethod(method: 'POST')) {
@@ -36,8 +38,8 @@ final class ResetPasswordController extends AbstractController
             $confirmation = $request->request->get('password_confirm');
 
             if ($confirmation !== null && $confirmation !== $plainPassword) {
-                $this->addFlash('error', 'Les deux mots de passe ne correspondent pas.');
-                return $this->redirectToRoute('app_reset_password', ['token' => $token]);
+                $this->addFlash(FlashType::ERROR, 'Les deux mots de passe ne correspondent pas.');
+                return $this->redirectToRoute(Routes::APP_RESET_PASSWORD, ['token' => $token]);
             }
 
             $violations = PasswordPolicy::violations($plainPassword, [
@@ -47,9 +49,9 @@ final class ResetPasswordController extends AbstractController
             ]);
             if ($violations !== []) {
                 foreach ($violations as $message) {
-                    $this->addFlash('error', $message);
+                    $this->addFlash(FlashType::ERROR, $message);
                 }
-                return $this->redirectToRoute('app_reset_password', ['token' => $token]);
+                return $this->redirectToRoute(Routes::APP_RESET_PASSWORD, ['token' => $token]);
             }
 
             $user->setPassword(
@@ -62,9 +64,9 @@ final class ResetPasswordController extends AbstractController
 
             $entityManager->flush();
 
-            $this->addFlash(type: 'success', message: 'Votre mot de passe a été mis à jour avec succès.');
+            $this->addFlash(type: FlashType::SUCCESS, message: 'Votre mot de passe a été mis à jour avec succès.');
 
-            return $this->redirectToRoute(route: 'app_login');
+            return $this->redirectToRoute(route: Routes::APP_LOGIN);
         }
 
         return $this->render(view: 'security/reset_password.html.twig', parameters: [
@@ -72,7 +74,7 @@ final class ResetPasswordController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/forgot-password', name: 'app_forgot_password')]
+    #[Route(path: '/forgot-password', name: Routes::APP_FORGOT_PASSWORD)]
     public function forgotPassword(): Response
     {
         return $this->render(view: 'security/forgot_password.html.twig');

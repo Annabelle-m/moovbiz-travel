@@ -16,12 +16,14 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordCredentials;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
 
 class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
 {
     use TargetPathTrait;
 
-    public const LOGIN_ROUTE = 'app_login';
+    public const LOGIN_ROUTE = Routes::APP_LOGIN;
 
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
@@ -74,18 +76,18 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
         $roles = $user->getRoles();
 
         // Redirection dynamique selon le rôle
-        if (in_array('ROLE_ADMIN', $roles, true)) {
-            return new RedirectResponse($this->urlGenerator->generate('admin_dashboard'));
+        if (in_array(Role::ADMIN, $roles, true)) {
+            return new RedirectResponse($this->urlGenerator->generate(Routes::ADMIN_DASHBOARD));
         }
-        if (in_array('ROLE_TRAVELER', $roles, true)) {
+        if (in_array(Role::TRAVELER, $roles, true)) {
             return new RedirectResponse($this->urlGenerator->generate('traveller_dashboard'));
         }
-        if (in_array('ROLE_CONSULTANT', $roles, true)) {
+        if (in_array(Role::CONSULTANT, $roles, true)) {
             return new RedirectResponse($this->urlGenerator->generate('consultant_dashboard'));
         }
 
         // Par défaut, redirection vers la home page pour ROLE_USER ou autres
-        return new RedirectResponse($this->urlGenerator->generate('app_home'));
+        return new RedirectResponse($this->urlGenerator->generate(Routes::APP_HOME));
     }
 
     protected function getLoginUrl(Request $request): string

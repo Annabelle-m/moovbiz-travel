@@ -13,22 +13,26 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\FlashType;
+use App\Shared\Constant\Routes;
+use App\Shared\Constant\CsrfToken;
 
 #[Route(path: '/profile')]
-#[IsGranted(attribute: 'ROLE_CONSULTANT')]
+#[IsGranted(attribute: Role::CONSULTANT)]
 class ProfileController extends AbstractController
 {
-    #[Route(path: '/', name: 'profile')]
+    #[Route(path: '/', name: Routes::PROFILE)]
     public function index(): Response
     {
-        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
+        $isAdmin = $this->isGranted(attribute: Role::ADMIN);
         $layout = $isAdmin
             ? 'dashboard/admin/dashboard_layout.html.twig'
             : 'dashboard/consultant/dashboard_layout.html.twig';
 
         $dashboardRoute = $isAdmin
-            ? 'admin_dashboard'
-            : 'consultant_dashboard';
+            ? Routes::ADMIN_DASHBOARD
+            : Routes::CONSULTANT_DASHBOARD;
 
         return $this->render(view: 'profile/profile_index.html.twig', parameters: [
             'layout' => $layout,
@@ -38,20 +42,20 @@ class ProfileController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/edit', name: 'profile_edit')]
+    #[Route(path: '/edit', name: Routes::PROFILE_EDIT)]
     public function edit(
         Request $request,
         EntityManagerInterface $entityManager
     ): Response {
-        $isAdmin = $this->isGranted('ROLE_ADMIN');
+        $isAdmin = $this->isGranted(Role::ADMIN);
 
         $layout = $isAdmin
             ? 'dashboard/admin/dashboard_layout.html.twig'
             : 'dashboard/consultant/dashboard_layout.html.twig';
 
         $dashboardRoute = $isAdmin
-            ? 'admin_dashboard'
-            : 'consultant_dashboard';
+            ? Routes::ADMIN_DASHBOARD
+            : Routes::CONSULTANT_DASHBOARD;
 
         /** @var User $user */
         $user = $this->getAuthenticatedUser();
@@ -79,12 +83,12 @@ class ProfileController extends AbstractController
                 $oldCity !== $user->getCity()
             ) {
                 $entityManager->flush();
-                $this->addFlash(type: 'success', message: 'Profil a bien été mis à jour avec succès.');
+                $this->addFlash(type: FlashType::SUCCESS, message: 'Profil a bien été mis à jour avec succès.');
             } else {
-                $this->addFlash(type: 'info', message: 'Aucune modification détectée.');
+                $this->addFlash(type: FlashType::INFO, message: 'Aucune modification détectée.');
             }
 
-            return $this->redirectToRoute('profile');
+            return $this->redirectToRoute(Routes::PROFILE);
         }
 
         return $this->render(view: 'profile/profile_edit.html.twig', parameters: [
@@ -95,7 +99,7 @@ class ProfileController extends AbstractController
     }
 
 
-    #[Route(path: '/delete', name: 'profile_delete', methods: ['POST'])]
+    #[Route(path: '/delete', name: Routes::PROFILE_DELETE, methods: ['POST'])]
     public function delete(
         Request $request,
         AccountDeletionService $accountDeletion,
@@ -104,33 +108,33 @@ class ProfileController extends AbstractController
     ): Response {
         $user = $this->getAuthenticatedUser();
 
-        if (!$this->isCsrfTokenValid('delete_account', (string) $request->request->get('_token'))) {
-            $this->addFlash('error', 'Jeton de sécurité invalide, veuillez réessayer.');
+        if (!$this->isCsrfTokenValid(CsrfToken::DELETE_ACCOUNT, (string) $request->request->get(CsrfToken::FORM_FIELD))) {
+            $this->addFlash(FlashType::ERROR, 'Jeton de sécurité invalide, veuillez réessayer.');
 
-            return $this->redirectToRoute('profile');
+            return $this->redirectToRoute(Routes::PROFILE);
         }
 
         // Re-authentication: a stolen session must not be enough to erase an account.
         if (!$passwordHasher->isPasswordValid($user, (string) $request->request->get('password'))) {
-            $this->addFlash('error', 'Mot de passe incorrect : le compte n’a pas été supprimé.');
+            $this->addFlash(FlashType::ERROR, 'Mot de passe incorrect : le compte n’a pas été supprimé.');
 
-            return $this->redirectToRoute('profile');
+            return $this->redirectToRoute(Routes::PROFILE);
         }
 
         try {
             $accountDeletion->delete($user);
         } catch (LastAdminException $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash(FlashType::ERROR, $e->getMessage());
 
-            return $this->redirectToRoute('profile');
+            return $this->redirectToRoute(Routes::PROFILE);
         }
 
         $tokenStorage->setToken(null);
         $session = $request->getSession();
         $session->invalidate();
-        $session->getFlashBag()->add('success', 'Votre compte a été supprimé. Vos données personnelles ont été effacées.');
+        $session->getFlashBag()->add(FlashType::SUCCESS, 'Votre compte a été supprimé. Vos données personnelles ont été effacées.');
 
-        return $this->redirectToRoute('app_home');
+        return $this->redirectToRoute(Routes::APP_HOME);
     }
 
     private function getAuthenticatedUser(): User

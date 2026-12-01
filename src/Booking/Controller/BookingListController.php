@@ -9,16 +9,18 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
 
 #[Route(path: '/booking')]
-#[IsGranted(attribute: 'ROLE_CONSULTANT')]
+#[IsGranted(attribute: Role::CONSULTANT)]
 class BookingListController extends AbstractController
 {
     /**
      * Affiche toutes les réservations de l'utilisateur connecté
      */
-    #[Route(path: '/list', name: 'booking_list')]
-    #[IsGranted(attribute: 'ROLE_CONSULTANT')]
+    #[Route(path: '/list', name: Routes::BOOKING_LIST)]
+    #[IsGranted(attribute: Role::CONSULTANT)]
     public function index(EntityManagerInterface $em): Response
     {
         $user = $this->getUser();
@@ -59,15 +61,15 @@ class BookingListController extends AbstractController
         // =============================
         // Détermination du layout selon le rôle
         // =============================
-        $isAdmin = $this->isGranted(attribute: 'ROLE_ADMIN');
+        $isAdmin = $this->isGranted(attribute: Role::ADMIN);
 
         $layout = $isAdmin
             ? 'dashboard/admin/dashboard_layout.html.twig'
             : 'dashboard/consultant/dashboard_layout.html.twig';
 
         $dashboardRoute = $isAdmin
-            ? 'admin_dashboard'
-            : 'consultant_dashboard';
+            ? Routes::ADMIN_DASHBOARD
+            : Routes::CONSULTANT_DASHBOARD;
 
         return $this->render(view: 'booking/booking_list.html.twig', parameters: [
             'layout' => $layout,
