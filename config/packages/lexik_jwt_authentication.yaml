@@ -1,0 +1,5 @@
+lexik_jwt_authentication:
+    secret_key: '%env(resolve:JWT_SECRET_KEY)%'   # clé privée (signature)  – jamais dans Git
+    public_key: '%env(resolve:JWT_PUBLIC_KEY)%'   # clé publique (vérification) – partageable avec les microservices
+    pass_phrase: '%env(JWT_PASSPHRASE)%'          # à mettre dans .env.local / secrets du serveur
+    token_ttl: '%app.access_token_ttl%'           # access token COURT (15 min)
