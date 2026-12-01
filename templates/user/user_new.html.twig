@@ -34,26 +34,13 @@
 
 			<div class="profile-row">
 				<label class="profile-label" for="email">Email *</label>
-				<input class="profile-value input" type="email" id="email" name="email" required>
+				<input class="profile-value input" type="email" id="email" name="email" required autocomplete="off" data-check-url="{{ path('admin_user_email_exists') }}">
+				<small id="email-feedback" class="text-muted" role="status">Nous vérifions que cette adresse n’est pas déjà associée à un compte.</small>
 			</div>
 
-			<div class="profile-row">
-				<label class="profile-label" for="password">
-					Mot de passe temporaire *
-				</label>
-
-				<div class="password-generate-wrapper">
-					<input class="profile-value" type="text" id="password" name="password" readonly required>
-
-					<a href="#" class="link-primary" onclick="generatePassword(event)">
-						Générer
-					</a>
-				</div>
-
-				<small class="text-muted">
-					L’utilisateur devra changer ce mot de passe à sa première connexion.
-				</small>
-			</div>
+			<p class="text-muted">
+				Un e-mail d’invitation sera envoyé avec un lien (valable 48 h) pour que le collaborateur définisse lui-même son mot de passe.
+			</p>
 
 			<div class="profile-row ">
 				<label class="profile-label" for="referentAdmin">Référent :</label>
@@ -140,6 +127,6 @@
 	{% block javascripts %}
 		<script src="{{ asset('js/pages/dashboard/dashboardMenu.js') }}"></script>
 		<script src="{{ asset('js/components/flashMessage.js') }}"></script>
-		<script src="{{ asset('js/components/generatePassword.js') }}"></script>
+		<script src="{{ asset('js/pages/user/emailCheck.js') }}"></script>
 	{% endblock %}
 {% endblock %}
