@@ -34,6 +34,11 @@
 
 		{% endblock %}
 
+		{# ===== REFONTE (loaded after page styles so it can restyle them) ===== #}
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+		<link rel="stylesheet" href="{{ asset('css/base/refonte.css') }}">
+
 		{# ===== JS ===== #}
 		{% block javascripts %}
 			{% block importmap %}
