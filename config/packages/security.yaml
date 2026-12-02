@@ -13,6 +13,36 @@ security:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
 
+        # --- API: login (email + password -> access token + refresh token) ---
+        api_login:
+            pattern: ^/api/auth/login$
+            stateless: true
+            provider: app_user_provider
+            user_checker: App\Security\Service\ApiUserChecker
+            json_login:
+                check_path: api_auth_login
+                username_path: email
+                password_path: password
+                success_handler: App\Security\Service\ApiLoginSuccessHandler
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+
+        # --- API: refresh / logout (authenticated by the refresh token, not by the JWT) ---
+        api_refresh:
+            pattern: ^/api/auth/(refresh|logout)$
+            stateless: true
+            security: false
+
+        # --- API: everything else requires the access token (Authorization: Bearer ...) ---
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: app_user_provider
+            user_checker: App\Security\Service\ApiUserChecker
+            jwt: ~
+
         main:
             lazy: true
             provider: app_user_provider
@@ -33,6 +63,10 @@ security:
         ROLE_CONSULTANT: ROLE_USER
 
     access_control:
+        - { path: ^/api/auth/(login|refresh|logout)$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/admin, roles: ROLE_ADMIN }
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+
         # Pages publiques
         - { path: ^/$, roles: PUBLIC_ACCESS }
         - { path: ^/(support|a-propos|tarifs|login|register), roles: PUBLIC_ACCESS }

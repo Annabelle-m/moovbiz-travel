@@ -34,3 +34,8 @@ security_controllers:
         path: ../src/Security/Controller/
         namespace: App\Security\Controller
     type: attribute
+
+# Handled by the json_login of the "api_login" firewall
+api_auth_login:
+    path: /api/auth/login
+    methods: [POST]
