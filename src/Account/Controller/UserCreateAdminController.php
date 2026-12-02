@@ -37,6 +37,12 @@ final class UserCreateAdminController extends AbstractController
             return $this->redirectToRoute(Routes::ADMIN_USER_LIST);
         }
 
-        return $this->render('user/user_new.html.twig', ['admins' => $userManagement->admins()]);
+        /** @var User $admin */
+        $admin = $this->getUser();
+
+        return $this->render('user/user_new.html.twig', [
+            'admins' => $userManagement->admins(),
+            'teams' => $userManagement->teamsOf($admin->getCompany()),
+        ]);
     }
 }

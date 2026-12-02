@@ -61,6 +61,70 @@
 		{% endfor %}
 	</section>
 
+	<section class="mb-panel">
+		<div class="mb-panel__header">
+			<h2 class="mb-panel__title">Budget par équipe</h2>
+			<label for="team-budget-new" class="mb-btn mb-btn--outline mb-btn--sm" style="cursor:pointer">Nouvelle équipe</label>
+		</div>
+		{% for row in teams|default([]) %}
+			<div class="mb-row-card">
+				<h3 class="mb-row-card__title" style="font-size:var(--mb-text-lg)">{{ row.team.name }}</h3>
+				{% if row.status == 'exceeded' %}
+					<span class="mb-status mb-status--rejected">Dépassé</span>
+				{% elseif row.status == 'warning' %}
+					<span class="mb-status mb-status--pending">Presque atteint</span>
+				{% else %}
+					<span class="mb-status mb-status--passed">Dans le budget</span>
+				{% endif %}
+				<span class="mb-row-card__price" style="flex-basis:auto">{{ row.spent|number_format(0, ',', ' ') }} € / {{ row.budget|number_format(0, ',', ' ') }} € ({{ row.percent }} %)</span>
+				<div class="mb-bar" style="flex-basis:100%"><i style="width:{{ min(100, row.percent) }}%"></i></div>
+				<label for="team-budget-{{ row.team.id }}" class="mb-btn mb-btn--outline mb-btn--sm" style="cursor:pointer">Modifier</label>
+			</div>
+			{% if row.status == 'exceeded' %}
+				<div class="mb-flash mb-flash--error" role="alert">Le budget de l’équipe {{ row.team.name }} est dépassé de {{ (row.spent - row.budget)|number_format(0, ',', ' ') }} €.</div>
+			{% endif %}
+		{% else %}
+			<p class="mb-empty">Aucune équipe pour le moment.</p>
+		{% endfor %}
+	</section>
+
+	{% for row in teams|default([]) %}
+		{% embed 'components/modal.html.twig' with {id: 'team-budget-' ~ row.team.id, title: 'Budget de l’équipe ' ~ row.team.name, lead: 'Seul un administrateur peut modifier ce budget.', team: row.team, year: year} %}
+			{% block body %}
+				<form method="post" action="{{ path('admin_budget_team', {year: year}) }}">
+					<input type="hidden" name="teamId" value="{{ team.id }}">
+					<div class="mb-field">
+						<label for="team-amount-{{ team.id }}">Budget annuel (€)</label>
+						<input type="number" id="team-amount-{{ team.id }}" name="amountTotal" step="0.01" min="0" value="{{ team.annualBudget }}" required inputmode="decimal">
+					</div>
+					<div class="mb-actions">
+						<label for="team-budget-{{ team.id }}" class="mb-btn mb-btn--outline" style="cursor:pointer">Annuler</label>
+						<button type="submit" class="mb-btn">Enregistrer</button>
+					</div>
+				</form>
+			{% endblock %}
+		{% endembed %}
+	{% endfor %}
+
+	{% embed 'components/modal.html.twig' with {id: 'team-budget-new', title: 'Nouvelle équipe', lead: 'Donnez un nom à l’équipe et son budget annuel.', year: year} %}
+		{% block body %}
+			<form method="post" action="{{ path('admin_budget_team', {year: year}) }}">
+				<div class="mb-field">
+					<label for="team-name-new">Nom de l’équipe</label>
+					<input type="text" id="team-name-new" name="name" maxlength="100" required>
+				</div>
+				<div class="mb-field">
+					<label for="team-amount-new">Budget annuel (€)</label>
+					<input type="number" id="team-amount-new" name="amountTotal" step="0.01" min="0" value="0" required inputmode="decimal">
+				</div>
+				<div class="mb-actions">
+					<label for="team-budget-new" class="mb-btn mb-btn--outline" style="cursor:pointer">Annuler</label>
+					<button type="submit" class="mb-btn">Créer</button>
+				</div>
+			</form>
+		{% endblock %}
+	{% endembed %}
+
 	{% embed 'components/modal.html.twig' with {id: 'edit-budget', title: 'Modifier le budget annuel', lead: 'Seul un administrateur peut modifier le budget.'} %}
 		{% block body %}
 			<form method="post">

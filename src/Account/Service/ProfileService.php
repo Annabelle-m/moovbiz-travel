@@ -4,6 +4,7 @@ namespace App\Account\Service;
 
 use App\Account\Entity\User;
 use App\Account\Repository\UserRepository;
+use App\Shared\Constant\TravelPreference;
 
 /** Self-service profile changes (contact details only). */
 final class ProfileService
@@ -36,5 +37,23 @@ final class ProfileService
         $this->users->save($user);
 
         return true;
+    }
+
+    /**
+     * @param array<string, mixed> $data posted fields: preferredAirport, defaultCabin, emailNotifications, departureReminder
+     */
+    public function updatePreferences(User $user, array $data): void
+    {
+        $airport = (string) ($data['preferredAirport'] ?? '');
+        $cabin = (string) ($data['defaultCabin'] ?? '');
+
+        // Only values offered by the form are accepted.
+        $user
+            ->setPreferredAirport(isset(TravelPreference::AIRPORTS[$airport]) ? $airport : null)
+            ->setDefaultCabin(isset(TravelPreference::CABINS[$cabin]) ? $cabin : TravelPreference::DEFAULT_CABIN)
+            ->setEmailNotifications(isset($data['emailNotifications']))
+            ->setDepartureReminder(isset($data['departureReminder']));
+
+        $this->users->save($user);
     }
 }

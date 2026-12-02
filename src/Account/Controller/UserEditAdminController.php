@@ -41,6 +41,7 @@ final class UserEditAdminController extends AbstractController
         return $this->render('user/user_edit.html.twig', [
             'user' => $user,
             'admins' => $userManagement->admins(),
+            'teams' => $userManagement->teamsOf($user->getCompany()),
         ]);
     }
 }

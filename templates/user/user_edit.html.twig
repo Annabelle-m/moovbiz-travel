@@ -9,7 +9,7 @@
 
 	<form method="post">
 		<section class="mb-panel">
-			{% include 'user/_fields.html.twig' with {user: user, admins: admins} only %}
+			{% include 'user/_fields.html.twig' with {user: user, admins: admins, teams: teams|default([])} only %}
 		</section>
 
 		<section class="mb-panel">

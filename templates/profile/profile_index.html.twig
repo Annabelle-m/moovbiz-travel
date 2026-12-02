@@ -20,6 +20,7 @@
 		<h2 class="mb-panel__title">Mon budget</h2>
 		<dl class="mb-defs">
 			<div><dt>Budget attribué</dt><dd>{{ app.user.budget|number_format(0, ',', ' ') }} €</dd></div>
+			<div><dt>Équipe</dt><dd>{{ app.user.team ? app.user.team.name : 'Non définie' }}</dd></div>
 			<div><dt>Référent</dt><dd>{% if app.user.referentAdmin %}{{ app.user.referentAdmin.lastName|upper }} {{ app.user.referentAdmin.firstName|capitalize }}{% else %}Non défini{% endif %}</dd></div>
 		</dl>
 		<p class="mb-hint" style="margin-top:var(--mb-space-5)">Seul un administrateur peut attribuer ou modifier votre budget.</p>

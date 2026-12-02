@@ -1,6 +1,6 @@
 {#
   Shared fields of the create / edit profile forms.
-  Params: user (User|null), admins (User[]), edit (bool)
+  Params: user (User|null), admins (User[]), teams (Team[]), edit (bool)
 #}
 {% import 'components/ui.html.twig' as ui %}
 {% set u = user|default(null) %}
@@ -30,3 +30,15 @@
 		{% endfor %}
 	</select>
 </div>
+
+{% if teams|default([]) %}
+	<div class="mb-field">
+		<label for="team">Équipe</label>
+		<select id="team" name="team">
+			<option value="">Aucune</option>
+			{% for team in teams %}
+				<option value="{{ team.id }}"{{ u and u.team and u.team.id == team.id ? ' selected' : '' }}>{{ team.name }}</option>
+			{% endfor %}
+		</select>
+	</div>
+{% endif %}

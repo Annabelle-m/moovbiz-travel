@@ -4,6 +4,9 @@ namespace App\Account\Service;
 
 use App\Account\Entity\User;
 use App\Account\Exception\InvalidUserDataException;
+use App\Account\Entity\Company;
+use App\Account\Entity\Team;
+use App\Account\Repository\TeamRepository;
 use App\Account\Repository\UserRepository;
 use App\Booking\Service\BookingApprovalPolicy;
 use App\Shared\Constant\Limit;
@@ -17,6 +20,7 @@ final class UserManagementService
         private readonly UserRepository $users,
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly InvitationMailer $invitationMailer,
+        private readonly TeamRepository $teams,
     ) {
     }
 
@@ -33,6 +37,12 @@ final class UserManagementService
         $user = $email !== '' ? $this->users->findOneByEmail($email) : null;
 
         return $user !== null && $user->getId() !== $excludeId;
+    }
+
+    /** @return Team[] teams a collaborator of this company can belong to */
+    public function teamsOf(?Company $company): array
+    {
+        return $company ? $this->teams->findByCompany($company) : [];
     }
 
     /** @return User[] */
@@ -78,6 +88,7 @@ final class UserManagementService
 
         $this->applyContact($user, $data);
         $this->applyReferent($user, $data, onlyAdmins: true);
+        $this->applyTeam($user, $data);
 
         // The invited user picks his own password through the link: until then the account
         // holds a random, never-disclosed password.
@@ -136,6 +147,7 @@ final class UserManagementService
         }
         $this->applyContact($user, $data);
         $this->applyReferent($user, $data, onlyAdmins: false);
+        $this->applyTeam($user, $data);
 
         $this->users->save($user);
     }
@@ -161,6 +173,18 @@ final class UserManagementService
             $referent = null;
         }
         $user->setReferentAdmin($referent);
+    }
+
+    /** The team must belong to the user's company, otherwise it is ignored. */
+    private function applyTeam(User $user, array $data): void
+    {
+        $teamId = (int) ($data['team'] ?? 0);
+        $team = $teamId ? $this->teams->find($teamId) : null;
+
+        if ($team && $team->getCompany() !== $user->getCompany()) {
+            $team = null;
+        }
+        $user->setTeam($team);
     }
 
     /** @param array<string, mixed> $data */

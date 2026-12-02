@@ -24,5 +24,18 @@
 		</form>
 	</section>
 
+	<section class="mb-panel">
+		<h2 class="mb-panel__title">Préférences de voyage</h2>
+		<form method="POST" action="{{ path('profile_preferences') }}">
+			{{ ui.select('preferredAirport', 'Aéroport de départ habituel', {'': 'Aucun'}|merge(airports), user.preferredAirport ?? '') }}
+			{{ ui.select('defaultCabin', 'Classe par défaut', cabins, user.defaultCabin) }}
+			{{ ui.switch('emailNotifications', 'emailNotifications', 'Notifications par e-mail', user.emailNotifications, 'Confirmations, validations et rappels de départ') }}
+			{{ ui.switch('departureReminder', 'departureReminder', 'Rappel avant le départ', user.departureReminder, 'Un e-mail 24 h avant chaque vol') }}
+			<div class="mb-actions">
+				<button class="mb-btn" type="submit">Enregistrer mes préférences</button>
+			</div>
+		</form>
+	</section>
+
 	<script src="{{ asset('js/components/flashMessage.js') }}"></script>
 {% endblock %}

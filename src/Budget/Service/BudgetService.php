@@ -8,12 +8,14 @@ use App\Budget\Repository\BudgetRepository;
 /** Yearly budget figures of a company and the update of its total. */
 final class BudgetService
 {
-    public function __construct(private readonly BudgetRepository $budgets)
-    {
+    public function __construct(
+        private readonly BudgetRepository $budgets,
+        private readonly TeamBudgetService $teamBudgets,
+    ) {
     }
 
     /**
-     * @return array{year: int, budgetTotal: float, approvedAmount: float, pendingAmount: float, remainingAmount: float, byUser: array}
+     * @return array{year: int, budgetTotal: float, approvedAmount: float, pendingAmount: float, remainingAmount: float, byUser: array, teams: array}
      */
     public function overview(Company $company, int $year): array
     {
@@ -27,6 +29,7 @@ final class BudgetService
             'pendingAmount' => $this->budgets->getPendingAmountByCompany($company, $year),
             'remainingAmount' => max($total - $approved, 0),
             'byUser' => $this->budgets->getApprovedAmountByUser($company, $year),
+            'teams' => $this->teamBudgets->overview($company, $year),
         ];
     }
 

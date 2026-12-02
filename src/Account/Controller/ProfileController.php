@@ -6,6 +6,7 @@ use App\Account\Entity\User;
 use App\Account\Exception\LastAdminException;
 use App\Account\Service\AccountDeletionService;
 use App\Account\Service\ProfileService;
+use App\Shared\Constant\TravelPreference;
 use App\Shared\Service\LayoutResolver;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -50,7 +51,18 @@ class ProfileController extends AbstractController
 
         return $this->render('profile/profile_edit.html.twig', $layoutResolver->viewContext() + [
             'user' => $user,
+            'airports' => TravelPreference::AIRPORTS,
+            'cabins' => TravelPreference::CABINS,
         ]);
+    }
+
+    #[Route(path: '/preferences', name: Routes::PROFILE_PREFERENCES, methods: ['POST'])]
+    public function preferences(Request $request, ProfileService $profile): Response
+    {
+        $profile->updatePreferences($this->getAuthenticatedUser(), $request->request->all());
+        $this->addFlash(FlashType::SUCCESS, 'Vos préférences de voyage ont été enregistrées.');
+
+        return $this->redirectToRoute(Routes::PROFILE);
     }
 
     #[Route(path: '/delete', name: Routes::PROFILE_DELETE, methods: ['POST'])]

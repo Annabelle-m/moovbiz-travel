@@ -9,7 +9,7 @@
 
 	<form method="post">
 		<section class="mb-panel">
-			{% include 'user/_fields.html.twig' with {user: null, admins: admins} only %}
+			{% include 'user/_fields.html.twig' with {user: null, admins: admins, teams: teams|default([])} only %}
 			<div class="mb-grid-2">
 				{{ ui.field('budget', 'Budget initial (€)', '', 'number', null, null, 'min="0" step="1" required inputmode="numeric"') }}
 			</div>

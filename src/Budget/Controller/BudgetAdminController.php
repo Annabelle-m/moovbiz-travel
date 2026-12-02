@@ -4,6 +4,8 @@ namespace App\Budget\Controller;
 
 use App\Account\Entity\User;
 use App\Budget\Service\BudgetService;
+use App\Budget\Service\TeamBudgetService;
+use App\Shared\Constant\FlashType;
 use App\Shared\Constant\Role;
 use App\Shared\Constant\Routes;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -33,5 +35,27 @@ final class BudgetAdminController extends AbstractController
         }
 
         return $this->render('budget/budget_index.html.twig', $budgetService->overview($company, $year));
+    }
+
+    #[Route('/admin/budget/team', name: Routes::ADMIN_BUDGET_TEAM, methods: ['POST'])]
+    public function saveTeam(Request $request, TeamBudgetService $teamBudgets): Response
+    {
+        /** @var User $admin */
+        $admin = $this->getUser();
+        $year = $request->query->getInt(self::QUERY_YEAR, (int) date('Y'));
+
+        try {
+            $teamBudgets->save(
+                $admin->getCompany(),
+                $request->request->getInt('teamId') ?: null,
+                (string) $request->request->get('name', ''),
+                (float) $request->request->get(self::FIELD_AMOUNT, 0)
+            );
+            $this->addFlash(FlashType::SUCCESS, 'Budget de l’équipe enregistré.');
+        } catch (\InvalidArgumentException $e) {
+            $this->addFlash(FlashType::ERROR, $e->getMessage());
+        }
+
+        return $this->redirectToRoute(Routes::ADMIN_BUDGET, [self::QUERY_YEAR => $year]);
     }
 }
