@@ -157,6 +157,37 @@ class BudgetRepository extends ServiceEntityRepository
             ->getArrayResult();
     }
 
+    /**
+     * Approved spending of the year per team (members of the team only).
+     *
+     * @return array<int, float> team id => amount
+     */
+    public function getApprovedAmountByTeam(Company $company, int $year): array
+    {
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(u.team) AS teamId, COALESCE(SUM(b.amount), 0) AS total')
+            ->from('App\Booking\Entity\Booking', 'b')
+            ->join('b.user', 'u')
+            ->where('u.company = :company')
+            ->andWhere('u.team IS NOT NULL')
+            ->andWhere('b.status = :status')
+            ->andWhere('b.createdAt BETWEEN :start AND :end')
+            ->groupBy('u.team')
+            ->setParameter('company', $company)
+            ->setParameter('status', Status::APPROVED)
+            ->setParameter('start', $this->yearStart($year))
+            ->setParameter('end', $this->yearEnd($year))
+            ->getQuery()
+            ->getArrayResult();
+
+        $byTeam = [];
+        foreach ($rows as $row) {
+            $byTeam[(int) $row['teamId']] = (float) $row['total'];
+        }
+
+        return $byTeam;
+    }
+
     public function save(Budget $budget): void
     {
         $this->getEntityManager()->persist($budget);

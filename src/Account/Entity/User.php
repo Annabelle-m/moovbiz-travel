@@ -7,6 +7,7 @@ use App\Account\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
+use App\Shared\Constant\TravelPreference;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -338,6 +339,82 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setReferentAdmin(?User $admin): self
     {
         $this->referentAdmin = $admin;
+        return $this;
+    }
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Team $team = null;
+
+    #[ORM\Column(length: 3, nullable: true)]
+    private ?string $preferredAirport = null;
+
+    #[ORM\Column(length: 20)]
+    private string $defaultCabin = TravelPreference::DEFAULT_CABIN;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $emailNotifications = true;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $departureReminder = true;
+
+    public function getTeam(): ?Team
+    {
+        return $this->team;
+    }
+
+    public function setTeam(?Team $team): static
+    {
+        $this->team = $team;
+
+        return $this;
+    }
+
+    public function getPreferredAirport(): ?string
+    {
+        return $this->preferredAirport;
+    }
+
+    public function setPreferredAirport(?string $preferredAirport): static
+    {
+        $this->preferredAirport = $preferredAirport;
+
+        return $this;
+    }
+
+    public function getDefaultCabin(): string
+    {
+        return $this->defaultCabin;
+    }
+
+    public function setDefaultCabin(string $defaultCabin): static
+    {
+        $this->defaultCabin = $defaultCabin;
+
+        return $this;
+    }
+
+    public function isEmailNotifications(): bool
+    {
+        return $this->emailNotifications;
+    }
+
+    public function setEmailNotifications(bool $emailNotifications): static
+    {
+        $this->emailNotifications = $emailNotifications;
+
+        return $this;
+    }
+
+    public function isDepartureReminder(): bool
+    {
+        return $this->departureReminder;
+    }
+
+    public function setDepartureReminder(bool $departureReminder): static
+    {
+        $this->departureReminder = $departureReminder;
+
         return $this;
     }
 

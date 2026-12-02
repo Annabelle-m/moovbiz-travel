@@ -9,6 +9,7 @@ namespace App\Shared\Constant;
 final class Routes
 {
     public const ADMIN_BUDGET = 'admin_budget';
+    public const ADMIN_BUDGET_TEAM = 'admin_budget_team';
     public const ADMIN_COMPANY_BOOKINGS = 'admin_company_bookings';
     public const ADMIN_DASHBOARD = 'admin_dashboard';
     public const ADMIN_PENDING_BOOKINGS = 'admin_pending_bookings';
@@ -42,6 +43,7 @@ final class Routes
     public const PROFILE = 'profile';
     public const PROFILE_DELETE = 'profile_delete';
     public const PROFILE_EDIT = 'profile_edit';
+    public const PROFILE_PREFERENCES = 'profile_preferences';
 
     private function __construct()
     {
