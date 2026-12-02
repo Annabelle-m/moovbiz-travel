@@ -2,6 +2,7 @@
 
 namespace App\Account\Controller;
 
+use App\Account\Entity\User;
 use App\Account\Exception\InvalidUserDataException;
 use App\Account\Service\UserManagementService;
 use App\Shared\Constant\FlashType;
@@ -22,7 +23,9 @@ final class UserCreateAdminController extends AbstractController
     {
         if ($request->isMethod('POST')) {
             try {
-                $userManagement->invite($request->request->all());
+                /** @var User $inviter */
+                $inviter = $this->getUser();
+                $userManagement->invite($request->request->all(), $inviter);
             } catch (InvalidUserDataException $e) {
                 $this->addFlash(FlashType::ERROR, $e->getMessage());
 

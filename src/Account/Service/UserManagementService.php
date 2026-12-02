@@ -48,7 +48,7 @@ final class UserManagementService
      *
      * @throws InvalidUserDataException
      */
-    public function invite(array $data): User
+    public function invite(array $data, User $inviter): User
     {
         $lastName = $this->text($data, 'lastName');
         $firstName = $this->text($data, 'firstName');
@@ -73,7 +73,8 @@ final class UserManagementService
             ->setBirthDate(new \DateTime($birthDate))
             ->setIsActive(isset($data['isActive']))
             ->setMustChangePassword(true)
-            ->setBudget((int) ($data['budget'] ?? 0));
+            ->setBudget((int) ($data['budget'] ?? 0))
+            ->setCompany($inviter->getCompany()); // the invited collaborator joins the inviting admin's company
 
         $this->applyContact($user, $data);
         $this->applyReferent($user, $data, onlyAdmins: true);
