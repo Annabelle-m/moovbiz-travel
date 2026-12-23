@@ -3,6 +3,7 @@
 namespace App\Account\Controller;
 
 use App\Account\Service\PasswordResetService;
+use App\Shared\Constant\CsrfToken;
 use App\Shared\Constant\FlashType;
 use App\Shared\Constant\Routes;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -49,8 +50,19 @@ final class ResetPasswordController extends AbstractController
     }
 
     #[Route(path: '/forgot-password', name: Routes::APP_FORGOT_PASSWORD)]
-    public function forgotPassword(): Response
+    public function forgotPassword(Request $request, PasswordResetService $passwordReset): Response
     {
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid(CsrfToken::FORGOT_PASSWORD, (string) $request->request->get(CsrfToken::FORM_FIELD))) {
+                $this->addFlash(FlashType::ERROR, 'Jeton de sécurité invalide, veuillez réessayer.');
+            } else {
+                $passwordReset->requestReset((string) $request->request->get('email'));
+                $this->addFlash(FlashType::SUCCESS, 'Si un compte actif correspond à cette adresse, un lien vient de vous être envoyé.');
+            }
+
+            return $this->redirectToRoute(Routes::APP_FORGOT_PASSWORD);
+        }
+
         return $this->render('security/forgot_password.html.twig');
     }
 }
