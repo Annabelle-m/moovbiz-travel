@@ -22,3 +22,8 @@
 ###> local environment ###
 /.env
 ###< local environment ###
+
+###> fichiers locaux ###
+.DS_Store
+/templates.zip
+###< fichiers locaux ###
