@@ -38,7 +38,7 @@ php bin/console doctrine:schema:update --force
 symfony server:start
 ```
 
-Il faut PHP 8.1+, Composer et MySQL (par exemple XAMPP avec phpMyAdmin).
+Il faut PHP 8.4 ou 8.5, Composer et MySQL (par exemple XAMPP avec phpMyAdmin).
 Le guide d'installation complet se trouve dans la **[documentation technique](docs/DOCUMENTATION.fr.md)**.
 
 ## Documentation

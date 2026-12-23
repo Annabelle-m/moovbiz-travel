@@ -33,7 +33,7 @@ Seuls les administrateurs peuvent modifier le budget d'un utilisateur et l'inter
 
 ### Prérequis
 
-- PHP >= 8.1 avec `ext-ctype` et `ext-iconv`
+- PHP 8.4 ou 8.5 avec `ext-ctype` et `ext-iconv`
 - [Composer](https://getcomposer.org/)
 - MySQL 8 et phpMyAdmin (par exemple avec **XAMPP**, **Laragon** ou **MAMP**)
 
