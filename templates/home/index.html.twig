@@ -38,7 +38,7 @@
 					<a href="#contact" class="mb-btn mb-btn--white mb-btn--lg">Nous contacter {{ ui.icon('arrow-right') }}</a>
 				</div>
 				<div class="mb-hero__art">
-					<img src="{{ asset('images/illustrations/hero.svg') }}" alt="Illustration : un avion survole des cotes et des nuages">
+					<img src="{{ asset('images/illustration-app.png') }}" width="1024" height="1024" alt="Illustration : un avion autour du globe, avec un téléphone, un calendrier de voyages et un écran de connexion">
 				</div>
 			</section>
 
@@ -70,14 +70,14 @@
 						<p>L’essentiel pour gérer vos voyages pros.</p>
 						<ul><li>Réservations centralisées</li><li>Suivi simple des dépenses</li><li>Tableaux de bord clairs</li></ul>
 						<strong class="mb-plan__price">29€/mois/utilisateur</strong>
-						<a class="mb-btn mb-btn--white" href="#">Choisir ce pack</a>
+						<a class="mb-btn mb-btn--white" href="#contact">Choisir ce pack</a>
 					</article>
 					<article class="mb-plan mb-plan--featured">
 						<h4>La formule Premium</h4>
 						<p>Pensée pour les entreprises ayant des besoins avancés.</p>
 						<ul><li>Toutes les fonctionnalités Essentielle</li><li>Réservations autonomes</li><li>Gestion des notes de frais</li></ul>
 						<strong class="mb-plan__price">49€/mois/utilisateur</strong>
-						<a class="mb-btn mb-btn--white" href="#">Choisir ce pack</a>
+						<a class="mb-btn mb-btn--white" href="#contact">Choisir ce pack</a>
 					</article>
 				</div>
 			</div>
@@ -99,7 +99,9 @@
 					<h2>CONTACT</h2>
 					<img src="{{ asset('images/illustrations/contact.svg') }}" alt="" aria-hidden="true">
 				</div>
-				<form class="mb-contact__form">
+				<form class="mb-contact__form" method="post" action="{{ path('app_contact') }}">
+					{{ ui.flashes() }}
+					<input type="hidden" name="_token" value="{{ csrf_token('contact') }}">
 					<div class="mb-line-field"><label for="nom">Nom</label><input id="nom" name="nom" type="text" required></div>
 					<div class="mb-line-field"><label for="prenom">Prénom</label><input id="prenom" name="prenom" type="text" required></div>
 					<div class="mb-line-field"><label for="email">Email professionnel</label><input id="email" name="email" type="email" required></div>
