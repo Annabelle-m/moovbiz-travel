@@ -48,9 +48,11 @@
 			<div class="mb-actions">
 				{% if booking.status.value == 'pending' %}
 					<form method="POST" action="{{ path('booking_approve', {id: booking.id}) }}">
+						<input type="hidden" name="_token" value="{{ csrf_token('decision' ~ booking.id) }}">
 						<button class="mb-btn">Accepter la réservation</button>
 					</form>
 					<form method="POST" action="{{ path('booking_reject', {id: booking.id}) }}">
+						<input type="hidden" name="_token" value="{{ csrf_token('decision' ~ booking.id) }}">
 						<button class="mb-btn mb-btn--outline">Rejeter la réservation</button>
 					</form>
 				{% elseif booking.status.value == 'approved' %}

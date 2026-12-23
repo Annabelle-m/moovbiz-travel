@@ -19,6 +19,10 @@ class BookingResultsController extends AbstractController
     #[Route(path: '/results', name: Routes::BOOKING_RESULTS, methods: ['GET', 'POST'])]
     public function results(Request $request, FlightSimulation $sim, LayoutResolver $layoutResolver): Response
     {
+        if (!$request->request->get('departureDate')) {
+            return $this->redirectToRoute(Routes::NEW_BOOKING_REQUEST);
+        }
+
         $search = [
             'departureCity' => $request->request->get(key: 'departureCity'),
             'arrivalCity' => $request->request->get(key: 'arrivalCity'),

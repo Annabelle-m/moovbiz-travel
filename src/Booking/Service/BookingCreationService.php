@@ -14,6 +14,7 @@ final class BookingCreationService
     public function __construct(
         private readonly BookingRepository $bookings,
         private readonly BookingApprovalPolicy $approvalPolicy,
+        private readonly FlightSimulation $flights,
     ) {
     }
 
@@ -29,7 +30,6 @@ final class BookingCreationService
         $arrivalCity = $this->text($data, 'arrivalCity');
         $departureDate = $this->text($data, 'departureDate');
         $travelClass = $this->text($data, 'travelClass');
-        $amount = (float) ($data['amount'] ?? 0);
 
         if (!$departureCity || !$arrivalCity || !$departureDate || !$travelClass) {
             throw new IncompleteBookingDataException('Données de réservation incomplètes.');
@@ -43,6 +43,17 @@ final class BookingCreationService
         if (!$outboundAirline || !$outboundFlightNumber || !$departureTime || !$arrivalTime) {
             throw new InvalidBookingRequestException('Veuillez sélectionner un vol aller.');
         }
+
+        $returnDate = $this->text($data, 'returnDate');
+        $inboundFlightNumber = $this->text($data, 'inboundFlightNumber');
+        $hasReturn = $returnDate !== '';
+
+        $outbound = $this->flights->findAvailable($outboundFlightNumber);
+        $inbound = $hasReturn ? $this->flights->findAvailable($inboundFlightNumber) : null;
+        if (!$outbound || !isset($outbound['outboundFlightNumber']) || ($hasReturn && (!$inbound || !isset($inbound['inboundFlightNumber'])))) {
+            throw new InvalidBookingRequestException('Ce vol n’est plus disponible, veuillez refaire votre recherche.');
+        }
+        $amount = (float) $outbound['amount'] + (float) ($inbound['amount'] ?? 0);
 
         if (!$isAdmin && $this->approvalPolicy->exceedsCap($user, $amount)) {
             throw new InvalidBookingRequestException(sprintf(
@@ -58,9 +69,9 @@ final class BookingCreationService
             ->setArrivalCity($arrivalCity)
             ->setDepartureDate(new \DateTimeImmutable($departureDate))
             ->setArrivalDate(new \DateTimeImmutable($departureDate))
-            ->setDepartureTime($departureTime)
-            ->setArrivalTime($arrivalTime)
-            ->setOutboundAirline($outboundAirline)
+            ->setDepartureTime($outbound['departureTime'])
+            ->setArrivalTime($outbound['arrivalTime'])
+            ->setOutboundAirline(trim($outbound['outboundAirline']))
             ->setOutboundFlightNumber($outboundFlightNumber)
             ->setTravelClass($travelClass)
             ->setAmount($amount)
@@ -68,18 +79,15 @@ final class BookingCreationService
             ->setCreatedAt($now)
             ->setUpdatedAt($now);
 
-        $returnDate = $this->text($data, 'returnDate');
-        $inboundAirline = $this->text($data, 'inboundAirline');
-        $inboundFlightNumber = $this->text($data, 'inboundFlightNumber');
-        if ($returnDate && $inboundAirline && $inboundFlightNumber) {
+        if ($inbound) {
             $booking
                 ->setReturnCity($arrivalCity)
                 ->setArrivalReturnCity($departureCity)
                 ->setReturnDate(new \DateTimeImmutable($returnDate))
                 ->setArrivalReturnDate(new \DateTimeImmutable($returnDate))
-                ->setReturnTime($this->text($data, 'returnTime') ?: null)
-                ->setArrivalReturnTime($this->text($data, 'arrivalReturnTime') ?: null)
-                ->setInboundAirline($inboundAirline)
+                ->setReturnTime($inbound['returnTime'])
+                ->setArrivalReturnTime($inbound['arrivalReturnTime'])
+                ->setInboundAirline($inbound['inboundAirline'])
                 ->setInboundFlightNumber($inboundFlightNumber);
         }
 

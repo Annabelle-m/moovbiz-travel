@@ -6,6 +6,7 @@ use App\Account\Entity\User;
 use App\Booking\Exception\IncompleteBookingDataException;
 use App\Booking\Exception\InvalidBookingRequestException;
 use App\Booking\Service\BookingCreationService;
+use App\Booking\Service\BookingNotifier;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,7 +22,7 @@ use App\Shared\Service\LayoutResolver;
 class BookingSelectionController extends AbstractController
 {
     #[Route(path: '/selection', name: Routes::BOOKING_SELECTION, methods: ['POST'])]
-    public function selection(Request $request, BookingCreationService $creation, LayoutResolver $layoutResolver): Response
+    public function selection(Request $request, BookingCreationService $creation, BookingNotifier $notifier, LayoutResolver $layoutResolver): Response
     {
         /** @var User $user */
         $user = $this->getUser();
@@ -37,6 +38,9 @@ class BookingSelectionController extends AbstractController
 
             return $this->redirectToRoute(Routes::NEW_BOOKING_REQUEST);
         }
+
+        $notifier->notify($booking);
+        $this->addFlash(FlashType::SUCCESS, 'Votre demande de réservation est bien prise en compte.');
 
         return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, ['id' => $booking->getId()]);
     }

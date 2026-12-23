@@ -55,6 +55,19 @@ class FlightSimulation
         ];
     }
 
+    /** Returns the offer for a flight number, or null if unknown or full. */
+    public function findAvailable(string $flightNumber): ?array
+    {
+        foreach ([...$this->getOutboundsFlights(), ...$this->getInboundsFlights()] as $flight) {
+            $number = $flight['outboundFlightNumber'] ?? $flight['inboundFlightNumber'];
+            if ($number === $flightNumber && $flight['seatsAvailable'] > 0) {
+                return $flight;
+            }
+        }
+
+        return null;
+    }
+
     public function search(string $travelClass): array
     {
         $map = ['economy' => 'Économique', 'premium' => 'Premium', 'business' => 'Affaires'];

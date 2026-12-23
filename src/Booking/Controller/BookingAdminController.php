@@ -2,7 +2,9 @@
 
 namespace App\Booking\Controller;
 
+use App\Account\Entity\User;
 use App\Booking\Entity\Booking;
+use App\Booking\Service\BookingNotifier;
 use App\Booking\Exception\InvalidBookingTransitionException;
 use App\Booking\Service\BookingWorkflowService;
 use App\Shared\Constant\CsrfToken;
@@ -20,26 +22,35 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(attribute: Role::ADMIN)]
 class BookingAdminController extends AbstractController
 {
-    public function __construct(private readonly BookingWorkflowService $workflow)
-    {
+    public function __construct(
+        private readonly BookingWorkflowService $workflow,
+        private readonly BookingNotifier $notifier,
+    ) {
     }
 
     #[Route(path: '/{id}/approve', name: Routes::BOOKING_APPROVE, methods: ['POST'])]
-    public function approve(Booking $booking): Response
+    public function approve(Booking $booking, Request $request): Response
     {
+        $this->assertSameCompany($booking);
+        $this->assertDecisionToken($booking, $request);
+
         try {
             $this->workflow->approve($booking);
         } catch (InvalidBookingTransitionException) {
             throw $this->createAccessDeniedException();
         }
+        $this->notifier->notify($booking);
         $this->addFlash(FlashType::SUCCESS, 'Réservation acceptée.');
 
         return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, ['id' => $booking->getId()]);
     }
 
     #[Route(path: '/{id}/reject', name: Routes::BOOKING_REJECT, methods: ['POST'])]
-    public function reject(Booking $booking): Response
+    public function reject(Booking $booking, Request $request): Response
     {
+        $this->assertSameCompany($booking);
+        $this->assertDecisionToken($booking, $request);
+
         try {
             $this->workflow->reject($booking);
         } catch (InvalidBookingTransitionException) {
@@ -51,9 +62,11 @@ class BookingAdminController extends AbstractController
     }
 
     /** Confirmation page shown before cancelling. */
-    #[Route(path: '/{id}/delete', name: Routes::BOOKING_DELETE_FORM, methods: ['POST'])]
+    #[Route(path: '/{id}/delete', name: Routes::BOOKING_DELETE_FORM, methods: ['GET', 'POST'])]
     public function deleteForm(Booking $booking, LayoutResolver $layoutResolver): Response
     {
+        $this->assertSameCompany($booking);
+
         if (!$this->workflow->canBeCancelled($booking)) {
             throw $this->createAccessDeniedException();
         }
@@ -66,6 +79,8 @@ class BookingAdminController extends AbstractController
     #[Route(path: '/{id}/delete/confirm', name: Routes::BOOKING_DELETE, methods: ['POST'])]
     public function delete(Booking $booking, Request $request): Response
     {
+        $this->assertSameCompany($booking);
+
         $token = (string) $request->request->get(CsrfToken::FORM_FIELD);
         if (!$this->isCsrfTokenValid(CsrfToken::deleteEntity($booking->getId()), $token)) {
             throw $this->createAccessDeniedException('CSRF invalide');
@@ -79,5 +94,24 @@ class BookingAdminController extends AbstractController
         $this->addFlash(FlashType::DANGER, 'Votre réservation est bien annulée.');
 
         return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, ['id' => $booking->getId()]);
+    }
+
+    private function assertSameCompany(Booking $booking): void
+    {
+        /** @var User $admin */
+        $admin = $this->getUser();
+
+        if ($booking->getUser() !== $admin && (!$admin->getCompany() || $booking->getUser()->getCompany() !== $admin->getCompany())) {
+            throw $this->createAccessDeniedException();
+        }
+    }
+
+    private function assertDecisionToken(Booking $booking, Request $request): void
+    {
+        $token = (string) $request->request->get(CsrfToken::FORM_FIELD);
+
+        if (!$this->isCsrfTokenValid(CsrfToken::decision($booking->getId()), $token)) {
+            throw $this->createAccessDeniedException('CSRF invalide');
+        }
     }
 }

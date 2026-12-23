@@ -31,11 +31,13 @@
 			   data-departure="{{ booking.departureDate|date('Y-m-d') }}"
 			   data-created="{{ booking.createdAt|date('Y-m-d H:i:s') }}"
 			   data-status="{{ booking.status.value }}">
-				<h3 class="mb-row-card__title">{{ booking.departureCity }} → {{ booking.returnCity }}</h3>
+				<h3 class="mb-row-card__title">{{ booking.departureCity }} → {{ booking.arrivalCity }}</h3>
 				<span class="mb-row-card__meta">
 					{{ booking.departureDate|date('j') }} {{ months[booking.departureDate|date('m')] }} {{ booking.departureDate|date('Y') }}
-					&nbsp;·&nbsp;
-					{{ booking.returnDate|date('j') }} {{ months[booking.returnDate|date('m')] }} {{ booking.returnDate|date('Y') }}
+					{% if booking.returnDate %}
+						&nbsp;·&nbsp;
+						{{ booking.returnDate|date('j') }} {{ months[booking.returnDate|date('m')] }} {{ booking.returnDate|date('Y') }}
+					{% endif %}
 				</span>
 				{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}
 			</a>

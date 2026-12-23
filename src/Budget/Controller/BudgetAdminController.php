@@ -4,6 +4,7 @@ namespace App\Budget\Controller;
 
 use App\Account\Entity\User;
 use App\Budget\Service\BudgetService;
+use App\Shared\Constant\FlashType;
 use App\Shared\Constant\Role;
 use App\Shared\Constant\Routes;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -24,6 +25,11 @@ final class BudgetAdminController extends AbstractController
         /** @var User $admin */
         $admin = $this->getUser();
         $company = $admin->getCompany();
+        if (!$company) {
+            $this->addFlash(FlashType::ERROR, 'Aucune entreprise n’est rattachée à votre compte.');
+
+            return $this->redirectToRoute(Routes::ADMIN_DASHBOARD);
+        }
         $year = $request->query->getInt(self::QUERY_YEAR, (int) date('Y'));
 
         if ($request->isMethod('POST')) {

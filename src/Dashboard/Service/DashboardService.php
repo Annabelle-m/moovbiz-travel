@@ -21,6 +21,9 @@ final class DashboardService
     public function adminOverview(User $admin, int $year): array
     {
         $company = $admin->getCompany();
+        if (!$company) {
+            return ['upcomingBookings' => [], 'bookingTotal' => 0, 'budgetSpent' => 0, 'budgetTotal' => 0];
+        }
 
         return [
             'upcomingBookings' => $this->bookings->findUpcomingByCompany($company),
@@ -41,7 +44,7 @@ final class DashboardService
 
         foreach ($this->bookings->findAllByUser($consultant) as $booking) {
             $departure = $booking->getDepartureDate();
-            if ($departure && $departure < $now) {
+            if ($departure && $departure < $now->setTime(0, 0)) {
                 $past[] = $booking;
             } else {
                 $upcoming[] = $booking;

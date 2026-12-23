@@ -28,8 +28,7 @@ final class BookingWorkflowService
 
     public function cancel(Booking $booking): void
     {
-        // Only an approved booking can be cancelled (as the confirmation page requires).
-        if ($booking->getStatus() !== Status::APPROVED) {
+        if (!$this->canBeCancelled($booking)) {
             throw InvalidBookingTransitionException::from($booking->getStatus(), Status::CANCELLED);
         }
         $this->changeStatus($booking, Status::CANCELLED);
