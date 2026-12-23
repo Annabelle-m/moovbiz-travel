@@ -39,15 +39,15 @@
 	--mb-font-body: 'DM Sans', 'Nunito', sans-serif;
 	--mb-font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-	--mb-text-xs: .75rem;      /* 12px labels */
-	--mb-text-sm: .875rem;     /* 14px hints */
-	--mb-text-base: 1rem;      /* 16px */
-	--mb-text-md: 1.0625rem;   /* 17px inputs */
-	--mb-text-lg: 1.25rem;     /* 20px subtitles */
-	--mb-text-xl: 1.75rem;     /* 28px card titles */
-	--mb-text-2xl: 2.75rem;    /* 44px panel titles */
-	--mb-text-3xl: 4.75rem;    /* 76px page title (desktop) */
-	--mb-text-kpi: 3rem;       /* 48px */
+	--mb-text-xs: .6875rem;
+	--mb-text-sm: .8125rem;
+	--mb-text-base: .875rem;
+	--mb-text-md: .9375rem;
+	--mb-text-lg: 1.0625rem;
+	--mb-text-xl: 1.25rem;
+	--mb-text-2xl: 1.375rem;
+	--mb-text-3xl: 1.75rem;
+	--mb-text-kpi: 2rem;
 
 	--mb-weight-regular: 400;
 	--mb-weight-medium: 500;
@@ -83,9 +83,9 @@
 	--mb-shadow-modal: 0 30px 80px rgba(31, 27, 46, .35);
 	--mb-focus-ring: 0 0 0 4px var(--mb-color-primary-light);
 	--mb-focus-ring-danger: 0 0 0 4px var(--mb-color-danger-bg);
-	--mb-control-height: 54px;       /* inputs */
-	--mb-button-height: 48px;
-	--mb-button-height-sm: 42px;
+	--mb-control-height: 42px;
+	--mb-button-height: 40px;
+	--mb-button-height-sm: 34px;
 	--mb-touch-target: 46px;
 
 	/* ---- Layout --------------------------------------------------------- */
@@ -129,23 +129,24 @@
 /* Tablet: slightly smaller display sizes */
 @media (max-width: 1023.98px) {
 	:root {
-		--mb-text-3xl: 3.5rem;
-		--mb-text-2xl: 2.25rem;
+		--mb-text-3xl: 1.625rem;
+		--mb-text-2xl: 1.3125rem;
 	}
 }
 
 /* Mobile */
 @media (max-width: 767.98px) {
 	:root {
-		--mb-text-base: .9375rem;
-		--mb-text-3xl: 2.625rem;
-		--mb-text-2xl: 2rem;
-		--mb-text-xl: 1.3125rem;
-		--mb-text-kpi: 2.5rem;
+		--mb-text-md: 1rem;
+		--mb-text-base: .875rem;
+		--mb-text-3xl: 1.5rem;
+		--mb-text-2xl: 1.25rem;
+		--mb-text-xl: 1.125rem;
+		--mb-text-kpi: 1.75rem;
 		--mb-radius-xl: 28px;
 		--mb-radius-lg: 24px;
 		--mb-radius-md: 22px;
-		--mb-button-height: 46px;
-		--mb-button-height-sm: 38px;
+		--mb-button-height: 40px;
+		--mb-button-height-sm: 34px;
 	}
 }

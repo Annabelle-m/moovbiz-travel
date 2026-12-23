@@ -384,3 +384,21 @@ a.mb-row-card:hover { background: var(--mb-color-primary-light); transform: tran
 @media (max-width: 767.98px) {
 	.mb-auth__card { padding: var(--mb-space-6) var(--mb-space-5); border-radius: var(--mb-radius-lg); }
 }
+
+/* ---------- Bandeau et menu latéral fixes au défilement --------------------- */
+.mb-shell { --mb-topbar-offset: 100px; }
+.mb-shell > .mb-topbar {
+	position: sticky; top: var(--mb-space-4); z-index: 100;
+	/* le second halo masque le contenu qui passe au-dessus du bandeau */
+	box-shadow: var(--mb-shadow-topbar), 0 calc(-1 * var(--mb-space-4)) 0 var(--mb-color-surface);
+}
+@media (min-width: 768px) {
+	.mb-shell .mb-sidebar {
+		top: var(--mb-topbar-offset);
+		max-height: calc(100vh - var(--mb-topbar-offset) - var(--mb-space-4));
+		overflow-y: auto;
+	}
+}
+@media (max-width: 767.98px) {
+	.mb-shell > .mb-topbar { top: var(--mb-space-2); }
+}
