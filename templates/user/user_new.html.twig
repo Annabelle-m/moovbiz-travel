@@ -24,7 +24,7 @@
 			</div>
 			<div class="mb-grid-2">
 				{{ ui.field('address', 'Adresse') }}
-				{{ ui.field('zipCode', 'Code postal') }}
+				{{ ui.field('zipCode', 'Code postal', '', 'text', null, null, 'maxlength="5"') }}
 			</div>
 			<div class="mb-actions">
 				<a href="{{ path('admin_user_list') }}" class="mb-btn mb-btn--outline">Annuler</a>

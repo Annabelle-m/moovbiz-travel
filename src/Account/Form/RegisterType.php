@@ -20,12 +20,14 @@ class RegisterType extends AbstractType
     {
         $builder
             ->add('firstName', TextType::class, [
+                'empty_data' => '',
                 'label' => 'Prénom',
                 'constraints' => [
                     new NotBlank(['message' => 'Veuillez entrer votre prénom']),
                 ],
             ])
             ->add('lastName', TextType::class, [
+                'empty_data' => '',
                 'label' => 'Nom',
                 'constraints' => [
                     new NotBlank(['message' => 'Veuillez entrer votre nom']),
@@ -38,7 +40,10 @@ class RegisterType extends AbstractType
                     new NotBlank(['message' => 'Veuillez entrer votre date de naissance']),
                 ],
             ])
-            ->add('email', EmailType::class)
+            ->add('email', EmailType::class, [
+                'empty_data' => '',
+                'constraints' => [new NotBlank(['message' => 'Veuillez entrer votre e-mail'])],
+            ])
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'mapped' => false,

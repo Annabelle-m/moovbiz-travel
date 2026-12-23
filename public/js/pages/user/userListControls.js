@@ -53,4 +53,11 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 
 	searchInput.addEventListener('input', applySearchAndFilter);
+
+	// Pre-select a filter coming from the URL (?status=inactive)
+	const status = new URLSearchParams(window.location.search).get('status');
+	if (status === 'active' || status === 'inactive') {
+		filterSelect.value = status;
+		applySearchAndFilter();
+	}
 });

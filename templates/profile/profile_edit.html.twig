@@ -15,7 +15,7 @@
 				{{ ui.field('city', 'Ville', user.city) }}
 			</div>
 			{{ ui.field('address', 'Adresse', user.address) }}
-			{{ ui.field('zipCode', 'Code postal', user.zipCode) }}
+			{{ ui.field('zipCode', 'Code postal', user.zipCode, 'text', null, null, 'maxlength="5"') }}
 
 			<div class="mb-actions">
 				<a href="{{ path('profile') }}" class="mb-btn mb-btn--outline">Annuler</a>

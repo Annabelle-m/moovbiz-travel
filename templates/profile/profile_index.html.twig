@@ -34,7 +34,7 @@
 			<div><dt>Nom</dt><dd>{{ app.user.lastName|upper }}</dd></div>
 			<div><dt>Prénom</dt><dd>{{ app.user.firstName|capitalize }}</dd></div>
 			<div><dt>Date de naissance</dt><dd>{{ app.user.birthDate|date('d/m/Y') }}</dd></div>
-			<div><dt>Téléphone</dt><dd>{{ '0' ~ app.user.phone }}</dd></div>
+			<div><dt>Téléphone</dt><dd>{{ app.user.phone ? '0' ~ app.user.phone : '—' }}</dd></div>
 			<div><dt>Adresse</dt><dd>{{ app.user.address|capitalize }}</dd></div>
 			<div><dt>Code postal</dt><dd>{{ app.user.zipCode }}</dd></div>
 			<div><dt>Ville</dt><dd>{{ app.user.city|upper }}</dd></div>
