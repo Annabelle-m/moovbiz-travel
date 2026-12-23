@@ -79,9 +79,6 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
         if (in_array(Role::ADMIN, $roles, true)) {
             return new RedirectResponse($this->urlGenerator->generate(Routes::ADMIN_DASHBOARD));
         }
-        if (in_array(Role::TRAVELER, $roles, true)) {
-            return new RedirectResponse($this->urlGenerator->generate('traveller_dashboard'));
-        }
         if (in_array(Role::CONSULTANT, $roles, true)) {
             return new RedirectResponse($this->urlGenerator->generate('consultant_dashboard'));
         }

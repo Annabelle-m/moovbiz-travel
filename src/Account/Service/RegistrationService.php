@@ -25,13 +25,31 @@ final class RegistrationService
             ->setPassword($this->passwordHasher->hashPassword($user, $plainPassword))
             ->setRoles([Role::CONSULTANT])
             ->setIsActive(false)
+            ->setMustChangePassword(false)
             ->setBudget(self::INITIAL_BUDGET);
 
-        $referent = $this->users->find($this->defaultReferentAdminId);
+        $referent = $this->referentAdmin();
         if ($referent) {
-            $user->setReferentAdmin($referent);
+            $user->setReferentAdmin($referent)->setCompany($referent->getCompany());
         }
 
         $this->users->save($user);
+    }
+
+    /** The configured admin, otherwise the first active one. */
+    private function referentAdmin(): ?User
+    {
+        $configured = $this->users->find($this->defaultReferentAdminId);
+        if ($configured?->isAdmin() && $configured->isActive()) {
+            return $configured;
+        }
+
+        foreach ($this->users->findAdmins() as $admin) {
+            if ($admin->isActive()) {
+                return $admin;
+            }
+        }
+
+        return null;
     }
 }
