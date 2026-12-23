@@ -33,7 +33,7 @@ Only administrators can change a user's budget and the **active account** switch
 
 ### Requirements
 
-- PHP >= 8.1 with `ext-ctype` and `ext-iconv`
+- PHP 8.4 or 8.5 with `ext-ctype` and `ext-iconv`
 - [Composer](https://getcomposer.org/)
 - MySQL 8 and phpMyAdmin (for example through **XAMPP**, **Laragon** or **MAMP**)
 
