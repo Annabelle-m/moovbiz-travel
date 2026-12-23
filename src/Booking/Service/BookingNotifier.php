@@ -4,6 +4,8 @@ namespace App\Booking\Service;
 
 use App\Booking\Entity\Booking;
 use App\Booking\Enum\Status;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Twig\Environment;
@@ -19,6 +21,7 @@ final class BookingNotifier
         private readonly MailerInterface $mailer,
         private readonly Environment $twig,
         private readonly string $mailerFrom,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -42,12 +45,16 @@ final class BookingNotifier
 
     private function send(string $to, string $subject, string $template, Booking $booking): void
     {
-        $this->mailer->send(
-            (new Email())
-                ->from($this->mailerFrom)
-                ->to($to)
-                ->subject($subject)
-                ->html($this->twig->render($template, ['booking' => $booking, 'user' => $booking->getUser()]))
-        );
+        try {
+            $this->mailer->send(
+                (new Email())
+                    ->from($this->mailerFrom)
+                    ->to($to)
+                    ->subject($subject)
+                    ->html($this->twig->render($template, ['booking' => $booking, 'user' => $booking->getUser()]))
+            );
+        } catch (TransportExceptionInterface $e) {
+            $this->logger->error('Booking e-mail not sent', ['booking' => $booking->getId(), 'exception' => $e]);
+        }
     }
 }

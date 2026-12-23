@@ -177,10 +177,8 @@ class BookingRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->where('b.user = :user')
             ->andWhere('b.departureDate >= :today')
-            ->andWhere('b.status != :passed')
             ->setParameter('user', $user)
-            ->setParameter('today', new \DateTimeImmutable())
-            ->setParameter('passed', Status::PASSED)
+            ->setParameter('today', new \DateTimeImmutable('today'))
             ->orderBy('b.departureDate', 'ASC')
             ->getQuery()
             ->getResult();
@@ -191,10 +189,10 @@ class BookingRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('b')
             ->where('b.user = :user')
-            ->andWhere('b.status = :passed')
+            ->andWhere('b.departureDate < :today')
             ->setParameter('user', $user)
-            ->setParameter('passed', Status::PASSED)
-            ->orderBy('b.returnDate', 'DESC')
+            ->setParameter('today', new \DateTimeImmutable('today'))
+            ->orderBy('b.departureDate', 'DESC')
             ->getQuery()
             ->getResult();
     }

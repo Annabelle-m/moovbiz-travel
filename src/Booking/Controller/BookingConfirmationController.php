@@ -37,22 +37,12 @@ class BookingConfirmationController extends AbstractController
          * - Consultant → uniquement SES réservations
          * - Admin → réservations des users de SA société
          */
-        if (!$isAdmin) {
-            if ($booking->getUser() !== $user) {
+        // The traveller sees his own bookings; an admin also sees those of his company.
+        if ($booking->getUser() !== $user) {
+            $company = $booking->getUser()->getCompany();
+            if (!$isAdmin || !$company || $company !== $user->getCompany()) {
                 throw $this->createAccessDeniedException();
             }
-        } else {
-            if (
-                !$booking->getUser()->getCompany() ||
-                $booking->getUser()->getCompany() !== $user->getCompany()
-            ) {
-                throw $this->createAccessDeniedException();
-            }
-        }
-
-        // Message utilisateur (uniquement pour le créateur)
-        if ($booking->getUser() === $user) {
-            $this->addFlash(type: FlashType::SUCCESS, message: 'Votre demande de réservation est bien prise en compte.');
         }
 
         return $this->render('booking/booking_confirmation.html.twig', [
