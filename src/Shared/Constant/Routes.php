@@ -20,6 +20,7 @@ final class Routes
     public const ADMIN_USER_LIST = 'admin_user_list';
     public const ADMIN_USER_NEW = 'admin_user_new';
     public const ADMIN_USER_SHOW = 'admin_user_show';
+    public const APP_CONTACT = 'app_contact';
     public const APP_FORGOT_PASSWORD = 'app_forgot_password';
     public const APP_HOME = 'app_home';
     public const APP_HOME_LEGACY = 'app_home_legacy';

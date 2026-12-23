@@ -6,6 +6,7 @@ namespace App\Shared\Constant;
 final class Limit
 {
     public const INVITATION_VALIDITY_HOURS = 48;
+    public const PASSWORD_RESET_VALIDITY_HOURS = 1;
     public const RESET_TOKEN_BYTES = 32;
     public const RANDOM_PASSWORD_BYTES = 32;
     public const TOP_DESTINATIONS = 10;

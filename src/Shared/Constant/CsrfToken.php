@@ -8,9 +8,18 @@ final class CsrfToken
     public const DELETE_PREFIX = 'delete';
     public const DELETE_ACCOUNT = 'delete_account';
     public const FORM_FIELD = '_token';
+    public const CONTACT = 'contact';
+    public const FORGOT_PASSWORD = 'forgot_password';
+    public const DECISION_PREFIX = 'decision';
 
     private function __construct()
     {
+    }
+
+    /** Token id for approving or rejecting one booking. */
+    public static function decision(int|string|null $id): string
+    {
+        return self::DECISION_PREFIX . $id;
     }
 
     /** Token id for deleting one entity, e.g. "delete42". */
