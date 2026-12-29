@@ -1,10 +1,10 @@
 {% extends layout %}
 {% import 'components/ui.html.twig' as ui %}
+{% import 'components/date_fr.html.twig' as fr %}
 
 {% block title %}Détail de réservation – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}{% endblock %}
 
 {% block dashboard_main %}
-	{% set months = {'01': 'Janvier', '02': 'Février', '03': 'Mars', '04': 'Avril', '05': 'Mai', '06': 'Juin', '07': 'Juillet', '08': 'Août', '09': 'Septembre', '10': 'Octobre', '11': 'Novembre', '12': 'Décembre'} %}
 	{% set statusTitles = {
 		approved: 'validée',
 		cancelled: 'annulée',
@@ -16,9 +16,28 @@
 	<h1 class="mb-page-title">Votre réservation {{ statusTitles[booking.status.value]|default(statusTitles.pending) }}</h1>
 	<p class="mb-page-subtitle">{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}</p>
 
+	{% if booking.payable %}
+		<section class="mb-panel">
+			<h2 class="mb-panel__title">Il reste à payer {{ booking.amount|number_format(2, ',', ' ') }} €</h2>
+			<p>Votre billet est émis dès que le paiement est accepté. Le paiement est fictif : aucun argent n’est débité.</p>
+			<div class="mb-actions"><a href="{{ path('booking_payment', {id: booking.id}) }}" class="mb-btn">Payer mon voyage</a></div>
+		</section>
+	{% elseif booking.ticketReference %}
+		<section class="mb-panel">
+			<h2 class="mb-panel__title">{{ booking.refundedAt ? 'Billet annulé' : 'Billet émis' }}</h2>
+			<div class="mb-ticket-details" style="margin-top:0;padding-top:0;border:0">
+				<div><span class="mb-label">Référence</span><b>{{ booking.ticketReference }}</b></div>
+				<div><span class="mb-label">Payé le</span><b>{{ booking.paidAt|date('d/m/Y H:i') }}</b></div>
+				{% if booking.refundedAt %}<div><span class="mb-label">Remboursé le</span><b>{{ booking.refundedAt|date('d/m/Y H:i') }}</b></div>{% endif %}
+			</div>
+		</section>
+	{% elseif booking.paid %}
+		<div class="mb-flash mb-flash--info">Paiement reçu, l’émission du billet est en cours. Si rien ne change d’ici quelques minutes, demandez à votre administrateur d’annuler la réservation : le paiement sera remboursé.</div>
+	{% endif %}
+
 	{% include 'components/flight_ticket.html.twig' with {
 		title: 'Vol aller',
-		date: booking.departureDate|date('j') ~ ' ' ~ months[booking.departureDate|date('m')] ~ ' ' ~ booking.departureDate|date('Y'),
+		date: fr.date(booking.departureDate),
 		from_city: booking.departureCity, from_time: booking.departureTime|slice(-5),
 		to_city: booking.arrivalCity, to_time: booking.arrivalTime|slice(-5),
 		airline: booking.outboundAirline, flight_number: booking.outboundFlightNumber
@@ -27,7 +46,7 @@
 	{% if booking.returnDate %}
 		{% include 'components/flight_ticket.html.twig' with {
 			title: 'Vol retour',
-			date: booking.returnDate|date('j') ~ ' ' ~ months[booking.returnDate|date('m')] ~ ' ' ~ booking.returnDate|date('Y'),
+			date: fr.date(booking.returnDate),
 			from_city: booking.returnCity, from_time: booking.returnTime|slice(-5),
 			to_city: booking.arrivalReturnCity, to_time: booking.arrivalReturnTime|slice(-5),
 			airline: booking.inboundAirline, flight_number: booking.inboundFlightNumber
@@ -38,7 +57,7 @@
 		<h2 class="mb-panel__title">Informations</h2>
 		<div class="mb-ticket-details" style="margin-top:0;padding-top:0;border:0">
 			<div><span class="mb-label">Classe</span><b>{{ booking.travelClass }}</b></div>
-			<div><span class="mb-label">Montant</span><b>{{ booking.amount }} €</b></div>
+			<div><span class="mb-label">Montant</span><b>{{ booking.amount|number_format(2, ',', ' ') }} €</b></div>
 			<div><span class="mb-label">Créée le</span><b>{{ booking.createdAt|date('d/m/Y H:i') }}</b></div>
 			<div><span class="mb-label">Voyageur</span><b>{{ booking.user.firstName }} {{ booking.user.lastName }}</b></div>
 			<div><span class="mb-label">E-mail</span><b>{{ booking.user.email }}</b></div>
@@ -55,7 +74,7 @@
 						<input type="hidden" name="_token" value="{{ csrf_token('decision' ~ booking.id) }}">
 						<button class="mb-btn mb-btn--outline">Rejeter la réservation</button>
 					</form>
-				{% elseif booking.status.value == 'approved' %}
+				{% elseif booking.status.value == 'approved' and not (booking.paid and booking.departed) %}
 					<form method="post" action="{{ path('booking_delete_form', {id: booking.id}) }}">
 						<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
 						<button class="mb-btn mb-btn--outline">Annuler la réservation</button>

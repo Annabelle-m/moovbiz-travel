@@ -48,7 +48,7 @@ class AppFixtures extends Fixture implements DependentFixtureInterface
             $this->booking($camille, 'Milan, Italie (MXP)', '+30 days', 260, Status::APPROVED),
             $this->booking($camille, 'Nice, France (NCE)', '+45 days', 250, Status::CANCELLED),
             $this->booking($hugo, 'Londres, Royaume-Uni (LHR)', '-20 days', 245, Status::APPROVED),
-            $this->booking($hugo, 'New-York, Etats-Unis (JFK)', '+60 days', 780, Status::REJECTED),
+            $this->booking($hugo, 'New York, États-Unis (JFK)', '+60 days', 780, Status::REJECTED),
         ] as $entity) {
             $manager->persist($entity);
         }

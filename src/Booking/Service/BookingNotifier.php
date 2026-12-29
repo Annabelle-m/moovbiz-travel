@@ -10,10 +10,11 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Twig\Environment;
 
-/** Sends the e-mails that follow a booking: confirmation, or "pending" notices to the traveller and referent admin. */
+/** Sends the e-mails that follow a booking: confirmation, ticket, or "pending" notices to the traveller and referent admin. */
 final class BookingNotifier
 {
     private const TEMPLATE_CONFIRMATION = 'emails/booking_confirmation.html.twig';
+    private const TEMPLATE_TICKET = 'emails/booking_ticket.html.twig';
     private const TEMPLATE_PENDING_USER = 'emails/booking_pending_user.html.twig';
     private const TEMPLATE_PENDING_ADMIN = 'emails/booking_pending_admin.html.twig';
 
@@ -41,6 +42,11 @@ final class BookingNotifier
                 $this->send($referent->getEmail(), 'Nouvelle réservation à valider', self::TEMPLATE_PENDING_ADMIN, $booking);
             }
         }
+    }
+
+    public function notifyTicket(Booking $booking): void
+    {
+        $this->send($booking->getUser()->getEmail(), 'Votre billet ' . $booking->getTicketReference(), self::TEMPLATE_TICKET, $booking);
     }
 
     private function send(string $to, string $subject, string $template, Booking $booking): void

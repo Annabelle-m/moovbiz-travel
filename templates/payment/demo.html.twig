@@ -1,0 +1,22 @@
+{% extends layout %}
+
+{% block title %}Paiement de démonstration{% endblock %}
+
+{% block dashboard_main %}
+	<h1 class="mb-page-title">Paiement de démonstration</h1>
+	<p class="mb-page-subtitle">Choisissez une carte de test, aucun numéro n’est demandé</p>
+	{% include 'payment/_recap.html.twig' with {booking: booking} only %}
+
+	<form class="mb-panel" method="POST" data-turbo="false">
+		<input type="hidden" name="_token" value="{{ csrf_token('payment' ~ booking.id) }}">
+		<div class="mb-radio-group" role="radiogroup" aria-label="Carte de test">
+			{% for id, card in cards %}
+				<label><input type="radio" name="card" value="{{ id }}" required{{ loop.first ? ' checked' }}> {{ card[0] }}</label>
+			{% endfor %}
+		</div>
+		<div class="mb-actions">
+			<a href="{{ path('booking_payment', {id: booking.id}) }}" class="mb-btn mb-btn--outline">Retour</a>
+			<button type="submit" class="mb-btn">Payer {{ booking.amount|number_format(2, ',', ' ') }} €</button>
+		</div>
+	</form>
+{% endblock %}

@@ -85,6 +85,8 @@ symfony server:start        # ou : php -S localhost:8000 -t public
 | `DATABASE_URL` | par ex. `mysql://root:@127.0.0.1:3306/moovbiz_travel?serverVersion=8.0&charset=utf8mb4` |
 | `MESSENGER_TRANSPORT_DSN` | Transport Messenger (par défaut : Doctrine) |
 | `MAILER_DSN` | Transport des e-mails (en développement, utiliser un outil local comme Mailpit) |
+| `DUFFEL_TOKEN` | Facultatif : jeton de test Duffel (`duffel_test_...`), avec un compte facturé en euros. Vide : vols simulés |
+| `STRIPE_SECRET_KEY` | Facultatif : clé secrète de test Stripe (`sk_test_...`). Vide : page de paiement de démonstration |
 
 Ne jamais commiter de vrais identifiants. Les valeurs propres à une machine vont dans `.env.local`.
 
@@ -124,6 +126,22 @@ Le seuil ne peut **jamais dépasser le plafond par voyage**. Cette règle est co
 
 Le plafond et le budget ne bloquent pas les réservations faites par un administrateur. Le serveur refuse aussi une date de départ passée et un retour avant l'aller.
 
+### Vols
+
+`FlightSearch` interroge Duffel quand un jeton de test est présent. Sans jeton, ou si Duffel ne répond pas, il affiche des vols simulés et la page le signale. Les offres restent dans la session du serveur pendant 20 minutes : le navigateur ne renvoie que l'identifiant de l'offre, jamais un prix. Les villes proposées sont dans `AirportCatalog`.
+
+### Paiement fictif et billet
+
+Une réservation validée se paie depuis sa page, avant le départ, par le voyageur ou un administrateur de sa société :
+
+1. Le prix du vol est redemandé. S'il a augmenté, il est affiché avant tout paiement et les règles de plafond, de budget et de validation s'appliquent de nouveau.
+2. Le paiement passe par Stripe Checkout en mode test, ou par la page de démonstration si aucune clé n'est configurée. Au retour, le serveur vérifie le paiement auprès de Stripe.
+3. Le billet est commandé et envoyé par e-mail. Si la commande échoue, le paiement est remboursé.
+
+Annuler une réservation payée annule le billet et rembourse le paiement. Supprimer un compte fait de même pour ses voyages à venir.
+
+Les clés réelles (`duffel_live_...`, `sk_live_...`) sont ignorées : l'application ne peut ni acheter un vrai billet ni débiter une vraie carte. L'identité du voyageur est effacée de la réservation une fois le billet émis.
+
 ---
 
 ## 5. Sécurité
@@ -142,10 +160,11 @@ Une couche API sans état (jeton d'accès de courte durée + refresh token rotat
 ## 6. Structure du projet
 
 ```
-src/<Feature>/       Account, Booking, Budget, Dashboard, Home, Security, Shared
+src/<Feature>/       Account, Booking, Budget, Dashboard, Flight, Home, Payment, Security, Shared
   Controller/        HTTP uniquement : lit la requête, appelle un service, affiche
   Service/           Règles métier et cas d'usage
   Repository/        Requêtes Doctrine
+  Model/             Objets de valeur (offre de vol, voyageur, session de paiement)
   Entity/ Enum/ Exception/ Form/ Validator/
 src/Shared/Constant/ Role, FlashType, CsrfToken, Routes, Limit, Template (plus de magic strings ni de magic numbers)
 migrations/          Migrations Doctrine (MySQL)
@@ -168,6 +187,8 @@ php bin/phpunit
 ```
 
 Les tests se lancent aussi sur GitHub à chaque pull request (`.github/workflows/tests.yml`). Ils utilisent la base `moovbiz_travel_test`, à créer une fois avec `php bin/console doctrine:database:create --env=test`.
+
+Les tests n'appellent jamais Duffel ni Stripe : `tests/Support/FakeApis.php` joue leurs réponses.
 
 Les tests unitaires couvrent la politique de mot de passe, les garde-fous de suppression de compte et les règles d'approbation des réservations.
 

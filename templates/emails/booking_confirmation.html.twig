@@ -2,7 +2,8 @@
 {% block heading %}Confirmation de votre réservation{% endblock %}
 {% block content %}
 	<p>Bonjour {{ booking.user.firstName }} {{ booking.user.lastName }},</p>
-	<p>Votre réservation a été <strong>confirmée</strong>.</p>
+	<p>Votre réservation a été <strong>validée</strong>.</p>
+	{% if booking.payable %}<p>Il reste à la payer pour recevoir votre billet : <a href="{{ url('booking_payment', {id: booking.id}) }}">payer mon voyage</a>.</p>{% endif %}
 	{% include 'emails/_booking_details.html.twig' with {booking: booking, show_status: true} only %}
 	<p>Merci pour votre confiance,<br>L’équipe MBT</p>
 {% endblock %}

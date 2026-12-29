@@ -34,6 +34,9 @@ final class Routes
     public const BOOKING_DELETE_FORM = 'booking_delete_form';
     public const BOOKING_INDEX = 'booking_index';
     public const BOOKING_LIST = 'booking_list';
+    public const BOOKING_PAYMENT = 'booking_payment';
+    public const BOOKING_PAYMENT_DEMO = 'booking_payment_demo';
+    public const BOOKING_PAYMENT_RETURN = 'booking_payment_return';
     public const BOOKING_REJECT = 'booking_reject';
     public const BOOKING_RESULTS = 'booking_results';
     public const BOOKING_SELECTION = 'booking_selection';

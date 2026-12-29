@@ -1,0 +1,40 @@
+{% extends layout %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% block title %}Payer mon voyage{% endblock %}
+
+{% block dashboard_main %}
+	<h1 class="mb-page-title">Payer mon voyage</h1>
+	<p class="mb-page-subtitle">Vérifiez l’identité du voyageur avant de passer au paiement</p>
+	{% include 'payment/_recap.html.twig' with {booking: booking} only %}
+
+	{# data-turbo="false": the answer may redirect to the payment page of another site. #}
+	<form class="mb-panel" method="POST" data-turbo="false">
+		<h2 class="mb-panel__title">Voyageur</h2>
+		<p class="mb-hint" style="margin-bottom:var(--mb-space-5)">Comme sur la pièce d’identité. Ces informations servent à émettre le billet, puis sont effacées de la réservation.</p>
+		<input type="hidden" name="_token" value="{{ csrf_token('payment' ~ booking.id) }}">
+
+		<div class="mb-radio-group" role="radiogroup" aria-label="Civilité">
+			{% for value, label in titles %}
+				<label><input type="radio" name="title" value="{{ value }}" required{{ values.title == value ? ' checked' }}> {{ label }}</label>
+			{% endfor %}
+		</div>
+		<div class="mb-grid-2">
+			{{ ui.field('firstName', 'Prénom', values.firstName, 'text', null, null, 'required maxlength="20" autocomplete="given-name"') }}
+			{{ ui.field('lastName', 'Nom', values.lastName, 'text', null, null, 'required maxlength="20" autocomplete="family-name"') }}
+		</div>
+		<div class="mb-grid-2">
+			{{ ui.field('birthDate', 'Date de naissance', values.birthDate, 'date', null, null, 'required autocomplete="bday"') }}
+			{{ ui.field('phone', 'Téléphone', values.phone, 'tel', null, null, 'required placeholder="06 12 34 56 78" autocomplete="tel"') }}
+		</div>
+		{{ ui.field('email', 'E-mail', values.email, 'email', null, null, 'required autocomplete="email"') }}
+
+		<div class="mb-actions">
+			<a href="{{ path('booking_confirmation', {id: booking.id}) }}" class="mb-btn mb-btn--outline">Retour</a>
+			<button type="submit" class="mb-btn">Passer au paiement</button>
+		</div>
+		{% if gateway == 'stripe' %}
+			<p class="mb-hint">Sur la page Stripe, utilisez la carte de test 4242 4242 4242 4242, une date future et n’importe quel code.</p>
+		{% endif %}
+	</form>
+{% endblock %}

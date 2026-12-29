@@ -7,6 +7,7 @@ use App\Booking\Entity\Booking;
 use App\Booking\Service\BookingNotifier;
 use App\Booking\Exception\InvalidBookingTransitionException;
 use App\Booking\Service\BookingWorkflowService;
+use App\Payment\Exception\PaymentException;
 use App\Shared\Constant\CsrfToken;
 use App\Shared\Constant\FlashType;
 use App\Shared\Constant\Role;
@@ -90,8 +91,12 @@ class BookingAdminController extends AbstractController
             $this->workflow->cancel($booking);
         } catch (InvalidBookingTransitionException) {
             throw $this->createAccessDeniedException('Statut invalide');
+        } catch (PaymentException $e) {
+            $this->addFlash(FlashType::ERROR, $e->getMessage());
+
+            return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, ['id' => $booking->getId()]);
         }
-        $this->addFlash(FlashType::DANGER, 'Votre réservation est bien annulée.');
+        $this->addFlash(FlashType::DANGER, $booking->getRefundedAt() ? 'Réservation annulée, le paiement est remboursé.' : 'La réservation est bien annulée.');
 
         return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, ['id' => $booking->getId()]);
     }

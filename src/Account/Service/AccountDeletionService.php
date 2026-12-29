@@ -6,6 +6,9 @@ use App\Booking\Entity\Booking;
 use App\Account\Entity\User;
 use App\Booking\Enum\Status;
 use App\Account\Exception\LastAdminException;
+use App\Booking\Repository\BookingRepository;
+use App\Booking\Service\BookingWorkflowService;
+use App\Payment\Exception\PaymentException;
 use App\Account\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -23,14 +26,25 @@ final class AccountDeletionService
         private EntityManagerInterface $em,
         private UserRepository $users,
         private UserPasswordHasherInterface $hasher,
+        private BookingRepository $bookings,
+        private BookingWorkflowService $workflow,
     ) {
     }
 
-    /** @throws LastAdminException */
+    /**
+     * @throws LastAdminException
+     * @throws PaymentException when a paid trip can neither be cancelled nor refunded; the account is then kept
+     */
     public function delete(User $user): void
     {
         if ($user->isAdmin() && $user->isActive() && $this->countActiveAdmins() <= 1) {
             throw new LastAdminException('Impossible de supprimer le dernier administrateur actif.');
+        }
+
+        foreach ($this->bookings->findUpcomingByUser($user) as $booking) {
+            if ($booking->isPaid() && $this->workflow->canBeCancelled($booking)) {
+                $this->workflow->cancel($booking);
+            }
         }
 
         $this->em->wrapInTransaction(function () use ($user): void {
@@ -47,6 +61,14 @@ final class AccountDeletionService
                 ->setParameter('cancellable', [Status::PENDING, Status::APPROVED, Status::UPCOMING])
                 ->setParameter('user', $user)
                 ->setParameter('now', $now)
+                ->getQuery()
+                ->execute();
+
+            $this->em->createQueryBuilder()
+                ->update(Booking::class, 'b')
+                ->set('b.traveller', 'NULL')
+                ->where('b.user = :user')
+                ->setParameter('user', $user)
                 ->getQuery()
                 ->execute();
 

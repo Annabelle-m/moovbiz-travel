@@ -6,6 +6,7 @@ use App\Booking\Repository\BookingRepository;
 use App\Booking\Service\BookingApprovalPolicy;
 use App\Account\Entity\User;
 use App\Account\Exception\LastAdminException;
+use App\Payment\Exception\PaymentException;
 use App\Account\Service\AccountDeletionService;
 use App\Account\Service\ProfileService;
 use App\Shared\Service\LayoutResolver;
@@ -85,7 +86,7 @@ class ProfileController extends AbstractController
 
         try {
             $accountDeletion->delete($user);
-        } catch (LastAdminException $e) {
+        } catch (LastAdminException|PaymentException $e) {
             $this->addFlash(FlashType::ERROR, $e->getMessage());
 
             return $this->redirectToRoute(Routes::PROFILE);

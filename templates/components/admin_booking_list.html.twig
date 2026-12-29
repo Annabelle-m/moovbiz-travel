@@ -38,10 +38,10 @@
 				<span class="mb-row-card__meta" style="flex-basis:190px">
 					{{ booking.departureDate|date('d/m/Y') }}{% if booking.returnDate %} → {{ booking.returnDate|date('d/m/Y') }}{% endif %}
 				</span>
-				{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}
+				<span class="mb-row-card__status">{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}{% if booking.paymentLabel %}<small>{{ booking.paymentLabel }}</small>{% endif %}</span>
 				<div class="mb-row-card__actions">
 					<a href="{{ path('booking_confirmation', {id: booking.id}) }}" class="mb-btn mb-btn--sm">Voir</a>
-					{% if show_cancel|default(false) and booking.status.value in ['pending', 'approved'] %}
+					{% if show_cancel|default(false) and booking.status.value in ['pending', 'approved'] and not (booking.paid and booking.departed) %}
 						<a href="{{ path('booking_delete_form', {id: booking.id}) }}" class="mb-btn mb-btn--sm mb-btn--outline">Annuler</a>
 					{% endif %}
 				</div>
