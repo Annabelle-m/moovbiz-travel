@@ -50,7 +50,7 @@ when@test:
         app.fake_api_client:
             class: Symfony\Component\HttpClient\MockHttpClient
             arguments: ['@App\Tests\Support\FakeApis']
-        App\Flight\Service\DuffelFlightProvider:
+        App\Travel\Service\DuffelFlightProvider:
             arguments: { $httpClient: '@app.fake_api_client' }
         App\Payment\Service\StripePaymentGateway:
             arguments: { $httpClient: '@app.fake_api_client' }

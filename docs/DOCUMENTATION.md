@@ -21,7 +21,7 @@ Detailed documentation for developers. For a general presentation of the project
 
 | Role | Can do |
 |---|---|
-| `ROLE_CONSULTANT` (collaborator) | Search and book flights, see own bookings, edit own contact details, **see** own budget, delete own account |
+| `ROLE_CONSULTANT` (collaborator) | Search and book flights, trains, hotels and cars, see own bookings, edit own contact details, **see** own budget, delete own account |
 | `ROLE_ADMIN` | Everything above, plus: invite and edit users, **allocate budgets**, set booking rules, activate or deactivate accounts, approve or reject bookings, delete any account |
 
 The role hierarchy is `ROLE_ADMIN > ROLE_CONSULTANT > ROLE_USER`.
@@ -126,15 +126,17 @@ The threshold can **never exceed the trip cap**. This is validated in the browse
 
 The cap and the budget do not block bookings made by an administrator. The server also refuses a past departure date and a return before the outbound trip.
 
-### Flights
+### Flights, trains, hotels and cars
 
-`FlightSearch` asks Duffel when a test token is set. Without a token, or when Duffel is down, it shows simulated flights and the page says so. Offers stay in the server session for 20 minutes: the browser only sends back an offer id, never a price. The cities on offer are in `AirportCatalog`.
+The booking page has one tab per type (`TripType`). The four types share the search, the approval rules, the payment and the cancellation. Trains, hotels and cars are simulated for now; plugging in a real supplier means writing a `TravelProvider`. A hotel is priced per night, a car per day.
+
+For flights, `TravelSearch` asks Duffel when a test token is set. Without a token, or when Duffel is down, it shows simulated flights and the page says so. Offers stay in the server session for 20 minutes: the browser only sends back an offer id, never a price. The cities on offer are in `AirportCatalog`.
 
 ### Fake payment and ticket
 
 An approved booking is paid from its page, before departure, by the traveller or an administrator of their company:
 
-1. The flight price is asked again. If it went up, it is shown before any payment, and the cap, budget and approval rules apply again.
+1. The price is asked again. If it went up, it is shown before any payment, and the cap, budget and approval rules apply again.
 2. The payment goes through Stripe Checkout in test mode, or the demo page when no key is set. On return, the server checks the payment with Stripe.
 3. The ticket is ordered and sent by e-mail. If the order fails, the payment is refunded.
 
@@ -160,11 +162,11 @@ A stateless API layer (short-lived access token + rotating refresh token in an `
 ## 6. Project structure
 
 ```
-src/<Feature>/       Account, Booking, Budget, Dashboard, Flight, Home, Payment, Security, Shared
+src/<Feature>/       Account, Booking, Budget, Dashboard, Home, Payment, Security, Shared, Travel
   Controller/        HTTP only: reads the request, calls a service, renders
   Service/           Business rules and use cases
   Repository/        Doctrine queries
-  Model/             Value objects (flight offer, traveller, payment session)
+  Model/             Value objects (travel offer, traveller, payment session)
   Entity/ Enum/ Exception/ Form/ Validator/
 src/Shared/Constant/ Role, FlashType, CsrfToken, Routes, Limit, Template (no magic strings or numbers)
 migrations/          Doctrine migrations (MySQL)

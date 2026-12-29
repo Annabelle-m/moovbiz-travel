@@ -6,7 +6,7 @@ use App\Booking\Entity\Booking;
 use App\Booking\Exception\InvalidBookingRequestException;
 use App\Booking\Repository\BookingRepository;
 use App\Booking\Security\BookingVoter;
-use App\Flight\Model\Traveller;
+use App\Travel\Model\Traveller;
 use App\Payment\Exception\PaymentException;
 use App\Payment\Service\BookingPaymentService;
 use App\Payment\Service\DemoPaymentGateway;
@@ -85,10 +85,10 @@ class BookingPaymentController extends AbstractController
     {
         try {
             if ($this->payments->complete($booking)) {
-                $this->addFlash(FlashType::SUCCESS, 'Paiement accepté, votre billet est émis.');
+                $this->addFlash(FlashType::SUCCESS, sprintf('Paiement accepté, votre %s est prêt.', $booking->getType()->document()));
             } else {
                 $this->addFlash(FlashType::INFO, $booking->isPaid()
-                    ? 'Paiement reçu, l’émission du billet est en cours.'
+                    ? 'Paiement reçu, la confirmation est en cours.'
                     : 'Le paiement n’est pas terminé.');
             }
         } catch (PaymentException $e) {

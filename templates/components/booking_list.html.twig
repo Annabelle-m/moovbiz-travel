@@ -31,9 +31,9 @@
 			   data-departure="{{ booking.departureDate|date('Y-m-d') }}"
 			   data-created="{{ booking.createdAt|date('Y-m-d H:i:s') }}"
 			   data-status="{{ booking.status.value }}">
-				<span class="mb-route-cell">{{ ui.route(booking.departureCity, booking.arrivalCity) }}</span>
+				<span class="mb-route-cell">{{ ui.trip(booking) }}</span>
 				<span class="mb-row-card__title">
-					{{ booking.departureCity }} → {{ booking.arrivalCity }}
+					{{ booking.title }}
 					<span class="mb-row-card__sub">{{ booking.user.firstName }} {{ booking.user.lastName }} · {{ booking.travelClass }}</span>
 				</span>
 				<span class="mb-row-card__meta">

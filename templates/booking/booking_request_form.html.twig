@@ -1,4 +1,5 @@
 {% extends layout %}
+{% import 'components/ui.html.twig' as ui %}
 
 {% block title %}Nouvelle demande de réservation{% endblock %}
 
@@ -6,43 +7,48 @@
 	<h1 class="mb-page-title">Nouvelle demande</h1>
 	<p class="mb-page-subtitle">Renseignez les informations de votre déplacement professionnel</p>
 
-	<section class="mb-panel">
-		<form id="travelRequestForm" data-airports="{{ airports|json_encode }}" method="POST" action="{{ path('booking_results') }}">
-			<div class="mb-radio-group" role="radiogroup" aria-label="Type de voyage">
-				<label><input type="radio" name="trip_type" value="roundtrip" checked> Aller-retour</label>
-				<label><input type="radio" name="trip_type" value="oneway"> Aller simple</label>
-			</div>
+	<nav class="mb-chips" aria-label="Type de réservation">
+		{% for tab in types %}
+			<a class="mb-chip{{ tab == type ? ' is-active' }}" href="{{ path('new_booking_request', {type: tab.value}) }}"{{ tab == type ? ' aria-current="page"' }}>{{ ui.icon(tab.icon, 16) }}{{ tab.pluralLabel }}</a>
+		{% endfor %}
+	</nav>
 
-			<div class="mb-grid-2">
-				<div class="mb-field mb-autocomplete">
-					<label for="departureCity">Départ de</label>
-					<input type="text" id="departureCity" name="departureCity" autocomplete="off" required>
-					<ul id="departureCity_list" class="mb-autocomplete__list"></ul>
+	{% set dates = {flight: ['Date de départ', 'Date de retour'], train: ['Date de départ', 'Date de retour'], hotel: ['Date d’arrivée', 'Date de départ'], car: ['Prise en charge', 'Restitution']}[type.value] %}
+	<section class="mb-panel">
+		<form id="travelRequestForm" data-places="{{ places|json_encode }}" data-min-nights="{{ type.value == 'hotel' ? 1 : 0 }}" method="POST" action="{{ path('booking_results') }}">
+			<input type="hidden" name="type" value="{{ type.value }}">
+			{% if type.isRoute %}
+				<div class="mb-radio-group" role="radiogroup" aria-label="Type de voyage">
+					<label><input type="radio" name="trip_type" value="roundtrip" checked> Aller-retour</label>
+					<label><input type="radio" name="trip_type" value="oneway"> Aller simple</label>
 				</div>
-				<div class="mb-field mb-autocomplete">
-					<label for="arrivalCity">Arrivée à</label>
-					<input type="text" id="arrivalCity" name="arrivalCity" autocomplete="off" required>
-					<ul id="arrivalCity_list" class="mb-autocomplete__list"></ul>
-				</div>
+			{% endif %}
+
+			<div class="{{ type.isRoute ? 'mb-grid-2' }}">
+				{% for id, label in type.isRoute ? {departureCity: 'Départ de', arrivalCity: 'Arrivée à'} : {arrivalCity: 'Ville'} %}
+					<div class="mb-field mb-autocomplete">
+						<label for="{{ id }}">{{ label }}</label>
+						<input type="text" id="{{ id }}" name="{{ id }}" autocomplete="off" required>
+						<ul id="{{ id }}_list" class="mb-autocomplete__list"></ul>
+					</div>
+				{% endfor %}
 			</div>
 
 			<div class="mb-grid-2">
 				<div class="mb-field">
-					<label for="departureDate">Date de départ</label>
+					<label for="departureDate">{{ dates[0] }}</label>
 					<input type="date" id="departureDate" name="departureDate" required>
 				</div>
 				<div class="mb-field mb-collapsible" id="return_date_group">
-					<label for="returnDate">Date de retour</label>
-					<input type="date" id="returnDate" name="returnDate">
+					<label for="returnDate">{{ dates[1] }}</label>
+					<input type="date" id="returnDate" name="returnDate" required>
 				</div>
 			</div>
 
 			<div class="mb-field">
-				<label for="travelClass">Classe de voyage</label>
+				<label for="travelClass">{{ type.classLabel }}</label>
 				<select id="travelClass" name="travelClass" required>
-					<option value="Économique" selected>Économique</option>
-					<option value="Premium">Premium</option>
-					<option value="Affaires">Affaires</option>
+					{% for class in type.classes %}<option>{{ class }}</option>{% endfor %}
 				</select>
 			</div>
 

@@ -384,3 +384,5 @@ a.mb-kpi:hover { border-color: var(--mb-color-primary-soft); color: inherit; }
 .mb-offer-bar { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--mb-space-4); margin-top: var(--mb-space-5); padding: var(--mb-space-4) 0; background: var(--mb-color-card); border-top: 1px solid var(--mb-color-line-soft); }
 .mb-offer-bar strong { display: inline-block; }
 .mb-row-card__state small { display: block; margin-top: 2px; font-size: var(--mb-text-xs); color: var(--mb-color-muted); }
+a.mb-chip { display: inline-flex; align-items: center; gap: var(--mb-space-2); }
+.mb-trip-icon { display: inline-flex; align-items: center; gap: var(--mb-space-2); font-size: var(--mb-text-sm); color: var(--mb-color-muted); }

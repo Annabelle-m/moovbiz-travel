@@ -1,4 +1,4 @@
-{# Flight details table shared by the booking e-mails. Param: booking, show_status (bool) #}
+{# Trip details table shared by the booking e-mails. Param: booking, show_status (bool) #}
 {% macro row(label, value) %}
 	<tr>
 		<td style="padding:8px 0;border-top:1px solid #E6E0F6;color:#5F5A73;width:45%">{{ label }}</td>
@@ -6,6 +6,7 @@
 	</tr>
 {% endmacro %}
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px 0">
+	{% if booking.type.isRoute %}
 	{{ _self.row('Départ', booking.departureCity) }}
 	{{ _self.row('Date de départ', booking.departureDate|date('d/m/Y')) }}
 	{{ _self.row('Heure de départ', booking.departureTime) }}
@@ -13,7 +14,7 @@
 	{{ _self.row('Date d’arrivée', booking.arrivalDate|date('d/m/Y')) }}
 	{{ _self.row('Heure d’arrivée', booking.arrivalTime) }}
 	{{ _self.row('Compagnie', booking.outboundAirline) }}
-	{{ _self.row('Numéro de vol', booking.outboundFlightNumber) }}
+	{{ _self.row('Numéro de ' ~ booking.type.label|lower, booking.outboundFlightNumber) }}
 	{% if booking.returnDate %}
 		{{ _self.row('Départ (retour)', booking.returnCity) }}
 		{{ _self.row('Date de retour', booking.returnDate|date('d/m/Y')) }}
@@ -22,9 +23,16 @@
 		{{ _self.row('Date d’arrivée', booking.arrivalReturnDate|date('d/m/Y')) }}
 		{{ _self.row('Heure d’arrivée', booking.arrivalReturnTime) }}
 		{{ _self.row('Compagnie', booking.inboundAirline) }}
-		{{ _self.row('Numéro de vol', booking.inboundFlightNumber) }}
+		{{ _self.row('Numéro de ' ~ booking.type.label|lower, booking.inboundFlightNumber) }}
 	{% endif %}
-	{{ _self.row('Classe', booking.travelClass) }}
+	{% else %}
+		{% set hotel = booking.type.value == 'hotel' %}
+		{{ _self.row(booking.type.label, booking.outboundAirline ~ ', ' ~ booking.outboundFlightNumber) }}
+		{{ _self.row('Ville', booking.arrivalCity) }}
+		{{ _self.row(hotel ? 'Arrivée' : 'Prise en charge', booking.departureDate|date('d/m/Y') ~ ', ' ~ booking.departureTime) }}
+		{{ _self.row(hotel ? 'Départ' : 'Restitution', booking.returnDate|date('d/m/Y') ~ ', ' ~ booking.returnTime) }}
+	{% endif %}
+	{{ _self.row(booking.type.classLabel, booking.travelClass) }}
 	{{ _self.row('Montant', booking.amount ~ ' €') }}
 	{% if show_status|default(false) %}{{ _self.row('Statut', booking.status.getFrenchTranslation()) }}{% endif %}
 </table>

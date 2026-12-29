@@ -21,7 +21,7 @@ Documentation détaillée pour les développeurs. Pour une présentation génér
 
 | Rôle | Peut faire |
 |---|---|
-| `ROLE_CONSULTANT` (collaborateur) | Rechercher et réserver des vols, voir ses réservations, modifier ses coordonnées, **voir** son budget, supprimer son compte |
+| `ROLE_CONSULTANT` (collaborateur) | Rechercher et réserver des vols, trains, hôtels et voitures, voir ses réservations, modifier ses coordonnées, **voir** son budget, supprimer son compte |
 | `ROLE_ADMIN` | Tout ce qui précède, plus : inviter et modifier les utilisateurs, **attribuer les budgets**, définir les règles de réservation, activer ou désactiver les comptes, valider ou refuser les réservations, supprimer n'importe quel compte |
 
 La hiérarchie des rôles est `ROLE_ADMIN > ROLE_CONSULTANT > ROLE_USER`.
@@ -126,15 +126,17 @@ Le seuil ne peut **jamais dépasser le plafond par voyage**. Cette règle est co
 
 Le plafond et le budget ne bloquent pas les réservations faites par un administrateur. Le serveur refuse aussi une date de départ passée et un retour avant l'aller.
 
-### Vols
+### Vols, trains, hôtels et voitures
 
-`FlightSearch` interroge Duffel quand un jeton de test est présent. Sans jeton, ou si Duffel ne répond pas, il affiche des vols simulés et la page le signale. Les offres restent dans la session du serveur pendant 20 minutes : le navigateur ne renvoie que l'identifiant de l'offre, jamais un prix. Les villes proposées sont dans `AirportCatalog`.
+La page de réservation a un onglet par type (`TripType`). Les quatre types partagent la recherche, les règles de validation, le paiement et l'annulation. Les trains, hôtels et voitures sont simulés pour l'instant ; brancher un vrai fournisseur revient à écrire un `TravelProvider`. Un hôtel est facturé à la nuit, une voiture à la journée.
+
+Pour les vols, `TravelSearch` interroge Duffel quand un jeton de test est présent. Sans jeton, ou si Duffel ne répond pas, il affiche des vols simulés et la page le signale. Les offres restent dans la session du serveur pendant 20 minutes : le navigateur ne renvoie que l'identifiant de l'offre, jamais un prix. Les villes proposées sont dans `AirportCatalog`.
 
 ### Paiement fictif et billet
 
 Une réservation validée se paie depuis sa page, avant le départ, par le voyageur ou un administrateur de sa société :
 
-1. Le prix du vol est redemandé. S'il a augmenté, il est affiché avant tout paiement et les règles de plafond, de budget et de validation s'appliquent de nouveau.
+1. Le prix est redemandé. S'il a augmenté, il est affiché avant tout paiement et les règles de plafond, de budget et de validation s'appliquent de nouveau.
 2. Le paiement passe par Stripe Checkout en mode test, ou par la page de démonstration si aucune clé n'est configurée. Au retour, le serveur vérifie le paiement auprès de Stripe.
 3. Le billet est commandé et envoyé par e-mail. Si la commande échoue, le paiement est remboursé.
 
@@ -160,11 +162,11 @@ Une couche API sans état (jeton d'accès de courte durée + refresh token rotat
 ## 6. Structure du projet
 
 ```
-src/<Feature>/       Account, Booking, Budget, Dashboard, Flight, Home, Payment, Security, Shared
+src/<Feature>/       Account, Booking, Budget, Dashboard, Home, Payment, Security, Shared, Travel
   Controller/        HTTP uniquement : lit la requête, appelle un service, affiche
   Service/           Règles métier et cas d'usage
   Repository/        Requêtes Doctrine
-  Model/             Objets de valeur (offre de vol, voyageur, session de paiement)
+  Model/             Objets de valeur (offre de voyage, voyageur, session de paiement)
   Entity/ Enum/ Exception/ Form/ Validator/
 src/Shared/Constant/ Role, FlashType, CsrfToken, Routes, Limit, Template (plus de magic strings ni de magic numbers)
 migrations/          Migrations Doctrine (MySQL)

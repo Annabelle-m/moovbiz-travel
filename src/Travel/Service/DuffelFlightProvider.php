@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Flight\Service;
+namespace App\Travel\Service;
 
 use App\Booking\Entity\Booking;
-use App\Flight\Exception\FlightProviderException;
-use App\Flight\Model\FlightCriteria;
-use App\Flight\Model\FlightLeg;
-use App\Flight\Model\FlightOffer;
-use App\Flight\Model\Ticket;
-use App\Flight\Model\Traveller;
+use App\Booking\Enum\TripType;
+use App\Travel\Exception\ProviderException;
+use App\Travel\Model\TravelCriteria;
+use App\Travel\Model\Segment;
+use App\Travel\Model\TravelOffer;
+use App\Travel\Model\Ticket;
+use App\Travel\Model\Traveller;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -18,7 +19,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  *
  * @see https://duffel.com/docs/api
  */
-final class DuffelFlightProvider implements FlightProvider
+final class DuffelFlightProvider implements TravelProvider
 {
     public const NAME = 'duffel';
 
@@ -33,7 +34,7 @@ final class DuffelFlightProvider implements FlightProvider
 
     public function __construct(
         private readonly HttpClientInterface $httpClient,
-        private readonly AirportCatalog $airports,
+        private readonly PlaceCatalog $places,
         #[Autowire('%env(DUFFEL_TOKEN)%')] private readonly string $token,
     ) {
     }
@@ -48,32 +49,33 @@ final class DuffelFlightProvider implements FlightProvider
         return str_starts_with($this->token, self::TEST_TOKEN_PREFIX);
     }
 
-    public function search(FlightCriteria $criteria): array
+    public function search(TravelCriteria $criteria): array
     {
         return array_slice($this->offers($criteria), 0, self::MAX_OFFERS);
     }
 
-    public function refresh(Booking $booking): FlightOffer
+    public function refresh(Booking $booking): TravelOffer
     {
-        $criteria = new FlightCriteria(
-            $this->airports->resolve((string) $booking->getDepartureCity()),
-            $this->airports->resolve((string) $booking->getArrivalCity()),
+        $criteria = new TravelCriteria(
+            TripType::FLIGHT,
+            $this->places->resolve(TripType::FLIGHT, (string) $booking->getDepartureCity()),
+            $this->places->resolve(TripType::FLIGHT, (string) $booking->getArrivalCity()),
             $booking->getDepartureDate(),
             $booking->getReturnDate(),
             (string) $booking->getTravelClass(),
         );
 
         foreach ($this->offers($criteria) as $offer) { // cheapest first
-            if ($offer->outbound->flightNumber === $booking->getOutboundFlightNumber()
-                && $offer->inbound?->flightNumber === $booking->getInboundFlightNumber()) {
+            if ($offer->outbound->reference === $booking->getOutboundFlightNumber()
+                && $offer->inbound?->reference === $booking->getInboundFlightNumber()) {
                 return $offer;
             }
         }
 
-        throw new FlightProviderException('Ces vols ne sont plus proposés par la compagnie.');
+        throw new ProviderException('Ces vols ne sont plus proposés par la compagnie.');
     }
 
-    public function issue(FlightOffer $offer, Traveller $traveller): Ticket
+    public function issue(TravelOffer $offer, Traveller $traveller): Ticket
     {
         $order = $this->request('POST', 'orders', ['data' => [
             'type' => 'instant',
@@ -91,7 +93,7 @@ final class DuffelFlightProvider implements FlightProvider
             ]],
         ]]);
         if (empty($order['id']) || empty($order['booking_reference'])) {
-            throw new FlightProviderException('La compagnie n’a pas confirmé la commande.');
+            throw new ProviderException('La compagnie n’a pas confirmé la commande.');
         }
 
         return new Ticket((string) $order['booking_reference'], (string) $order['id']);
@@ -101,13 +103,13 @@ final class DuffelFlightProvider implements FlightProvider
     {
         $cancellation = $this->request('POST', 'order_cancellations', ['data' => ['order_id' => $orderId]]);
         if (empty($cancellation['id'])) {
-            throw new FlightProviderException('La compagnie n’a pas accepté l’annulation.');
+            throw new ProviderException('La compagnie n’a pas accepté l’annulation.');
         }
         $this->request('POST', sprintf('order_cancellations/%s/actions/confirm', rawurlencode((string) $cancellation['id'])));
     }
 
-    /** @return list<FlightOffer> cheapest first */
-    private function offers(FlightCriteria $criteria): array
+    /** @return list<TravelOffer> cheapest first */
+    private function offers(TravelCriteria $criteria): array
     {
         $slice = static fn (string $from, string $to, \DateTimeImmutable $date): array
             => ['origin' => $from, 'destination' => $to, 'departure_date' => $date->format('Y-m-d')];
@@ -129,7 +131,7 @@ final class DuffelFlightProvider implements FlightProvider
             && !($offer['passenger_identity_documents_required'] ?? false)
             && count($offer['slices'] ?? []) === count($slices));
         if ($raw && !$usable) {
-            throw new FlightProviderException('Aucune offre Duffel exploitable : le compte doit être en mode test et en euros.');
+            throw new ProviderException('Aucune offre Duffel exploitable : le compte doit être en mode test et en euros.');
         }
         usort($usable, static fn (array $a, array $b): int => (float) $a['total_amount'] <=> (float) $b['total_amount']);
 
@@ -137,9 +139,9 @@ final class DuffelFlightProvider implements FlightProvider
     }
 
     /** @param array<string, mixed> $offer */
-    private function toOffer(array $offer): FlightOffer
+    private function toOffer(array $offer): TravelOffer
     {
-        return new FlightOffer(
+        return new TravelOffer(
             $offer['id'],
             self::NAME,
             $offer['total_amount'],
@@ -150,7 +152,7 @@ final class DuffelFlightProvider implements FlightProvider
     }
 
     /** @param array<string, mixed> $slice */
-    private function toLeg(array $slice): FlightLeg
+    private function toLeg(array $slice): Segment
     {
         $segments = $slice['segments'];
         $numbers = array_map(
@@ -158,7 +160,7 @@ final class DuffelFlightProvider implements FlightProvider
             $segments
         );
 
-        return new FlightLeg(
+        return new Segment(
             mb_substr($segments[0]['marketing_carrier']['name'], 0, 50),
             implode(' + ', $numbers),
             new \DateTimeImmutable($segments[0]['departing_at']),
@@ -175,7 +177,7 @@ final class DuffelFlightProvider implements FlightProvider
     private function request(string $method, string $path, ?array $body = null): array
     {
         if (!$this->isConfigured()) {
-            throw new FlightProviderException('Aucun jeton de test Duffel n’est configuré.');
+            throw new ProviderException('Aucun jeton de test Duffel n’est configuré.');
         }
 
         try {
@@ -187,13 +189,13 @@ final class DuffelFlightProvider implements FlightProvider
             $status = $response->getStatusCode();
             $content = $response->toArray(false);
         } catch (ExceptionInterface $e) {
-            throw new FlightProviderException('Duffel ne répond pas.', previous: $e);
+            throw new ProviderException('Duffel ne répond pas.', previous: $e);
         }
 
         if ($status >= 300) {
             // Error codes only: messages may repeat the traveller's data.
             $codes = implode(', ', array_column($content['errors'] ?? [], 'code'));
-            throw new FlightProviderException(sprintf('Duffel a refusé la demande (HTTP %d%s).', $status, $codes ? " : $codes" : ''));
+            throw new ProviderException(sprintf('Duffel a refusé la demande (HTTP %d%s).', $status, $codes ? " : $codes" : ''));
         }
 
         return $content['data'] ?? [];

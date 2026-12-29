@@ -2,7 +2,7 @@
 
 🇫🇷 [Version française](README.fr.md)
 
-Business-travel web application: employees request flights, administrators validate them, and budgets are allocated and tracked per collaborator.
+Business-travel web application: employees request flights, trains, hotels and cars, administrators validate them, and budgets are allocated and tracked per collaborator.
 
 Built with **PHP 8 / Symfony 6.4**, Doctrine ORM, Twig and **MySQL**.
 
@@ -10,7 +10,7 @@ Built with **PHP 8 / Symfony 6.4**, Doctrine ORM, Twig and **MySQL**.
 
 ## Features
 
-- Flight search (Duffel API in test mode, or simulated flights) and booking requests
+- Search and booking requests for flights (Duffel API in test mode, or simulated), trains, hotels and rental cars (simulated for now)
 - Fake payment (Stripe in test mode, or a demo page), ticket by e-mail, cancellation and refund
 - Booking lifecycle: pending, approved, rejected, cancelled, upcoming, passed
 - Admin back-office: collaborators, invitations, budgets and booking rules
@@ -21,7 +21,7 @@ Built with **PHP 8 / Symfony 6.4**, Doctrine ORM, Twig and **MySQL**.
 
 ## Two roles
 
-- **Collaborator**: searches and books flights, follows own bookings, sees own budget.
+- **Collaborator**: searches and books trips, follows own bookings, sees own budget.
 - **Administrator**: invites and manages collaborators, allocates budgets, sets booking rules, validates or rejects bookings.
 
 ## Technologies
@@ -54,7 +54,7 @@ The full installation guide is in the **[technical documentation](docs/DOCUMENTA
 
 ## Roadmap
 
-- Train and hotel bookings, expense reports
+- Real train, hotel and car APIs, expense reports
 - Notification system
 - REST API with JWT authentication
 - Java itinerary-planner microservice

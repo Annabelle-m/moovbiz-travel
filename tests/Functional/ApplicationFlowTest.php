@@ -10,6 +10,7 @@ use App\Booking\Enum\Status;
 use App\Tests\Support\FakeApis;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -57,7 +58,7 @@ final class ApplicationFlowTest extends WebTestCase
             self::assertResponseIsSuccessful($url);
         }
 
-        $pages = ['/profile/', '/profile/edit', '/booking/home', '/booking/request', '/booking/list'];
+        $pages = ['/profile/', '/profile/edit', '/booking/home', '/booking/request', '/booking/request?type=train', '/booking/request?type=hotel', '/booking/request?type=car', '/booking/list'];
         $this->client->loginUser($this->consultant);
         foreach ([...$pages, '/consultant/dashboard'] as $url) {
             $this->client->request('GET', $url);
@@ -137,6 +138,48 @@ final class ApplicationFlowTest extends WebTestCase
         $booking = $this->lastBooking();
         self::assertSame(Status::CANCELLED, $booking->getStatus());
         self::assertNotNull($booking->getRefundedAt());
+    }
+
+    #[DataProvider('otherTypes')]
+    public function testTrainHotelAndCarFromSearchToRefund(string $type, string $origin, string $city, string $class, string $document): void
+    {
+        $this->client->loginUser($this->admin);
+        $this->client->request('GET', "/booking/request?type=$type");
+        $fields = ['arrivalCity' => $city, 'travelClass' => $class,
+            'departureDate' => date('Y-m-d', strtotime('+10 days')), 'returnDate' => date('Y-m-d', strtotime('+12 days'))];
+        $crawler = $this->client->submitForm('Rechercher', $fields + ($origin ? ['departureCity' => $origin] : []));
+        self::assertResponseIsSuccessful();
+        $this->client->submitForm('Confirmer ma sélection', ['offer' => $crawler->filter('input[name="offer"]')->attr('value')]);
+        self::assertEmailCount(1);
+        $booking = $this->lastBooking();
+        self::assertSame($type, $booking->getType()->value);
+        self::assertSame(date('Y-m-d', strtotime('+12 days')), $booking->getReturnDate()->format('Y-m-d'));
+        $url = '/booking/' . $booking->getId();
+        foreach (["$url/confirmation", '/booking/list', '/admin/dashboard', '/admin/bookings/company', '/consultant/dashboard'] as $page) {
+            $this->client->request('GET', $page);
+            self::assertResponseIsSuccessful($page);
+            self::assertSelectorTextContains('main', explode(',', $booking->getArrivalCity())[0]);
+        }
+
+        $this->pay($url);
+        $this->client->followRedirect();
+        $this->client->submitForm('Payer', ['card' => 'accepted']);
+        $this->client->followRedirect();
+        self::assertEmailCount(1);
+        self::assertStringContainsString("Votre $document", (string) self::getMailerMessage()->getSubject());
+        self::assertNotNull($this->lastBooking()->getTicketReference());
+
+        $this->client->request('GET', "$url/delete");
+        $this->client->submitForm('Annuler la réservation');
+        self::assertNotNull($this->lastBooking()->getRefundedAt());
+    }
+
+    /** @return iterable<string, array{string, string, string, string, string}> */
+    public static function otherTypes(): iterable
+    {
+        yield 'train' => ['train', 'Paris', 'Lyon Part-Dieu, France', 'Première', 'billet'];
+        yield 'hotel' => ['hotel', '', 'Rome', 'Suite', 'bon de réservation'];
+        yield 'car' => ['car', '', 'Nice, France', 'SUV', 'bon de réservation'];
     }
 
     public function testDuffelAndStripeFromSearchToRefund(): void
@@ -247,7 +290,7 @@ final class ApplicationFlowTest extends WebTestCase
         $this->em()->flush();
 
         $this->select('+11 days');
-        self::assertResponseRedirects('/booking/request');
+        self::assertResponseRedirects('/booking/request?type=flight');
         self::assertSame(1, $this->bookingCount());
 
         // A cancelled trip gives its amount back.
@@ -264,7 +307,7 @@ final class ApplicationFlowTest extends WebTestCase
         foreach ([['departureDate' => date('Y-m-d', strtotime('-1 day'))], ['departureDate' => 'demain'],
             ['arrivalCity' => 'Atlantide'], ['arrivalCity' => 'Paris'], ['travelClass' => 'Soute']] as $overrides) {
             $this->search('+10 days', $overrides);
-            self::assertResponseRedirects('/booking/request');
+            self::assertResponseRedirects('/booking/request?type=flight');
         }
         $this->client->request('POST', '/booking/selection', ['offer' => 'sim_invente']);
         self::assertResponseRedirects('/booking/request');

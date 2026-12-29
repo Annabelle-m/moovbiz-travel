@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Flight\Model;
+namespace App\Travel\Model;
 
 use App\Booking\Exception\InvalidBookingRequestException;
 

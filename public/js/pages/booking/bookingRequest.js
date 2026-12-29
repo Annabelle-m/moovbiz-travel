@@ -11,7 +11,9 @@ document.addEventListener('DOMContentLoaded', function () {
   // =============================
 
   function toggleReturn() {
-    var tripType = document.querySelector('input[name="trip_type"]:checked').value;
+    var checked = document.querySelector('input[name="trip_type"]:checked'); // absent for hotels and cars
+
+    var tripType = checked ? checked.value : 'roundtrip';
 
     if (tripType === 'oneway') {
       // Aller simple : cacher le champ retour et enlever required
@@ -37,9 +39,11 @@ document.addEventListener('DOMContentLoaded', function () {
   departureDate.setAttribute('min', today);
   returnDate.setAttribute('min', today);
   departureDate.addEventListener('change', function () {
-    returnDate.setAttribute('min', departureDate.value || today);
+    var earliest = new Date(departureDate.value || today);
+    earliest.setUTCDate(earliest.getUTCDate() + Number(form.dataset.minNights));
+    returnDate.setAttribute('min', earliest.toISOString().split('T')[0]);
 
-    if (returnDate.value && returnDate.value < departureDate.value) {
+    if (returnDate.value && returnDate.value < returnDate.min) {
       returnDate.value = '';
     }
 
@@ -52,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // AUTOCOMPLETE VILLES
   // =============================
 
-  var cities = JSON.parse(form.dataset.airports); // see AirportCatalog.php
+  var cities = JSON.parse(form.dataset.places); // see PlaceCatalog.php
 
   function setupAutocomplete(inputId, listId) {
     var input = document.getElementById(inputId);
@@ -95,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  setupAutocomplete('departureCity', 'departureCity_list');
+  if (document.getElementById('departureCity')) setupAutocomplete('departureCity', 'departureCity_list');
   setupAutocomplete('arrivalCity', 'arrivalCity_list'); 
   // =============================
   // SUBMIT FORMULAIRE

@@ -7,7 +7,7 @@ use App\Booking\Enum\Status;
 use App\Booking\Exception\InvalidBookingRequestException;
 use App\Booking\Service\BookingCreationService;
 use App\Booking\Service\BookingNotifier;
-use App\Flight\Service\FlightOfferStore;
+use App\Travel\Service\TravelOfferStore;
 use App\Shared\Constant\FlashType;
 use App\Shared\Constant\Role;
 use App\Shared\Constant\Routes;
@@ -22,14 +22,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class BookingSelectionController extends AbstractController
 {
     #[Route(path: '/selection', name: Routes::BOOKING_SELECTION, methods: ['POST'])]
-    public function selection(Request $request, FlightOfferStore $store, BookingCreationService $creation, BookingNotifier $notifier): Response
+    public function selection(Request $request, TravelOfferStore $store, BookingCreationService $creation, BookingNotifier $notifier): Response
     {
         /** @var User $user */
         $user = $this->getUser();
 
         $selection = $store->find((string) $request->request->get('offer'));
         if (!$selection) {
-            $this->addFlash(FlashType::ERROR, 'Ce vol n’est plus disponible, veuillez refaire votre recherche.');
+            $this->addFlash(FlashType::ERROR, 'Cette offre n’est plus disponible, veuillez refaire votre recherche.');
 
             return $this->redirectToRoute(Routes::NEW_BOOKING_REQUEST);
         }
@@ -39,7 +39,7 @@ class BookingSelectionController extends AbstractController
         } catch (InvalidBookingRequestException $e) {
             $this->addFlash(FlashType::ERROR, $e->getMessage());
 
-            return $this->redirectToRoute(Routes::NEW_BOOKING_REQUEST);
+            return $this->redirectToRoute(Routes::NEW_BOOKING_REQUEST, ['type' => $selection[0]->type->value]);
         }
 
         $notifier->notify($booking);

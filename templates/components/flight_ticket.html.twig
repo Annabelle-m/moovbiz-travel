@@ -1,5 +1,5 @@
 {#
-  One flight leg shown as a boarding pass. Params: title, date, from_city, from_time, to_city, to_time, airline, flight_number
+  One flight leg shown as a boarding pass. Params: title, date, from_city, from_time, to_city, to_time, airline, flight_number, icon, number_label
 #}
 {% import 'components/ui.html.twig' as ui %}
 <article class="mb-panel">
@@ -12,7 +12,7 @@
 			<p class="mb-ticket__city">{{ ui.code(from_city) }}</p>
 			<p><strong class="mb-num">{{ from_time }}</strong> <span class="mb-muted">{{ from_city }}</span></p>
 		</div>
-		<div class="mb-ticket__route"><hr>{{ ui.icon('plane', 18) }}<hr></div>
+		<div class="mb-ticket__route"><hr>{{ ui.icon(icon|default('plane'), 18) }}<hr></div>
 		<div class="mb-ticket__end">
 			<p class="mb-ticket__city">{{ ui.code(to_city) }}</p>
 			<p><span class="mb-muted">{{ to_city }}</span> <strong class="mb-num">{{ to_time }}</strong></p>
@@ -20,6 +20,6 @@
 	</div>
 	<div class="mb-ticket-details">
 		<div><span class="mb-label">Compagnie</span><b>{{ airline }}</b></div>
-		<div><span class="mb-label">Vol</span><b>{{ flight_number }}</b></div>
+		<div><span class="mb-label">{{ number_label|default('Vol') }}</span><b>{{ flight_number }}</b></div>
 	</div>
 </article>

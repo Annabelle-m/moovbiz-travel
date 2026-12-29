@@ -3,6 +3,7 @@
 namespace App\Booking\Entity;
 
 use App\Account\Entity\User;
+use App\Booking\Enum\TripType;
 use App\Booking\Enum\Status;
 use App\Booking\Repository\BookingRepository;
 use Doctrine\DBAL\Types\Types;
@@ -15,6 +16,10 @@ class Booking
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    /** Decides what the shared columns below mean, see TripType. */
+    #[ORM\Column(length: 10, enumType: TripType::class, options: ['default' => 'flight'])]
+    private TripType $type = TripType::FLIGHT;
 
     #[ORM\Column(length: 100)]
     private ?string $departureCity = null;
@@ -126,6 +131,25 @@ class Booking
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getType(): TripType
+    {
+        return $this->type;
+    }
+
+    public function setType(TripType $type): self
+    {
+        $this->type = $type;
+        return $this;
+    }
+
+    /** Short description, e.g. "Paris, France (CDG) → Rome, Italie (FCO)" or "Hôtel du Parc, Rome, Italie". */
+    public function getTitle(): string
+    {
+        return $this->type->isRoute()
+            ? $this->departureCity . ' → ' . $this->arrivalCity
+            : $this->outboundAirline . ', ' . $this->arrivalCity;
     }
 
     public function getDepartureCity(): ?string
@@ -493,7 +517,11 @@ class Booking
     {
         return match (true) {
             $this->refundedAt !== null => 'Remboursé',
-            $this->isPaid() => $this->ticketReference ? 'Billet émis' : 'Payé, billet à émettre',
+            $this->isPaid() => match (true) {
+                !$this->ticketReference => 'Payé, à confirmer',
+                $this->type->isRoute() => 'Billet émis',
+                default => 'Payé',
+            },
             $this->isPayable() => 'À payer',
             default => null,
         };

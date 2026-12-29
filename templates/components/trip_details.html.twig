@@ -1,0 +1,37 @@
+{#
+  Everything a booking contains: tickets for a flight or a train, a card for a hotel or a car.
+  Params: booking, next (bool, optional): only the first part, titled "Prochain départ"
+#}
+{% import 'components/date_fr.html.twig' as fr %}
+{% if booking.type.isRoute %}
+	{% include 'components/flight_ticket.html.twig' with {
+		title: next|default(false) ? 'Prochain départ' : booking.type.label ~ ' aller',
+		date: fr.date(booking.departureDate), icon: booking.type.icon, number_label: booking.type.label,
+		from_city: booking.departureCity, from_time: booking.departureTime|slice(-5),
+		to_city: booking.arrivalCity, to_time: booking.arrivalTime|slice(-5),
+		airline: booking.outboundAirline, flight_number: booking.outboundFlightNumber
+	} only %}
+	{% if booking.returnDate and not next|default(false) %}
+		{% include 'components/flight_ticket.html.twig' with {
+			title: booking.type.label ~ ' retour',
+			date: fr.date(booking.returnDate), icon: booking.type.icon, number_label: booking.type.label,
+			from_city: booking.returnCity, from_time: booking.returnTime|slice(-5),
+			to_city: booking.arrivalReturnCity, to_time: booking.arrivalReturnTime|slice(-5),
+			airline: booking.inboundAirline, flight_number: booking.inboundFlightNumber
+		} only %}
+	{% endif %}
+{% else %}
+	{% set hotel = booking.type.value == 'hotel' %}
+	<article class="mb-panel">
+		<div class="mb-panel__header">
+			<h2 class="mb-panel__title">{{ booking.outboundAirline }}</h2>
+			<span class="mb-muted">{{ next|default(false) ? 'Prochain départ' : booking.type.label }}</span>
+		</div>
+		<div class="mb-ticket-details" style="margin-top:0;padding-top:0;border:0">
+			<div><span class="mb-label">Ville</span><b>{{ booking.arrivalCity }}</b></div>
+			<div><span class="mb-label">{{ hotel ? 'Arrivée' : 'Prise en charge' }}</span><b>{{ fr.date(booking.departureDate) }}, {{ booking.departureTime }}</b></div>
+			<div><span class="mb-label">{{ hotel ? 'Départ' : 'Restitution' }}</span><b>{{ fr.date(booking.returnDate) }}, {{ booking.returnTime }}</b></div>
+			<div><span class="mb-label">{{ hotel ? 'Hôtel' : 'Véhicule' }}</span><b>{{ booking.outboundFlightNumber }}</b></div>
+		</div>
+	</article>
+{% endif %}
