@@ -4,14 +4,14 @@
   Behaviour: public/js/components/bookingList.js (reads the data-* attributes below).
 #}
 {% import 'components/ui.html.twig' as ui %}
-{% set months = {'01': 'Janv.', '02': 'Fév.', '03': 'Mars', '04': 'Avr.', '05': 'Mai', '06': 'Juin', '07': 'Juil.', '08': 'Août', '09': 'Sept.', '10': 'Oct.', '11': 'Nov.', '12': 'Déc.'} %}
+{% set months = {'01': 'janv.', '02': 'févr.', '03': 'mars', '04': 'avr.', '05': 'mai', '06': 'juin', '07': 'juil.', '08': 'août', '09': 'sept.', '10': 'oct.', '11': 'nov.', '12': 'déc.'} %}
 
 <div data-booking-list data-per-page="{{ per_page|default(5) }}">
 	{% if show_sort|default(true) %}
 		<div class="mb-panel__header">
 			{% if list_title|default('Réservations à venir') %}<h2 class="mb-panel__title">{{ list_title|default('Réservations à venir') }}</h2>{% endif %}
 			<div class="mb-sort">
-				<label for="mb-sort-{{ list_id|default('main') }}">Trier par :</label>
+				<label for="mb-sort-{{ list_id|default('main') }}">Afficher</label>
 				<select id="mb-sort-{{ list_id|default('main') }}" data-booking-sort>
 					<option value="departure">Date de départ</option>
 					<option value="approved">Confirmé</option>
@@ -24,22 +24,25 @@
 		</div>
 	{% endif %}
 
-	<div data-booking-items>
+	<div data-booking-items class="mb-rows">
 		{% for booking in bookings %}
 			<a class="mb-row-card" href="{{ path('booking_confirmation', {id: booking.id}) }}"
 			   data-booking-item
 			   data-departure="{{ booking.departureDate|date('Y-m-d') }}"
 			   data-created="{{ booking.createdAt|date('Y-m-d H:i:s') }}"
 			   data-status="{{ booking.status.value }}">
-				<h3 class="mb-row-card__title">{{ booking.departureCity }} → {{ booking.arrivalCity }}</h3>
-				<span class="mb-row-card__meta">
-					{{ booking.departureDate|date('j') }} {{ months[booking.departureDate|date('m')] }} {{ booking.departureDate|date('Y') }}
-					{% if booking.returnDate %}
-						&nbsp;·&nbsp;
-						{{ booking.returnDate|date('j') }} {{ months[booking.returnDate|date('m')] }} {{ booking.returnDate|date('Y') }}
-					{% endif %}
+				<span class="mb-route-cell">{{ ui.route(booking.departureCity, booking.arrivalCity) }}</span>
+				<span class="mb-row-card__title">
+					{{ booking.departureCity }} → {{ booking.arrivalCity }}
+					<span class="mb-row-card__sub">{{ booking.user.firstName }} {{ booking.user.lastName }} · {{ booking.travelClass }}</span>
 				</span>
-				<span class="mb-row-card__status">{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}{% if booking.paymentLabel %}<small>{{ booking.paymentLabel }}</small>{% endif %}</span>
+				<span class="mb-row-card__meta">
+					{{ booking.departureDate|date('j') }} {{ months[booking.departureDate|date('m')] }}
+					{% if booking.returnDate %}– {{ booking.returnDate|date('j') }} {{ months[booking.returnDate|date('m')] }}{% endif %}
+					{{ (booking.returnDate ?: booking.departureDate)|date('Y') }}
+				</span>
+				<span class="mb-row-card__price">{{ booking.amount|number_format(0, ',', ' ') }} €</span>
+				<span class="mb-row-card__state">{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}{% if booking.paymentLabel %}<small>{{ booking.paymentLabel }}</small>{% endif %}</span>
 			</a>
 		{% endfor %}
 	</div>
@@ -47,8 +50,8 @@
 	<p class="mb-empty" data-booking-empty{{ bookings is empty ? '' : ' hidden' }}>Aucune réservation à afficher.</p>
 
 	<div class="mb-pager" data-booking-pager{{ bookings is empty ? ' hidden' : '' }}>
-		<button type="button" class="mb-btn" data-booking-prev disabled>Précédent</button>
 		<span data-booking-page>Page 1 / 1</span>
+		<button type="button" class="mb-btn" data-booking-prev disabled>Précédent</button>
 		<button type="button" class="mb-btn" data-booking-next>Suivant</button>
 	</div>
 </div>

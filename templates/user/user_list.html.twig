@@ -30,19 +30,19 @@
 			</div>
 		</div>
 
-		<div id="user-rows">
+		<div id="user-rows" class="mb-rows">
 			{% for user in users %}
 				<div class="mb-row-card user-item"
 				     data-name="{{ user.lastName|lower }}" data-firstname="{{ user.firstName|lower }}"
 				     data-email="{{ user.email|lower }}" data-active="{{ user.isActive ? '1' : '0' }}">
 					{{ ui.initials(user) }}
-					<div class="mb-row-card__title" style="font-size:var(--mb-text-lg)">
+					<div class="mb-row-card__title">
 						{{ user.lastName|upper }} {{ user.firstName|capitalize }}
-						<span class="mb-muted" style="display:block;font:var(--mb-weight-regular) var(--mb-text-base)/1.4 var(--mb-font-body)">{{ user.email }}</span>
+						<span class="mb-row-card__sub">{{ user.email }}</span>
 					</div>
-					{{ ui.status(user.isActive ? 'passed' : 'rejected', user.isActive ? 'Actif' : 'Inactif') }}
+					<span class="mb-row-card__state">{{ ui.status(user.isActive ? 'approved' : 'pending', user.isActive ? 'Actif' : 'Inactif') }}</span>
 					<div class="mb-row-card__actions">
-						<a href="{{ path('admin_user_show', {id: user.id}) }}" class="mb-btn mb-btn--sm">Voir</a>
+						<a href="{{ path('admin_user_show', {id: user.id}) }}" class="mb-btn mb-btn--sm mb-btn--outline">Voir</a>
 						<a href="{{ path('admin_user_edit', {id: user.id}) }}" class="mb-btn mb-btn--sm mb-btn--outline">Modifier</a>
 					</div>
 				</div>

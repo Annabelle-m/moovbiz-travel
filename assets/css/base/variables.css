@@ -5,33 +5,35 @@
    page stylesheets working until they are migrated.
    ========================================================================== */
 :root {
-	/* ---- Colours: brand ------------------------------------------------ */
-	--mb-color-primary: #6C5BA8;          /* main violet (sidebar, buttons, avatar) */
+	/* ---- Colours: brand (change the accent here) ------------------------ */
+	--mb-color-primary: #6C5BA8;
 	--mb-color-primary-hover: #574890;
-	--mb-color-primary-dark: #4B3D82;     /* titles, logo, icons */
-	--mb-color-primary-soft: #8472BA;     /* secondary accent, dotted lines */
-	--mb-color-primary-light: #E6E0F6;    /* lilac: hover, focus ring, tracks */
+	--mb-color-primary-dark: #4B3D82;
+	--mb-color-primary-soft: #8472BA;
+	--mb-color-primary-light: #E6E0F6;
 
 	/* ---- Colours: neutrals --------------------------------------------- */
-	--mb-color-surface: #F5F3FA;          /* page background */
+	--mb-color-surface: #F5F3FA;
+	--mb-color-subtle: #FBFAFD;
 	--mb-color-card: #FFFFFF;
-	--mb-color-ink: #1F1B2E;              /* body text */
+	--mb-color-ink: #1F1B2E;
 	--mb-color-ink-strong: #2A2342;
 	--mb-color-ink-soft: #3C3752;
-	--mb-color-muted: #5F5A73;            /* secondary text */
-	--mb-color-line: #DDD7EC;             /* input borders, separators */
-	--mb-color-line-soft: #E6E0F6;        /* panel borders */
+	--mb-color-muted: #5F5A73;
+	--mb-color-line: #DDD7EC;
+	--mb-color-line-soft: #EAE6F4;
 	--mb-color-on-primary: #FFFFFF;
 	--mb-color-on-primary-soft: #F5F3FA;
 	--mb-color-overlay: rgba(31, 27, 46, .55);
 
 	/* ---- Colours: states ----------------------------------------------- */
-	--mb-color-danger: #B3261E;
-	--mb-color-danger-bg: #F6D3CF;
-	--mb-color-danger-ink: #7A1812;
-	--mb-color-warning-bg: #F6E3A1;
-	--mb-color-warning-ink: #4A3A00;
-	--mb-color-success: var(--mb-color-primary);
+	--mb-color-danger: #B42318;
+	--mb-color-danger-bg: #FDECEA;
+	--mb-color-danger-ink: #8F1C13;
+	--mb-color-warning-bg: #FFF3DB;
+	--mb-color-warning-ink: #8A5300;
+	--mb-color-success: #137A45;
+	--mb-color-success-bg: #E6F4EC;
 	--mb-color-disabled-bg: #DDD7EC;
 
 	/* ---- Typography ----------------------------------------------------- */
@@ -39,26 +41,26 @@
 	--mb-font-body: 'DM Sans', 'Nunito', sans-serif;
 	--mb-font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-	--mb-text-xs: .6875rem;
-	--mb-text-sm: .8125rem;
-	--mb-text-base: .875rem;
-	--mb-text-md: .9375rem;
-	--mb-text-lg: 1.0625rem;
-	--mb-text-xl: 1.25rem;
-	--mb-text-2xl: 1.375rem;
-	--mb-text-3xl: 1.75rem;
-	--mb-text-kpi: 2rem;
-
 	--mb-weight-regular: 400;
 	--mb-weight-medium: 500;
 	--mb-weight-semibold: 600;
 	--mb-weight-bold: 700;
 	--mb-weight-black: 800;
 
-	--mb-leading-body: 1.6;
-	--mb-leading-heading: 1;
-	--mb-tracking-heading: -.035em;
-	--mb-tracking-label: .08em;
+	--mb-leading-body: 1.5;
+	--mb-leading-heading: 1.2;
+	--mb-tracking-heading: -.02em;
+	--mb-tracking-label: .04em;
+
+	--mb-text-xs: .75rem;
+	--mb-text-sm: .8125rem;
+	--mb-text-base: .875rem;
+	--mb-text-md: .9375rem;
+	--mb-text-lg: 1rem;
+	--mb-text-xl: 1.125rem;
+	--mb-text-2xl: 1.25rem;
+	--mb-text-3xl: 1.5rem;
+	--mb-text-kpi: 1.75rem;
 
 	/* ---- Spacing -------------------------------------------------------- */
 	--mb-space-1: .25rem;
@@ -72,26 +74,27 @@
 	--mb-space-11: 2.75rem;
 
 	/* ---- Radii ---------------------------------------------------------- */
-	--mb-radius-sm: 18px;      /* inputs */
-	--mb-radius-md: 28px;
-	--mb-radius-lg: 32px;
-	--mb-radius-xl: 44px;      /* panels */
+	--mb-radius-sm: 8px;
+	--mb-radius-md: 10px;
+	--mb-radius-lg: 12px;
+	--mb-radius-xl: 14px;
 	--mb-radius-pill: 999px;
 
 	/* ---- Elevation & controls ------------------------------------------ */
-	--mb-shadow-topbar: 0 8px 30px rgba(75, 61, 130, .08);
-	--mb-shadow-modal: 0 30px 80px rgba(31, 27, 46, .35);
-	--mb-focus-ring: 0 0 0 4px var(--mb-color-primary-light);
-	--mb-focus-ring-danger: 0 0 0 4px var(--mb-color-danger-bg);
-	--mb-control-height: 42px;
-	--mb-button-height: 40px;
-	--mb-button-height-sm: 34px;
-	--mb-touch-target: 46px;
+	--mb-shadow-topbar: 0 1px 2px rgba(16, 24, 22, .05);
+	--mb-shadow-modal: 0 24px 64px rgba(14, 20, 22, .22);
+	--mb-focus-ring: 0 0 0 3px rgba(108, 91, 168, .25);
+	--mb-focus-ring-danger: 0 0 0 3px rgba(180, 35, 24, .16);
+	--mb-control-height: 40px;
+	--mb-button-height: 38px;
+	--mb-button-height-sm: 32px;
+	--mb-touch-target: 40px;
 
 	/* ---- Layout --------------------------------------------------------- */
-	--mb-sidebar-width: 280px;
-	--mb-modal-width: 640px;
-	--mb-transition: .2s ease;
+	--mb-sidebar-width: 248px;
+	--mb-topbar-height: 60px;
+	--mb-modal-width: 520px;
+	--mb-transition: .15s ease;
 
 	/* ---- Responsive breakpoints (documentation: CSS vars cannot be used in
 	   @media). Mobile < 768px, tablet 768-1023px, desktop >= 1024px. ------ */
@@ -126,27 +129,12 @@
 	--mb-radius: var(--mb-radius-md);
 }
 
-/* Tablet: slightly smaller display sizes */
-@media (max-width: 1023.98px) {
-	:root {
-		--mb-text-3xl: 1.625rem;
-		--mb-text-2xl: 1.3125rem;
-	}
-}
-
-/* Mobile */
+/* Mobile: 16px in fields avoids the automatic zoom on iPhone */
 @media (max-width: 767.98px) {
 	:root {
 		--mb-text-md: 1rem;
-		--mb-text-base: .875rem;
-		--mb-text-3xl: 1.5rem;
-		--mb-text-2xl: 1.25rem;
-		--mb-text-xl: 1.125rem;
-		--mb-text-kpi: 1.75rem;
-		--mb-radius-xl: 28px;
-		--mb-radius-lg: 24px;
-		--mb-radius-md: 22px;
-		--mb-button-height: 40px;
-		--mb-button-height-sm: 34px;
+		--mb-control-height: 44px;
+		--mb-button-height: 42px;
+		--mb-button-height-sm: 36px;
 	}
 }

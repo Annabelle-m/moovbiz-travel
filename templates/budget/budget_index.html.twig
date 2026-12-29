@@ -20,8 +20,7 @@
 		</select>
 	</form>
 
-	<section class="mb-panel mb-panel--primary" style="padding:var(--mb-space-4)">
-		<div class="mb-kpis">
+	<div class="mb-kpis">
 			<div class="mb-kpi">
 				<span class="mb-label">Budget annuel</span>
 				<div class="mb-kpi__value">{{ total|number_format(0, ',', ' ') }} €</div>
@@ -41,8 +40,7 @@
 				<span class="mb-label">Restant</span>
 				<div class="mb-kpi__value">{{ remainingAmount|default(0)|number_format(0, ',', ' ') }} €</div>
 			</div>
-		</div>
-	</section>
+	</div>
 
 	<section class="mb-panel">
 		<h2 class="mb-panel__title">Dépenses par collaborateur</h2>
@@ -53,8 +51,8 @@
 		{% for user in byUser %}
 			<div class="mb-row-card" data-budget-user="{{ (user.firstName ~ ' ' ~ user.lastName)|lower }}">
 				{{ ui.initials(user) }}
-				<h3 class="mb-row-card__title" style="font-size:var(--mb-text-lg)">{{ user.firstName }} {{ user.lastName }}</h3>
-				<span class="mb-row-card__price" style="flex-basis:auto">{{ user.total|number_format(0, ',', ' ') }} €</span>
+				<h3 class="mb-row-card__title">{{ user.firstName }} {{ user.lastName }}</h3>
+				<span class="mb-row-card__price">{{ user.total|number_format(0, ',', ' ') }} €</span>
 			</div>
 		{% else %}
 			<p class="mb-empty">Aucune dépense enregistrée.</p>

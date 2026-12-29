@@ -13,7 +13,7 @@
 		pending: 'en attente de validation'
 	} %}
 
-	<h1 class="mb-page-title">Votre réservation {{ statusTitles[booking.status.value]|default(statusTitles.pending) }}</h1>
+	<h1 class="mb-page-title">Réservation {{ statusTitles[booking.status.value]|default(statusTitles.pending) }}</h1>
 	<p class="mb-page-subtitle">{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}</p>
 
 	{% if booking.payable %}
