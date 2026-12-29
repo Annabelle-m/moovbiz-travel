@@ -13,7 +13,7 @@
 		pending: 'en attente de validation'
 	} %}
 
-	<h1 class="mb-page-title">Votre réservation {{ statusTitles[booking.status.value]|default(statusTitles.pending) }}</h1>
+	<h1 class="mb-page-title">Réservation {{ statusTitles[booking.status.value]|default(statusTitles.pending) }}</h1>
 	<p class="mb-page-subtitle">{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}</p>
 
 	{% include 'components/flight_ticket.html.twig' with {
@@ -38,7 +38,7 @@
 		<h2 class="mb-panel__title">Informations</h2>
 		<div class="mb-ticket-details" style="margin-top:0;padding-top:0;border:0">
 			<div><span class="mb-label">Classe</span><b>{{ booking.travelClass }}</b></div>
-			<div><span class="mb-label">Montant</span><b>{{ booking.amount }} €</b></div>
+			<div><span class="mb-label">Montant</span><b>{{ booking.amount|number_format(2, ',', ' ') }} €</b></div>
 			<div><span class="mb-label">Créée le</span><b>{{ booking.createdAt|date('d/m/Y H:i') }}</b></div>
 			<div><span class="mb-label">Voyageur</span><b>{{ booking.user.firstName }} {{ booking.user.lastName }}</b></div>
 			<div><span class="mb-label">E-mail</span><b>{{ booking.user.email }}</b></div>

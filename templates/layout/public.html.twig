@@ -1,16 +1,30 @@
-{# Public shell (login, register, password): pill topbar + centred card. Fill `auth_content`. #}
+{# Sign-in shell (login, register, password): brand panel + form. Fill `auth_content`. #}
 {% extends 'base.html.twig' %}
 {% import 'components/ui.html.twig' as ui %}
 
 {% block body %}
 	<div class="mb-public">
-		<header class="mb-topbar">
-			<a class="mb-logo" href="{{ path('app_home') }}">moovbiz<b>travel</b></a>
-			<div class="mb-topbar__actions">
-				<a class="mb-btn mb-btn--outline mb-btn--sm" href="{{ path('app_login') }}">Connexion</a>
+		<aside class="mb-public__aside">
+			<div></div>
+			<div>
+				<h2>Les voyages de vos équipes, dans les limites de votre budget.</h2>
+				<p style="margin:var(--mb-space-4) 0 var(--mb-space-8)">Réservation, validation et suivi des dépenses au même endroit.</p>
+				<div class="mb-pass" aria-hidden="true">
+					<div class="mb-ticket">
+						<div><p class="mb-ticket__city">PAR</p><p class="mb-muted">08:10</p></div>
+						<div class="mb-ticket__route"><hr>{{ ui.icon('plane', 18) }}<hr></div>
+						<div class="mb-ticket__end"><p class="mb-ticket__city">BER</p><p class="mb-muted">09:55</p></div>
+					</div>
+					<div class="mb-ticket-details">
+						<div><span class="mb-label">Classe</span><b>Économique</b></div>
+						<div><span class="mb-label">Statut</span>{{ ui.status('approved', 'Confirmé') }}</div>
+					</div>
+				</div>
 			</div>
-		</header>
+			<p>&copy; {{ 'now'|date('Y') }} Moovbiz Travel</p>
+		</aside>
 		<main class="mb-auth">
+			<a class="mb-logo mb-auth__home" href="{{ path('app_home') }}"><img src="{{ asset('images/logos/moovbiz-logo-trim.png') }}" width="896" height="380" alt="MoovBiz Travel"></a>
 			<div class="mb-auth__card">
 				<h1 class="mb-auth__title">{% block auth_title %}{% endblock %}</h1>
 				<p class="mb-auth__lead">{% block auth_lead %}{% endblock %}</p>

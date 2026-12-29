@@ -22,25 +22,25 @@
 {% if bookings is empty %}
 	<p class="mb-empty">{{ empty_text }}</p>
 {% else %}
-	<div id="admin-bookings">
+	<div id="admin-bookings" class="mb-rows">
 		{% for booking in bookings %}
 			<div class="mb-row-card booking-item"
 			     data-status="{{ booking.status.value }}"
 			     data-user="{{ booking.user.firstName|lower }} {{ booking.user.lastName|lower }}"
 			     data-is-referent="{{ booking.user.referentAdmin and booking.user.referentAdmin.id == app.user.id ? '1' : '0' }}">
 				{{ ui.initials(booking.user) }}
-				<div class="mb-row-card__title" style="font-size:var(--mb-text-lg)">
+				<div class="mb-row-card__title">
 					{{ booking.user.firstName }} {{ booking.user.lastName }}
-					<span class="mb-muted" style="display:block;font:var(--mb-weight-regular) var(--mb-text-base)/1.4 var(--mb-font-body)">
-						{{ booking.departureCity }} → {{ booking.arrivalCity }}
-					</span>
+					<span class="mb-row-card__sub">{{ booking.departureCity }} → {{ booking.arrivalCity }}</span>
 				</div>
-				<span class="mb-row-card__meta" style="flex-basis:190px">
-					{{ booking.departureDate|date('d/m/Y') }}{% if booking.returnDate %} → {{ booking.returnDate|date('d/m/Y') }}{% endif %}
+				<span class="mb-route-cell">{{ ui.route(booking.departureCity, booking.arrivalCity) }}</span>
+				<span class="mb-row-card__meta">
+					{{ booking.departureDate|date('d/m/Y') }}{% if booking.returnDate %} – {{ booking.returnDate|date('d/m/Y') }}{% endif %}
 				</span>
-				{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}
+				<span class="mb-row-card__price">{{ booking.amount|number_format(0, ',', ' ') }} €</span>
+				<span class="mb-row-card__state">{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}</span>
 				<div class="mb-row-card__actions">
-					<a href="{{ path('booking_confirmation', {id: booking.id}) }}" class="mb-btn mb-btn--sm">Voir</a>
+					<a href="{{ path('booking_confirmation', {id: booking.id}) }}" class="mb-btn mb-btn--sm mb-btn--outline">Voir</a>
 					{% if show_cancel|default(false) and booking.status.value in ['pending', 'approved'] %}
 						<a href="{{ path('booking_delete_form', {id: booking.id}) }}" class="mb-btn mb-btn--sm mb-btn--outline">Annuler</a>
 					{% endif %}

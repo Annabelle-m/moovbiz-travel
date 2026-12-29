@@ -1,23 +1,43 @@
 {% extends 'dashboard/consultant/dashboard_layout.html.twig' %}
 {% import 'components/ui.html.twig' as ui %}
 
-{% block title %}Tableau de bord – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}{% endblock %}
+{% block title %}Tableau de bord – Moovbiz Travel{% endblock %}
 
 {% block dashboard_main %}
-	<h1 class="mb-page-title">Bonjour <span style="color:var(--mb-color-primary)">{{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}</span></h1>
-	<p class="mb-page-subtitle">Voici un aperçu de vos prochains déplacements</p>
+	{% set approved = upcomingBookings|filter(b => b.status.value == 'approved') %}
+	{% set pending = upcomingBookings|filter(b => b.status.value == 'pending') %}
+	{% set next = approved|first %}
 
-	<section class="mb-tiles" aria-label="Raccourcis">
-		<a class="mb-tile" href="{{ path('booking_list', {status: 'approved'}) }}">
-			<div class="mb-tile__head"><h2 class="mb-tile__title">Voyages confirmés</h2><span class="mb-tile__icon">{{ ui.icon('plane', 28) }}</span></div>
+	<div class="mb-page-head">
+		<div>
+			<h1 class="mb-page-title">Bonjour {{ app.user.firstName|capitalize }}</h1>
+			<p class="mb-page-subtitle">Voici vos prochains déplacements.</p>
+		</div>
+	</div>
+
+	<section class="mb-kpis" aria-label="Résumé">
+		<a class="mb-kpi" href="{{ path('booking_list', {status: 'approved'}) }}">
+			<span class="mb-label">Voyages confirmés à venir</span>
+			<span class="mb-kpi__value">{{ approved|length }}</span>
 		</a>
-		<a class="mb-tile" href="{{ path('booking_list', {status: 'pending'}) }}">
-			<div class="mb-tile__head"><h2 class="mb-tile__title">Voyages en attente</h2><span class="mb-tile__icon">{{ ui.icon('clock', 28) }}</span></div>
+		<a class="mb-kpi" href="{{ path('booking_list', {status: 'pending'}) }}">
+			<span class="mb-label">En attente de validation</span>
+			<span class="mb-kpi__value">{{ pending|length }}</span>
 		</a>
-		<a class="mb-tile" href="{{ path('booking_list') }}">
-			<div class="mb-tile__head"><h2 class="mb-tile__title">Tous mes voyages</h2><span class="mb-tile__icon">{{ ui.icon('list', 28) }}</span></div>
+		<a class="mb-kpi" href="{{ path('profile') }}">
+			<span class="mb-label">Budget attribué</span>
+			<span class="mb-kpi__value">{{ app.user.budget|number_format(0, ',', ' ') }} €</span>
 		</a>
 	</section>
+
+	{% if next %}
+		{% include 'components/flight_ticket.html.twig' with {
+			title: 'Prochain départ', date: next.departureDate|date('d/m/Y'),
+			from_city: next.departureCity, from_time: next.departureTime|slice(-5),
+			to_city: next.arrivalCity, to_time: next.arrivalTime|slice(-5),
+			airline: next.outboundAirline, flight_number: next.outboundFlightNumber
+		} only %}
+	{% endif %}
 
 	<section class="mb-panel">
 		{% include 'components/booking_list.html.twig' with {bookings: upcomingBookings} only %}

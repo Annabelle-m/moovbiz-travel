@@ -12,7 +12,7 @@
 	<header class="mb-home-nav">
 		<input type="checkbox" id="mb-menu-toggle" class="mb-visually-hidden-input" aria-label="Menu">
 		<div class="mb-topbar">
-			<a class="mb-logo" href="#top">moovbiz<b>travel</b></a>
+			<a class="mb-logo" href="#top"><img src="{{ asset('images/logos/moovbiz-logo-trim.png') }}" width="896" height="380" alt="MoovBiz Travel"></a>
 			<label class="mb-burger" for="mb-menu-toggle" aria-label="Menu"><span></span><span></span></label>
 			<div class="mb-home-menu">
 				<nav class="mb-home-links" aria-label="Sections">
@@ -32,52 +32,58 @@
 		<div class="mb-wrap">
 			<section class="mb-hero">
 				<div class="mb-hero__text">
-					<h1 class="mb-hero__title">Pilotez vos voyages d’affaires<br><span>en toute simplicité</span></h1>
-					<p>MoovBiz Travel permet aux entreprises de centraliser les réservations, contrôler les dépenses et gérer les notes de frais, tout en optimisant le temps et les coûts.</p>
-					<p style="margin-bottom:var(--mb-space-10)">La gestion de vos déplacements deviendra un jeu d'enfant.</p>
-					<a href="#contact" class="mb-btn mb-btn--white mb-btn--lg">Nous contacter {{ ui.icon('arrow-right') }}</a>
+					<h1 class="mb-hero__title">Pilotez vos voyages d’affaires sans perdre le fil du budget.</h1>
+					<p>MoovBiz Travel centralise les réservations, les validations et les dépenses de vos équipes.</p>
+					<div class="mb-hero__cta">
+						<a href="#contact" class="mb-btn mb-btn--lg">Nous contacter {{ ui.icon('arrow-right') }}</a>
+						<a href="{{ path('app_register') }}" class="mb-btn mb-btn--outline mb-btn--lg">Créer un compte</a>
+					</div>
 				</div>
-				<div class="mb-hero__art">
-					<img src="{{ asset('images/illustration-app.png') }}" width="1024" height="1024" alt="Illustration : un avion autour du globe, avec un téléphone, un calendrier de voyages et un écran de connexion">
+				<div class="mb-preview" aria-hidden="true">
+					<p class="mb-preview__head">Demandes à valider <span>Exemple</span></p>
+					{% for trip in [
+						{who: 'Camille M.', from: 'Paris', to: 'Berlin', when: '12 mars', price: '420', state: 'pending', label: 'En attente'},
+						{who: 'Sacha B.', from: 'Lyon', to: 'Londres', when: '18 mars', price: '610', state: 'approved', label: 'Confirmé'},
+						{who: 'Alex D.', from: 'Nantes', to: 'Rome', when: '2 avr.', price: '290', state: 'approved', label: 'Confirmé'}
+					] %}
+						<div class="mb-preview__row">
+							{{ ui.route(trip.from, trip.to) }}
+							<span class="mb-preview__who">{{ trip.who }}<small>{{ trip.when }}</small></span>
+							<b class="mb-num">{{ trip.price }} €</b>
+							{{ ui.status(trip.state, trip.label) }}
+						</div>
+					{% endfor %}
+					<div class="mb-preview__foot">
+						<p><span class="mb-muted">Budget annuel utilisé</span><b>38 %</b></p>
+						<div class="mb-bar"><i style="width:38%"></i></div>
+					</div>
 				</div>
 			</section>
 
 			<section class="mb-features">
-				<div class="mb-feature mb-feature--light">
-					<div class="mb-feature__icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4B3D82" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></div>
-					<h4>Réservations centralisées</h4>
-					<p>Gérez tous les déplacements professionnels depuis une seule plateforme, en toute simplicité et sécurité.</p>
-				</div>
-				<div class="mb-feature mb-feature--primary">
-					<div class="mb-feature__icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.4-.8-1.3-1.2-2.5-1.2-1.5 0-2.5.8-2.5 1.9 0 2.7 5 1.3 5 4.1 0 1.1-1 1.9-2.5 1.9-1.3 0-2.3-.5-2.7-1.4M12 6v2M12 16v2"/></svg></div>
-					<h4>Suivi budgétaire</h4>
-					<p>Contrôlez les dépenses, respectez les budgets alloués et obtenez un suivi précis en temps réel.</p>
-				</div>
-				<div class="mb-feature mb-feature--outline">
-					<div class="mb-feature__icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4B3D82" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 17v-5M12 17V8M16 17v-3"/></svg></div>
-					<h4>Tableaux de bord</h4>
-					<p>Analysez les coûts de voyage grâce à des statistiques claires et facilement exploitables.</p>
-				</div>
+				<div class="mb-feature"><h3>Réservations centralisées</h3><p>Tous les déplacements professionnels depuis une seule plateforme.</p></div>
+				<div class="mb-feature"><h3>Suivi budgétaire</h3><p>Des budgets par collaborateur, des plafonds par voyage et une validation avant dépense.</p></div>
+				<div class="mb-feature"><h3>Tableaux de bord</h3><p>Ce qui est dépensé, engagé et restant, lisible d’un coup d’œil.</p></div>
 			</section>
 		</div>
 
 		<section id="offres" class="mb-offers">
 			<div class="mb-wrap">
-				<h2 class="mb-section-title">NOS OFFRES</h2>
+				<h2 class="mb-section-title">Nos offres</h2>
 				<div class="mb-plans">
 					<article class="mb-plan">
 						<h4>La formule Standard</h4>
 						<p>L’essentiel pour gérer vos voyages pros.</p>
 						<ul><li>Réservations centralisées</li><li>Suivi simple des dépenses</li><li>Tableaux de bord clairs</li></ul>
 						<strong class="mb-plan__price">29€/mois/utilisateur</strong>
-						<a class="mb-btn mb-btn--white" href="#contact">Choisir ce pack</a>
+						<a class="mb-btn mb-btn--outline" href="#contact">Choisir ce pack</a>
 					</article>
 					<article class="mb-plan mb-plan--featured">
 						<h4>La formule Premium</h4>
 						<p>Pensée pour les entreprises ayant des besoins avancés.</p>
 						<ul><li>Toutes les fonctionnalités Essentielle</li><li>Réservations autonomes</li><li>Gestion des notes de frais</li></ul>
 						<strong class="mb-plan__price">49€/mois/utilisateur</strong>
-						<a class="mb-btn mb-btn--white" href="#contact">Choisir ce pack</a>
+						<a class="mb-btn" href="#contact">Choisir ce pack</a>
 					</article>
 				</div>
 			</div>
@@ -85,7 +91,7 @@
 
 		<div class="mb-wrap">
 			<section id="apropos" class="mb-about">
-				<div style="flex:1 1 360px"><h2 class="mb-about__title">À PROPOS</h2></div>
+				<div style="flex:1 1 360px"><h2 class="mb-about__title">À propos</h2></div>
 				<div class="mb-about__body">
 					<p class="mb-about__lead">MoovBiz Travel accompagne les entreprises dans l’optimisation et la simplification de la gestion des voyages professionnels, en proposant une solution intuitive et centralisée.</p>
 					<p>MoovBiz Travel est une application web dédiée à la <strong>gestion des déplacements professionnels</strong>. Elle permet aux entreprises de centraliser les réservations, de suivre les budgets et de gérer les notes de frais depuis une plateforme unique.</p>
@@ -96,8 +102,8 @@
 
 			<section id="contact" class="mb-contact">
 				<div class="mb-contact__aside">
-					<h2>CONTACT</h2>
-					<img src="{{ asset('images/illustrations/contact.svg') }}" alt="" aria-hidden="true">
+					<h2>Contact</h2>
+					<p>Présentez-nous votre équipe et vos habitudes de voyage, nous vous répondons par e-mail.</p>
 				</div>
 				<form class="mb-contact__form" method="post" action="{{ path('app_contact') }}">
 					{{ ui.flashes() }}
@@ -107,7 +113,7 @@
 					<div class="mb-line-field"><label for="email">Email professionnel</label><input id="email" name="email" type="email" required></div>
 					<div class="mb-line-field"><label for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel"></div>
 					<div class="mb-line-field"><label for="message">Votre message</label><textarea id="message" name="message" rows="3" required></textarea></div>
-					<button type="submit" class="mb-btn mb-btn--lg" style="height:56px">Envoyer</button>
+					<button type="submit" class="mb-btn mb-btn--lg">Envoyer</button>
 				</form>
 			</section>
 		</div>

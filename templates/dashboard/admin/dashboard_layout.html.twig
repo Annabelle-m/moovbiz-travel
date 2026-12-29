@@ -6,14 +6,16 @@
 {% block title %}Tableau de bord admin – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}{% endblock %}
 
 {% block navigation %}
+	{{ ui.nav_group('Pilotage') }}
 	{{ ui.nav_link(path('admin_dashboard'), 'Tableau de bord', 'dashboard', current_route == 'admin_dashboard') }}
-	{{ ui.nav_link(path('new_booking_request'), 'Réserver', 'plane', current_route == 'new_booking_request') }}
-	{{ ui.nav_link(path('booking_list'), 'Mes réservations', 'list', current_route == 'booking_list') }}
-	{{ ui.nav_link(path('admin_pending_bookings'), 'Réservations en attente', 'clock', current_route == 'admin_pending_bookings') }}
-	{{ ui.nav_link(path('admin_company_bookings'), 'Réservations entreprise', 'building', current_route == 'admin_company_bookings') }}
-	{{ ui.nav_link(path('admin_user_new'), 'Création de profil', 'user-plus', current_route == 'admin_user_new') }}
-	{{ ui.nav_link(path('profile'), 'Mon profil', 'user', current_route == 'profile') }}
-	{{ ui.nav_link(path('admin_user_list'), 'Collaborateurs', 'users', current_route starts with 'admin_user_' and current_route != 'admin_user_new') }}
 	{{ ui.nav_link(path('admin_budget'), 'Budget', 'wallet', current_route == 'admin_budget') }}
-	{{ ui.nav_link(path('app_logout'), 'Déconnexion', 'logout') }}
+	{{ ui.nav_group('Voyages') }}
+	{{ ui.nav_link(path('admin_pending_bookings'), 'À valider', 'clock', current_route == 'admin_pending_bookings') }}
+	{{ ui.nav_link(path('admin_company_bookings'), 'Toute l’entreprise', 'building', current_route == 'admin_company_bookings') }}
+	{{ ui.nav_link(path('booking_list'), 'Mes voyages', 'plane', current_route == 'booking_list') }}
+	{{ ui.nav_group('Équipe') }}
+	{{ ui.nav_link(path('admin_user_list'), 'Collaborateurs', 'users', current_route starts with 'admin_user_' and current_route != 'admin_user_new') }}
+	{{ ui.nav_link(path('admin_user_new'), 'Inviter', 'user-plus', current_route == 'admin_user_new') }}
+	{{ ui.nav_group('Compte') }}
+	{{ ui.nav_link(path('profile'), 'Mon profil', 'user', current_route == 'profile') }}
 {% endblock %}

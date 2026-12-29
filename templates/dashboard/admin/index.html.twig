@@ -1,37 +1,92 @@
 {% extends 'dashboard/admin/dashboard_layout.html.twig' %}
 {% import 'components/ui.html.twig' as ui %}
 
-{% block title %}Tableau de bord admin – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}{% endblock %}
+{% block title %}Tableau de bord – Moovbiz Travel{% endblock %}
 
 {% block dashboard_main %}
-	<h1 class="mb-page-title">Bonjour <span style="color:var(--mb-color-primary)">{{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}</span></h1>
-	<p class="mb-page-subtitle">Voici un aperçu des dépenses et des prochains déplacements</p>
+	{% set months = {'01': 'Janv.', '02': 'Févr.', '03': 'Mars', '04': 'Avr.', '05': 'Mai', '06': 'Juin', '07': 'Juil.', '08': 'Août', '09': 'Sept.', '10': 'Oct.', '11': 'Nov.', '12': 'Déc.'} %}
+	{% set percent = budgetTotal > 0 ? min(100, (budgetSpent / budgetTotal * 100)|round) : 0 %}
+	{% set pendingTotal = pendingBookings|reduce((sum, b) => sum + b.amount, 0) %}
 
-	<section class="mb-tiles" aria-label="Raccourcis">
-		<a class="mb-tile" href="{{ path('admin_user_list', {status: 'inactive'}) }}">
-			<div class="mb-tile__head"><h2 class="mb-tile__title">Profils en attente</h2><span class="mb-tile__icon">{{ ui.icon('user-plus', 28) }}</span></div>
-		</a>
-		<a class="mb-tile" href="{{ path('admin_pending_bookings') }}">
-			<div class="mb-tile__head"><h2 class="mb-tile__title">Voyages en attente</h2><span class="mb-tile__icon">{{ ui.icon('clock', 28) }}</span></div>
-		</a>
-		<a class="mb-tile" href="{{ path('admin_company_bookings') }}">
-			<div class="mb-tile__head"><h2 class="mb-tile__title">Réservations entreprise</h2><span class="mb-tile__icon">{{ ui.icon('building', 28) }}</span></div>
-		</a>
-	</section>
-
-	<section class="mb-panel">
-		<h2 class="mb-panel__title">Budget annuel {{ 'now'|date('Y') }}</h2>
-		<p class="mb-muted">Dépenses effectuées / budget total</p>
-		<p class="mb-kpi__value" style="margin:var(--mb-space-3) 0 var(--mb-space-4)">
-			{{ budgetSpent|number_format(0, ',', ' ') }} € <span class="mb-muted">/ {{ budgetTotal|number_format(0, ',', ' ') }} €</span>
-		</p>
-		<div class="mb-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ budgetTotal > 0 ? min(100, (budgetSpent / budgetTotal * 100)|round) : 0 }}">
-			<i style="width:{{ budgetTotal > 0 ? min(100, (budgetSpent / budgetTotal * 100)|round) : 0 }}%"></i>
+	<div class="mb-page-head">
+		<div>
+			<h1 class="mb-page-title">Bonjour {{ app.user.firstName|capitalize }}</h1>
+			<p class="mb-page-subtitle">{{ pendingBookings|length ? pendingBookings|length ~ ' demande' ~ (pendingBookings|length > 1 ? 's' : '') ~ ' à valider.' : 'Aucune demande à valider.' }}</p>
 		</div>
+	</div>
+
+	<section class="mb-kpis" aria-label="Indicateurs {{ 'now'|date('Y') }}">
+		<a class="mb-kpi" href="{{ path('admin_budget') }}">
+			<span class="mb-label">Dépensé en {{ 'now'|date('Y') }}</span>
+			<span class="mb-kpi__value">{{ budgetSpent|number_format(0, ',', ' ') }} €</span>
+			<span class="mb-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}" style="display:block"><i style="width:{{ percent }}%"></i></span>
+			<span class="mb-hint">{{ percent }} % de {{ budgetTotal|number_format(0, ',', ' ') }} €</span>
+		</a>
+		<a class="mb-kpi" href="{{ path('admin_budget') }}">
+			<span class="mb-label">Budget restant</span>
+			<span class="mb-kpi__value">{{ max(budgetTotal - budgetSpent, 0)|number_format(0, ',', ' ') }} €</span>
+			<span class="mb-hint">Sur l’année {{ 'now'|date('Y') }}</span>
+		</a>
+		<a class="mb-kpi" href="{{ path('admin_pending_bookings') }}">
+			<span class="mb-label">En attente de validation</span>
+			<span class="mb-kpi__value">{{ pendingBookings|length }}</span>
+			<span class="mb-hint">{{ pendingTotal|number_format(0, ',', ' ') }} € engagés si acceptés</span>
+		</a>
+		<a class="mb-kpi" href="{{ path('admin_user_list', {status: 'inactive'}) }}">
+			<span class="mb-label">Comptes à activer</span>
+			<span class="mb-kpi__value">{{ inactiveUsers }}</span>
+			<span class="mb-hint">Collaborateurs inactifs</span>
+		</a>
 	</section>
 
+	<div class="mb-columns">
+		<section class="mb-panel">
+			<div class="mb-panel__header">
+				<h2 class="mb-panel__title">À valider</h2>
+				<a class="mb-link" href="{{ path('admin_pending_bookings') }}">Tout voir</a>
+			</div>
+			<div class="mb-rows">
+				{% for booking in pendingBookings|slice(0, 4) %}
+					<div class="mb-row-card">
+						{{ ui.initials(booking.user) }}
+						<a class="mb-row-card__title" style="color:inherit" href="{{ path('booking_confirmation', {id: booking.id}) }}">
+							{{ booking.user.firstName }} {{ booking.user.lastName }}
+							<span class="mb-row-card__sub">{{ booking.departureCity }} → {{ booking.arrivalCity }} · {{ booking.departureDate|date('d/m') }} · {{ booking.amount|number_format(0, ',', ' ') }} €</span>
+						</a>
+						<div class="mb-row-card__actions">
+							<form method="post" action="{{ path('booking_reject', {id: booking.id}) }}">
+								<input type="hidden" name="_token" value="{{ csrf_token('decision' ~ booking.id) }}">
+								<button class="mb-btn mb-btn--sm mb-btn--outline">Refuser</button>
+							</form>
+							<form method="post" action="{{ path('booking_approve', {id: booking.id}) }}">
+								<input type="hidden" name="_token" value="{{ csrf_token('decision' ~ booking.id) }}">
+								<button class="mb-btn mb-btn--sm">Accepter</button>
+							</form>
+						</div>
+					</div>
+				{% else %}
+					<p class="mb-empty">Tout est à jour.</p>
+				{% endfor %}
+			</div>
+		</section>
+
+		<section class="mb-panel">
+			<h2 class="mb-panel__title">Départs confirmés par mois</h2>
+			{% set peak = monthlySpend|reduce((max, m) => m.total > max ? m.total : max, 0) %}
+			<ul class="mb-chart">
+				{% for m in monthlySpend %}
+					<li{{ m.current ? ' class="is-current"' : '' }}>
+						<b>{{ m.total ? m.total|number_format(0, ',', ' ') ~ ' €' : '–' }}</b>
+						<i style="height:{{ peak > 0 ? (m.total / peak * 140)|round : 0 }}px"></i>
+						<span>{{ months[m.month|date('m')] }}</span>
+					</li>
+				{% endfor %}
+			</ul>
+		</section>
+	</div>
+
 	<section class="mb-panel">
-		{% include 'components/booking_list.html.twig' with {bookings: upcomingBookings, list_title: 'Mes réservations à venir'} only %}
+		{% include 'components/booking_list.html.twig' with {bookings: upcomingBookings, list_title: 'Prochains départs'} only %}
 	</section>
 
 	<script src="{{ asset('js/components/bookingList.js') }}"></script>

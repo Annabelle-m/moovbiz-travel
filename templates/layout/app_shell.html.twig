@@ -1,4 +1,4 @@
-{# Authenticated shell: pill topbar + violet sidebar + main. Child layouts fill `navigation` and `dashboard_main`. #}
+{# Authenticated shell: sidebar + sticky topbar + main. Child layouts fill `navigation` and `dashboard_main`. #}
 {% extends 'base.html.twig' %}
 {% import 'components/ui.html.twig' as ui %}
 
@@ -8,20 +8,32 @@
 	<div class="mb-shell">
 		<input type="checkbox" id="mb-menu-toggle" class="mb-visually-hidden-input" aria-label="Menu">
 
-		<header class="mb-topbar">
-			<a class="mb-logo" href="{{ path(home_route) }}">moovbiz<b>travel</b></a>
-			<div class="mb-topbar__actions">
-				<label class="mb-burger" for="mb-menu-toggle" aria-label="Menu"><span></span><span></span></label>
-				<a class="mb-avatar" href="{{ path('profile') }}" aria-label="Profil">{{ ui.icon('user', 22) }}</a>
+		<aside class="mb-sidebar">
+			<a class="mb-logo" href="{{ path(home_route) }}"><img src="{{ asset('images/logos/moovbiz-logo-trim.png') }}" width="896" height="380" alt="MoovBiz Travel"></a>
+			<nav aria-label="Navigation principale">
+				<ul>{% block navigation %}{% endblock %}</ul>
+			</nav>
+			<div class="mb-sidebar__user">
+				<a href="{{ path('profile') }}">
+					{{ ui.initials(app.user) }}
+					<span style="min-width:0">
+						<strong>{{ app.user.firstName|capitalize }} {{ app.user.lastName|capitalize }}</strong>
+						<small>{{ is_granted('ROLE_ADMIN') ? 'Administrateur' : 'Collaborateur' }}</small>
+					</span>
+				</a>
+				<a class="mb-btn mb-btn--outline mb-btn--sm" href="{{ path('app_logout') }}" aria-label="Déconnexion" title="Déconnexion">{{ ui.icon('logout', 16) }}</a>
 			</div>
-		</header>
+		</aside>
+		<label class="mb-backdrop" for="mb-menu-toggle" aria-hidden="true"></label>
 
-		<div class="mb-body">
-			<aside class="mb-sidebar">
-				<nav aria-label="Navigation principale">
-					<ul>{% block navigation %}{% endblock %}</ul>
-				</nav>
-			</aside>
+		<div class="mb-page">
+			<header class="mb-topbar">
+				<label class="mb-burger" for="mb-menu-toggle" aria-label="Menu"><span></span><span></span><span></span></label>
+				<span class="mb-topbar__title">{{ app.user.company ? app.user.company.nameCompany : 'Moovbiz Travel' }}</span>
+				<div class="mb-topbar__actions">
+					<a class="mb-btn" href="{{ path('new_booking_request') }}">{{ ui.icon('plus', 16) }}Nouvelle réservation</a>
+				</div>
+			</header>
 
 			<main class="mb-main">
 				{{ ui.flashes() }}
