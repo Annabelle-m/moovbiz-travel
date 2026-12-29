@@ -34,7 +34,7 @@ git clone https://github.com/Annabelle-m/moovbiz-travel.git
 cd moovbiz-travel
 composer install
 cp .env.example .env     # renseigner DATABASE_URL et APP_SECRET
-php bin/console doctrine:schema:update --force
+php bin/console doctrine:migrations:migrate
 symfony server:start
 ```
 
