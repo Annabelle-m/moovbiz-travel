@@ -10,6 +10,9 @@ parameters:
     app.default_referent_admin_id: 52
     # Business values exposed to Twig (single source: the PHP constants)
     app.invitation_validity_hours: !php/const App\Shared\Constant\Limit::INVITATION_VALIDITY_HOURS
+    # Optional test keys: empty means simulated flights and the built-in fake bank
+    env(DUFFEL_TOKEN): ''
+    env(STRIPE_SECRET_KEY): ''
     app.password_min_length: !php/const App\Account\Service\PasswordPolicy::MIN_LENGTH
 
 services:
@@ -31,7 +34,23 @@ services:
             - '../src/*/Entity/'
             - '../src/*/Enum/'
             - '../src/*/Exception/'
+            - '../src/*/Model/'
             - '../src/Kernel.php'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+when@test:
+    services:
+        _defaults:
+            autowire: true
+
+        App\Tests\Support\FakeApis: ~
+        # No test ever reaches Duffel or Stripe
+        app.fake_api_client:
+            class: Symfony\Component\HttpClient\MockHttpClient
+            arguments: ['@App\Tests\Support\FakeApis']
+        App\Flight\Service\DuffelFlightProvider:
+            arguments: { $httpClient: '@app.fake_api_client' }
+        App\Payment\Service\StripePaymentGateway:
+            arguments: { $httpClient: '@app.fake_api_client' }

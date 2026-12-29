@@ -4,12 +4,15 @@ namespace App\Tests\Functional;
 
 use App\Account\Entity\Company;
 use App\Account\Entity\User;
+use App\Account\Service\AccountDeletionService;
 use App\Booking\Entity\Booking;
 use App\Booking\Enum\Status;
+use App\Tests\Support\FakeApis;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /** End-to-end flows against the dedicated `_test` database, rebuilt for every test. */
 final class ApplicationFlowTest extends WebTestCase
@@ -40,6 +43,13 @@ final class ApplicationFlowTest extends WebTestCase
         $em->flush();
     }
 
+    protected function tearDown(): void
+    {
+        $_ENV['DUFFEL_TOKEN'] = $_SERVER['DUFFEL_TOKEN'] = '';
+        $_ENV['STRIPE_SECRET_KEY'] = $_SERVER['STRIPE_SECRET_KEY'] = '';
+        parent::tearDown();
+    }
+
     public function testEveryPageRenders(): void
     {
         foreach (['/', '/login', '/register', '/forgot-password'] as $url) {
@@ -64,80 +74,200 @@ final class ApplicationFlowTest extends WebTestCase
         }
     }
 
-    public function testBookingFromSearchToApprovalAndCancellation(): void
+    public function testBookingFromSearchToTicketAndRefund(): void
     {
         $this->client->loginUser($this->consultant);
         $this->client->request('GET', '/booking/request');
         $crawler = $this->client->submitForm('Rechercher', [
-            'departureCity' => 'Paris', 'arrivalCity' => 'Rome',
+            'departureCity' => 'Paris', 'arrivalCity' => 'Rome, Italie (FCO)',
             'departureDate' => date('Y-m-d', strtotime('+10 days')), 'returnDate' => date('Y-m-d', strtotime('+12 days')),
         ]);
         self::assertResponseIsSuccessful();
-
-        // What the page script fills in; the price is deliberately forged.
-        $form = $crawler->filter('#booking-form')->form();
-        $values = $form->getPhpValues();
-        $values = array_merge($values, [
-            'outboundAirline' => 'Air Demo', 'outboundFlightNumber' => 'AD101', 'departureTime' => '10:00', 'arrivalTime' => '11:00',
-            'inboundAirline' => 'SkyFly', 'inboundFlightNumber' => 'SF101', 'returnTime' => '21:00', 'arrivalReturnTime' => '22:00',
-            'amount' => '1',
-        ]);
-        $this->client->request('POST', '/booking/selection', $values);
+        self::assertSelectorTextContains('.mb-flash--info', 'Vols simulés');
+        $first = $crawler->filter('input[name="offer"]')->first();
+        $this->client->request('POST', '/booking/selection', ['offer' => $first->attr('value'), 'amount' => '1']);
         self::assertEmailCount(2); // traveller + referent
 
         $booking = $this->lastBooking();
-        self::assertSame(245.0, (float) $booking->getAmount());
+        self::assertSame($first->attr('data-price'), number_format((float) $booking->getAmount(), 2, ',', ' ') . ' €');
         self::assertSame(Status::PENDING, $booking->getStatus());
         $this->client->followRedirect();
-        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('a[href$="/payment"]');
+        $url = '/booking/' . $booking->getId();
+        $this->client->request('GET', "$url/payment");
+        self::assertResponseRedirects("$url/confirmation"); // not approved yet
 
         $this->client->loginUser($this->admin);
-        $this->client->request('GET', '/booking/' . $booking->getId() . '/confirmation');
+        $this->client->request('GET', "$url/confirmation");
         $this->client->submitForm('Accepter la réservation');
         self::assertEmailCount(1);
-        self::assertSame(Status::APPROVED, $this->lastBooking()->getStatus());
+        self::assertStringContainsString("$url/payment", (string) self::getMailerMessage()->getHtmlBody());
 
-        $this->client->request('GET', '/booking/' . $booking->getId() . '/delete'); // link used by the admin list
+        // Wrong details, then a refused card, then an accepted one.
+        $this->client->loginUser($this->consultant);
+        $this->pay($url, ['phone' => '123']);
+        self::assertResponseStatusCodeSame(422);
+        $this->pay($url);
+        self::assertResponseRedirects();
+        $this->client->followRedirect();
+        $this->client->submitForm('Payer', ['card' => 'refused']);
+        self::assertResponseStatusCodeSame(422);
+        $this->client->request('GET', "$url/payment/return"); // the address alone proves nothing
+        self::assertFalse($this->lastBooking()->isPaid());
+
+        $this->client->request('GET', "$url/payment/demo");
+        $this->client->submitForm('Payer', ['card' => 'accepted']);
+        $this->client->followRedirect();
+        self::assertEmailCount(1);
+        $booking = $this->lastBooking();
+        self::assertTrue($booking->isPaid());
+        self::assertMatchesRegularExpression('/^[A-Z2-9]{6}$/', $booking->getTicketReference());
+        self::assertNull($booking->getTraveller());
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('main', $booking->getTicketReference());
+
+        // Coming back to the return address neither pays nor issues again.
+        $this->client->request('GET', "$url/payment/return");
+        self::assertEmailCount(0);
+        self::assertSame($booking->getTicketReference(), $this->lastBooking()->getTicketReference());
+
+        $this->client->loginUser($this->admin);
+        $this->client->request('GET', "$url/delete"); // link used by the admin list
+        $this->client->submitForm('Annuler la réservation');
+        $booking = $this->lastBooking();
+        self::assertSame(Status::CANCELLED, $booking->getStatus());
+        self::assertNotNull($booking->getRefundedAt());
+    }
+
+    public function testDuffelAndStripeFromSearchToRefund(): void
+    {
+        $this->useApis('245.50');
+        $this->client->loginUser($this->admin);
+        $crawler = $this->search('+10 days');
+        self::assertSelectorTextContains('.mb-flash--info', 'Duffel');
+        $this->client->request('POST', '/booking/selection', ['offer' => $crawler->filter('input[name="offer"]')->attr('value')]);
+        $booking = $this->lastBooking();
+        self::assertSame('duffel', $booking->getFlightProvider());
+        self::assertSame('ZZ100', $booking->getOutboundFlightNumber());
+        $url = '/booking/' . $booking->getId();
+
+        // The price went up: the new one is shown before any payment.
+        FakeApis::$price = '260.00';
+        $this->pay($url);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.mb-flash--error', '260,00');
+        self::assertSame('260.00', $this->lastBooking()->getAmount());
+
+        $this->pay($url);
+        self::assertResponseRedirects(FakeApis::CHECKOUT_URL);
+        $this->client->request('GET', "$url/payment/return");
+        self::assertFalse($this->lastBooking()->isPaid());
+
+        FakeApis::$paid = true;
+        $this->client->request('GET', "$url/payment/return");
+        self::assertSame('PNR123', $this->lastBooking()->getTicketReference());
+
+        $this->client->request('GET', "$url/delete");
         $this->client->submitForm('Annuler la réservation');
         self::assertSame(Status::CANCELLED, $this->lastBooking()->getStatus());
+        self::assertSame(1, FakeApis::$refunds);
+        self::assertSame(1, FakeApis::$cancellations);
+    }
+
+    public function testPaymentIsRefundedWhenTheAirlineRefusesTheOrder(): void
+    {
+        $this->useApis('245.50');
+        $this->client->loginUser($this->admin);
+        $crawler = $this->search('+10 days');
+        $this->client->request('POST', '/booking/selection', ['offer' => $crawler->filter('input[name="offer"]')->attr('value')]);
+        $url = '/booking/' . $this->lastBooking()->getId();
+        $this->pay($url);
+        FakeApis::$paid = true;
+        FakeApis::$orderFails = true;
+        $this->client->request('GET', "$url/payment/return");
+
+        $booking = $this->lastBooking();
+        self::assertSame(1, FakeApis::$refunds);
+        self::assertNull($booking->getTicketReference());
+        self::assertTrue($booking->isPayable());
+        self::assertNull($booking->getTraveller());
+    }
+
+    public function testSimulatedFlightsReplaceDuffelWhenItIsDown(): void
+    {
+        $this->useApis('245.50');
+        FakeApis::$down = true;
+        $this->client->loginUser($this->consultant);
+        $this->search('+10 days');
+        self::assertSelectorTextContains('.mb-flash--info', 'Vols simulés');
+    }
+
+    public function testOnlyTheTravellerOrTheirAdminCanPay(): void
+    {
+        $em = $this->em();
+        $company = (new Company())->setNameCompany('Autre')->setAddress('2 rue B')->setZipCode('69000')
+            ->setCity('Lyon')->setEmail('autre@example.test')->setPhone('0400000000');
+        $em->persist($company);
+        $stranger = $this->user('autre-admin@example.test', ['ROLE_ADMIN'], $company);
+        $booking = $this->booking('+5 days')->setStatus(Status::APPROVED);
+        $em->flush();
+
+        $this->client->loginUser($stranger);
+        foreach (['payment', 'payment/return', 'payment/demo', 'confirmation', 'send-emails'] as $page) {
+            $this->client->request('GET', '/booking/' . $booking->getId() . '/' . $page);
+            self::assertResponseStatusCodeSame(403, $page);
+        }
+        $this->client->loginUser($this->admin);
+        $this->client->request('GET', '/booking/' . $booking->getId() . '/payment');
+        self::assertResponseIsSuccessful();
+        $this->client->request('POST', '/booking/' . $booking->getId() . '/payment');
+        self::assertResponseStatusCodeSame(403); // no CSRF token
+    }
+
+    public function testDeletingAnAccountRefundsPaidTrips(): void
+    {
+        $booking = $this->booking('+5 days')->setStatus(Status::APPROVED)->setPayment('demo', 'demo_paid_1')
+            ->setPaidAt(new \DateTimeImmutable())->setTicket('ABC234', 'sim_1');
+        $this->em()->flush();
+
+        static::getContainer()->get(AccountDeletionService::class)->delete($booking->getUser());
+
+        $booking = $this->lastBooking();
+        self::assertSame(Status::CANCELLED, $booking->getStatus());
+        self::assertNotNull($booking->getRefundedAt());
     }
 
     public function testBookingOverTheRemainingBudgetIsRefused(): void
     {
-        // 300 € allocated: the first trip (120 €) fits, the second (120 €) too, the third does not.
-        $this->em()->find(User::class, $this->consultant->getId())->setBudget(300);
-        $this->em()->flush();
         $this->client->loginUser($this->consultant);
-
         $this->select('+10 days');
+        // The budget covers the first trip and nothing more.
+        $booking = $this->lastBooking();
+        $booking->getUser()->setBudget((int) $booking->getAmount() + 5);
+        $this->em()->flush();
+
         $this->select('+11 days');
-        self::assertSame(2, $this->bookingCount());
-        $this->select('+12 days');
         self::assertResponseRedirects('/booking/request');
-        self::assertSame(2, $this->bookingCount());
+        self::assertSame(1, $this->bookingCount());
 
         // A cancelled trip gives its amount back.
         $this->lastBooking()->setStatus(Status::CANCELLED);
         $this->em()->flush();
-        $this->select('+12 days');
-        self::assertSame(3, $this->bookingCount());
+        $this->select('+10 days');
+        self::assertSame(2, $this->bookingCount());
     }
 
-    public function testInvalidDatesAreRefusedByTheServer(): void
+    public function testInvalidSearchesAndUnknownOffersAreRefused(): void
     {
         $this->client->loginUser($this->consultant);
 
-        $this->select('-1 day');
+        foreach ([['departureDate' => date('Y-m-d', strtotime('-1 day'))], ['departureDate' => 'demain'],
+            ['arrivalCity' => 'Atlantide'], ['arrivalCity' => 'Paris'], ['travelClass' => 'Soute']] as $overrides) {
+            $this->search('+10 days', $overrides);
+            self::assertResponseRedirects('/booking/request');
+        }
+        $this->client->request('POST', '/booking/selection', ['offer' => 'sim_invente']);
         self::assertResponseRedirects('/booking/request');
-        $this->client->request('POST', '/booking/results', ['departureCity' => 'Paris', 'arrivalCity' => 'Rome', 'departureDate' => 'demain']);
-        self::assertResponseRedirects('/booking/request');
-        // AD105 lands at 20:00, SF105 leaves at 19:00 the same day.
-        $this->select('+10 days', [
-            'outboundFlightNumber' => 'AD105', 'inboundFlightNumber' => 'SF105',
-            'returnDate' => date('Y-m-d', strtotime('+10 days')),
-        ]);
-        self::assertResponseRedirects('/booking/request');
-
         self::assertSame(0, $this->bookingCount());
     }
 
@@ -221,14 +351,35 @@ final class ApplicationFlowTest extends WebTestCase
         return $booking;
     }
 
-    /** @param array<string, string> $overrides */
-    private function select(string $departure, array $overrides = []): void
+    /** Duffel and Stripe answer through FakeApis for the rest of the test. */
+    private function useApis(string $price): void
     {
-        $this->client->request('POST', '/booking/selection', $overrides + [
+        FakeApis::reset($price);
+        $_ENV['DUFFEL_TOKEN'] = $_SERVER['DUFFEL_TOKEN'] = 'duffel_test_x';
+        $_ENV['STRIPE_SECRET_KEY'] = $_SERVER['STRIPE_SECRET_KEY'] = 'sk_test_x';
+    }
+
+    /** @param array<string, string> $overrides */
+    private function search(string $departure, array $overrides = []): Crawler
+    {
+        return $this->client->request('POST', '/booking/results', $overrides + [
             'departureCity' => 'Paris', 'arrivalCity' => 'Rome', 'travelClass' => 'Économique',
             'departureDate' => date('Y-m-d', strtotime($departure)),
-            'outboundAirline' => 'Air Demo', 'outboundFlightNumber' => 'AD101', 'departureTime' => '10:00', 'arrivalTime' => '11:00',
         ]);
+    }
+
+    /** Searches a one-way trip and books the cheapest offer. */
+    private function select(string $departure): void
+    {
+        $offer = $this->search($departure)->filter('input[name="offer"]')->attr('value');
+        $this->client->request('POST', '/booking/selection', ['offer' => $offer]);
+    }
+
+    /** @param array<string, string> $overrides */
+    private function pay(string $bookingUrl, array $overrides = []): void
+    {
+        $this->client->request('GET', "$bookingUrl/payment");
+        $this->client->submitForm('Passer au paiement', $overrides + ['title' => 'mrs', 'phone' => '06 12 34 56 78']);
     }
 
     private function bookingCount(): int

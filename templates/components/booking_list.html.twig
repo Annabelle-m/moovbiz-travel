@@ -39,7 +39,7 @@
 						{{ booking.returnDate|date('j') }} {{ months[booking.returnDate|date('m')] }} {{ booking.returnDate|date('Y') }}
 					{% endif %}
 				</span>
-				{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}
+				<span class="mb-row-card__status">{{ ui.status(booking.status.value, booking.status.getFrenchTranslation()) }}{% if booking.paymentLabel %}<small>{{ booking.paymentLabel }}</small>{% endif %}</span>
 			</a>
 		{% endfor %}
 	</div>

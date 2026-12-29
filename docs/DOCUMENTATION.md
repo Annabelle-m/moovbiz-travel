@@ -85,6 +85,8 @@ symfony server:start        # or: php -S localhost:8000 -t public
 | `DATABASE_URL` | e.g. `mysql://root:@127.0.0.1:3306/moovbiz_travel?serverVersion=8.0&charset=utf8mb4` |
 | `MESSENGER_TRANSPORT_DSN` | Messenger transport (default: Doctrine) |
 | `MAILER_DSN` | Mail transport (use a local catcher such as Mailpit in development) |
+| `DUFFEL_TOKEN` | Optional: Duffel test token (`duffel_test_...`), from an account billed in euros. Empty: simulated flights |
+| `STRIPE_SECRET_KEY` | Optional: Stripe test secret key (`sk_test_...`). Empty: demo payment page |
 
 Never commit real credentials. Put machine-specific values in `.env.local`.
 
@@ -124,6 +126,22 @@ The threshold can **never exceed the trip cap**. This is validated in the browse
 
 The cap and the budget do not block bookings made by an administrator. The server also refuses a past departure date and a return before the outbound trip.
 
+### Flights
+
+`FlightSearch` asks Duffel when a test token is set. Without a token, or when Duffel is down, it shows simulated flights and the page says so. Offers stay in the server session for 20 minutes: the browser only sends back an offer id, never a price. The cities on offer are in `AirportCatalog`.
+
+### Fake payment and ticket
+
+An approved booking is paid from its page, before departure, by the traveller or an administrator of their company:
+
+1. The flight price is asked again. If it went up, it is shown before any payment, and the cap, budget and approval rules apply again.
+2. The payment goes through Stripe Checkout in test mode, or the demo page when no key is set. On return, the server checks the payment with Stripe.
+3. The ticket is ordered and sent by e-mail. If the order fails, the payment is refunded.
+
+Cancelling a paid booking cancels the ticket and refunds the payment. Deleting an account does the same for its upcoming trips.
+
+Live keys (`duffel_live_...`, `sk_live_...`) are ignored: the application can neither buy a real ticket nor charge a real card. The traveller's identity is erased from the booking once the ticket is issued.
+
 ---
 
 ## 5. Security
@@ -142,10 +160,11 @@ A stateless API layer (short-lived access token + rotating refresh token in an `
 ## 6. Project structure
 
 ```
-src/<Feature>/       Account, Booking, Budget, Dashboard, Home, Security, Shared
+src/<Feature>/       Account, Booking, Budget, Dashboard, Flight, Home, Payment, Security, Shared
   Controller/        HTTP only: reads the request, calls a service, renders
   Service/           Business rules and use cases
   Repository/        Doctrine queries
+  Model/             Value objects (flight offer, traveller, payment session)
   Entity/ Enum/ Exception/ Form/ Validator/
 src/Shared/Constant/ Role, FlashType, CsrfToken, Routes, Limit, Template (no magic strings or numbers)
 migrations/          Doctrine migrations (MySQL)
@@ -168,6 +187,8 @@ php bin/phpunit
 ```
 
 The tests also run on GitHub for every pull request (`.github/workflows/tests.yml`). They use the `moovbiz_travel_test` database, created once with `php bin/console doctrine:database:create --env=test`.
+
+The tests never call Duffel or Stripe: `tests/Support/FakeApis.php` plays their answers.
 
 Unit tests cover the password policy, the account deletion safeguards and the booking approval rules.
 

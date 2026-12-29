@@ -10,7 +10,8 @@ Built with **PHP 8 / Symfony 6.4**, Doctrine ORM, Twig and **MySQL**.
 
 ## Features
 
-- Flight search and booking requests, with a recap before confirmation
+- Flight search (Duffel API in test mode, or simulated flights) and booking requests
+- Fake payment (Stripe in test mode, or a demo page), ticket by e-mail, cancellation and refund
 - Booking lifecycle: pending, approved, rejected, cancelled, upcoming, passed
 - Admin back-office: collaborators, invitations, budgets and booking rules
 - E-mail notifications (booking confirmation, validation request, invitation)

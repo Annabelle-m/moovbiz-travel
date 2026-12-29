@@ -2,8 +2,8 @@
 
 namespace App\Booking\Controller;
 
-use App\Account\Entity\User;
 use App\Booking\Entity\Booking;
+use App\Booking\Security\BookingVoter;
 use App\Booking\Service\BookingNotifier;
 use App\Shared\Constant\Role;
 use App\Shared\Constant\Routes;
@@ -19,13 +19,7 @@ class BookingEmailController extends AbstractController
     #[Route(path: '/{id}/send-emails', name: Routes::BOOKING_SEND_EMAILS, methods: ['GET'])]
     public function sendEmails(Booking $booking, BookingNotifier $notifier): Response
     {
-        /** @var User $user */
-        $user = $this->getUser();
-
-        // Only the traveller (or an admin) can trigger the e-mails of a booking.
-        if ($booking->getUser() !== $user && !$this->isGranted(Role::ADMIN)) {
-            throw $this->createAccessDeniedException();
-        }
+        $this->denyAccessUnlessGranted(BookingVoter::HANDLE, $booking);
 
         $notifier->notify($booking);
 

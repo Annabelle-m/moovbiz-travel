@@ -12,6 +12,8 @@ final class CsrfToken
     public const FORGOT_PASSWORD = 'forgot_password';
     public const DECISION_PREFIX = 'decision';
 
+    public const PAYMENT_PREFIX = 'payment';
+
     private function __construct()
     {
     }
@@ -20,6 +22,12 @@ final class CsrfToken
     public static function decision(int|string|null $id): string
     {
         return self::DECISION_PREFIX . $id;
+    }
+
+    /** Token id for paying one booking. */
+    public static function payment(int|string|null $id): string
+    {
+        return self::PAYMENT_PREFIX . $id;
     }
 
     /** Token id for deleting one entity, e.g. "delete42". */

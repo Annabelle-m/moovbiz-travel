@@ -11,6 +11,12 @@ booking_controllers:
         namespace: App\Booking\Controller
     type: attribute
 
+payment_controllers:
+    resource:
+        path: ../src/Payment/Controller/
+        namespace: App\Payment\Controller
+    type: attribute
+
 budget_controllers:
     resource:
         path: ../src/Budget/Controller/

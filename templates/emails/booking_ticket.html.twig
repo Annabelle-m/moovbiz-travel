@@ -1,0 +1,9 @@
+{% extends 'emails/_layout.html.twig' %}
+{% block heading %}Votre billet est émis{% endblock %}
+{% block content %}
+	<p>Bonjour {{ booking.user.firstName }} {{ booking.user.lastName }},</p>
+	<p>Votre paiement est accepté. Votre référence de réservation est <strong>{{ booking.ticketReference }}</strong>.</p>
+	{% include 'emails/_booking_details.html.twig' with {booking: booking} only %}
+	<p>Site de démonstration : ce billet est fictif et ne permet pas de voyager.</p>
+	<p>Bon voyage,<br>L’équipe MBT</p>
+{% endblock %}
