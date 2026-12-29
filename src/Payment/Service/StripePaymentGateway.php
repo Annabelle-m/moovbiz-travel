@@ -56,7 +56,7 @@ final class StripePaymentGateway implements PaymentGateway
                 'price_data' => [
                     'currency' => self::CURRENCY,
                     'unit_amount' => $this->cents($booking),
-                    'product_data' => ['name' => sprintf('Vol %s – %s', $booking->getDepartureCity(), $booking->getArrivalCity())],
+                    'product_data' => ['name' => sprintf('%s : %s', $booking->getType()->label(), $booking->getTitle())],
                 ],
             ]],
         ]);

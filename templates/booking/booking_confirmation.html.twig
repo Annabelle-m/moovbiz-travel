@@ -1,6 +1,5 @@
 {% extends layout %}
 {% import 'components/ui.html.twig' as ui %}
-{% import 'components/date_fr.html.twig' as fr %}
 
 {% block title %}Détail de réservation – {{ app.user.lastname|upper }} {{ app.user.firstname|capitalize }}{% endblock %}
 
@@ -19,12 +18,12 @@
 	{% if booking.payable %}
 		<section class="mb-panel">
 			<h2 class="mb-panel__title">Il reste à payer {{ booking.amount|number_format(2, ',', ' ') }} €</h2>
-			<p>Votre billet est émis dès que le paiement est accepté. Le paiement est fictif : aucun argent n’est débité.</p>
+			<p>Votre {{ booking.type.document }} est prêt dès que le paiement est accepté. Le paiement est fictif : aucun argent n’est débité.</p>
 			<div class="mb-actions"><a href="{{ path('booking_payment', {id: booking.id}) }}" class="mb-btn">Payer mon voyage</a></div>
 		</section>
 	{% elseif booking.ticketReference %}
 		<section class="mb-panel">
-			<h2 class="mb-panel__title">{{ booking.refundedAt ? 'Billet annulé' : 'Billet émis' }}</h2>
+			<h2 class="mb-panel__title">{{ booking.type.document|capitalize }}{{ booking.refundedAt ? ' annulé' }}</h2>
 			<div class="mb-ticket-details" style="margin-top:0;padding-top:0;border:0">
 				<div><span class="mb-label">Référence</span><b>{{ booking.ticketReference }}</b></div>
 				<div><span class="mb-label">Payé le</span><b>{{ booking.paidAt|date('d/m/Y H:i') }}</b></div>
@@ -32,31 +31,15 @@
 			</div>
 		</section>
 	{% elseif booking.paid %}
-		<div class="mb-flash mb-flash--info">Paiement reçu, l’émission du billet est en cours. Si rien ne change d’ici quelques minutes, demandez à votre administrateur d’annuler la réservation : le paiement sera remboursé.</div>
+		<div class="mb-flash mb-flash--info">Paiement reçu, la confirmation est en cours. Si rien ne change d’ici quelques minutes, demandez à votre administrateur d’annuler la réservation : le paiement sera remboursé.</div>
 	{% endif %}
 
-	{% include 'components/flight_ticket.html.twig' with {
-		title: 'Vol aller',
-		date: fr.date(booking.departureDate),
-		from_city: booking.departureCity, from_time: booking.departureTime|slice(-5),
-		to_city: booking.arrivalCity, to_time: booking.arrivalTime|slice(-5),
-		airline: booking.outboundAirline, flight_number: booking.outboundFlightNumber
-	} only %}
-
-	{% if booking.returnDate %}
-		{% include 'components/flight_ticket.html.twig' with {
-			title: 'Vol retour',
-			date: fr.date(booking.returnDate),
-			from_city: booking.returnCity, from_time: booking.returnTime|slice(-5),
-			to_city: booking.arrivalReturnCity, to_time: booking.arrivalReturnTime|slice(-5),
-			airline: booking.inboundAirline, flight_number: booking.inboundFlightNumber
-		} only %}
-	{% endif %}
+	{% include 'components/trip_details.html.twig' with {booking: booking} only %}
 
 	<section class="mb-panel">
 		<h2 class="mb-panel__title">Informations</h2>
 		<div class="mb-ticket-details" style="margin-top:0;padding-top:0;border:0">
-			<div><span class="mb-label">Classe</span><b>{{ booking.travelClass }}</b></div>
+			<div><span class="mb-label">{{ booking.type.classLabel }}</span><b>{{ booking.travelClass }}</b></div>
 			<div><span class="mb-label">Montant</span><b>{{ booking.amount|number_format(2, ',', ' ') }} €</b></div>
 			<div><span class="mb-label">Créée le</span><b>{{ booking.createdAt|date('d/m/Y H:i') }}</b></div>
 			<div><span class="mb-label">Voyageur</span><b>{{ booking.user.firstName }} {{ booking.user.lastName }}</b></div>

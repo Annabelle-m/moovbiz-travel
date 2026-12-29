@@ -6,10 +6,10 @@ use App\Account\Entity\User;
 use App\Booking\Entity\Booking;
 use App\Booking\Exception\InvalidBookingRequestException;
 use App\Booking\Repository\BookingRepository;
-use App\Flight\Model\FlightCriteria;
-use App\Flight\Model\FlightOffer;
+use App\Travel\Model\TravelCriteria;
+use App\Travel\Model\TravelOffer;
 
-/** Turns the flight offer chosen on the results page into a persisted booking. */
+/** Turns the offer chosen on the results page into a persisted booking. */
 final class BookingCreationService
 {
     public function __construct(
@@ -20,7 +20,7 @@ final class BookingCreationService
     }
 
     /** @throws InvalidBookingRequestException when the trip cap or the budget is exceeded */
-    public function create(User $user, FlightCriteria $criteria, FlightOffer $offer): Booking
+    public function create(User $user, TravelCriteria $criteria, TravelOffer $offer): Booking
     {
         $amount = (float) $offer->amount;
         $this->spending->assertAllowed($user, $amount);
@@ -29,14 +29,15 @@ final class BookingCreationService
         $outbound = $offer->outbound;
         $booking = (new Booking())
             ->setUser($user)
+            ->setType($criteria->type)
             ->setDepartureCity($criteria->origin->label())
             ->setArrivalCity($criteria->destination->label())
             ->setDepartureDate($outbound->departure->setTime(0, 0))
             ->setDepartureTime($outbound->departure->format('H:i'))
             ->setArrivalDate($outbound->arrival->setTime(0, 0))
             ->setArrivalTime($outbound->arrival->format('H:i'))
-            ->setOutboundAirline($outbound->airline)
-            ->setOutboundFlightNumber($outbound->flightNumber)
+            ->setOutboundAirline($outbound->supplier)
+            ->setOutboundFlightNumber($outbound->reference)
             ->setTravelClass($criteria->travelClass)
             ->setFlightProvider($offer->provider)
             ->setAmount($offer->amount)
@@ -52,8 +53,17 @@ final class BookingCreationService
                 ->setReturnTime($inbound->departure->format('H:i'))
                 ->setArrivalReturnDate($inbound->arrival->setTime(0, 0))
                 ->setArrivalReturnTime($inbound->arrival->format('H:i'))
-                ->setInboundAirline($inbound->airline)
-                ->setInboundFlightNumber($inbound->flightNumber);
+                ->setInboundAirline($inbound->supplier)
+                ->setInboundFlightNumber($inbound->reference);
+        }
+
+        if (!$criteria->type->isRoute()) {
+            // The stay starts and ends in the same city: its end is the "return" of the booking.
+            $booking
+                ->setArrivalDate($outbound->departure->setTime(0, 0))
+                ->setArrivalTime(null)
+                ->setReturnDate($outbound->arrival->setTime(0, 0))
+                ->setReturnTime($outbound->arrival->format('H:i'));
         }
 
         $this->bookings->save($booking);

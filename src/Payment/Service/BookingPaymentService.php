@@ -9,17 +9,17 @@ use App\Booking\Repository\BookingRepository;
 use App\Booking\Service\BookingApprovalPolicy;
 use App\Booking\Service\BookingNotifier;
 use App\Booking\Service\SpendingGuard;
-use App\Flight\Exception\FlightProviderException;
-use App\Flight\Model\FlightOffer;
-use App\Flight\Model\Traveller;
-use App\Flight\Service\FlightSearch;
+use App\Travel\Exception\ProviderException;
+use App\Travel\Model\TravelOffer;
+use App\Travel\Model\Traveller;
+use App\Travel\Service\TravelSearch;
 use App\Payment\Exception\PaymentException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * From an approved booking to a ticket: check the price, take the payment, order the flights.
+ * From an approved booking to a ticket: check the price, take the payment, order it from the supplier.
  * The money is given back whenever the ticket cannot be issued.
  */
 final class BookingPaymentService
@@ -27,7 +27,7 @@ final class BookingPaymentService
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly BookingRepository $bookings,
-        private readonly FlightSearch $flights,
+        private readonly TravelSearch $travel,
         private readonly PaymentGateways $gateways,
         private readonly SpendingGuard $spending,
         private readonly BookingApprovalPolicy $approvalPolicy,
@@ -89,18 +89,18 @@ final class BookingPaymentService
 
         try {
             if ($booking->getStatus() !== Status::APPROVED) {
-                throw new FlightProviderException('Cette réservation n’est plus validée.');
+                throw new ProviderException('Cette réservation n’est plus validée.');
             }
             $offer = $this->currentOffer($booking);
             if ((float) $offer->amount > (float) $booking->getAmount()) {
-                throw new FlightProviderException('Le prix du vol a augmenté pendant le paiement.');
+                throw new ProviderException('Le prix a augmenté pendant le paiement.');
             }
-            $ticket = $this->flights->provider((string) $booking->getFlightProvider())
+            $ticket = $this->travel->provider((string) $booking->getFlightProvider())
                 ->issue($offer, Traveller::fromInput($booking->getTraveller() ?? []));
-        } catch (FlightProviderException|PaymentException|InvalidBookingRequestException $e) {
+        } catch (ProviderException|PaymentException|InvalidBookingRequestException $e) {
             $this->logger->error('Ticket not issued, payment refunded', ['booking' => $booking->getId(), 'exception' => $e]);
             $this->refundWithoutTicket($booking);
-            throw new PaymentException('Le billet n’a pas pu être émis : ' . lcfirst($e->getMessage()) . ' Le paiement est remboursé.', previous: $e);
+            throw new PaymentException('La réservation n’a pas pu être confirmée : ' . lcfirst($e->getMessage()) . ' Le paiement est remboursé.', previous: $e);
         }
 
         $booking->setTicket($ticket->reference, $ticket->orderId);
@@ -128,10 +128,10 @@ final class BookingPaymentService
 
         if ($booking->getFlightOrderId()) {
             try {
-                $this->flights->provider((string) $booking->getFlightProvider())->cancel($booking->getFlightOrderId());
-            } catch (FlightProviderException $e) {
+                $this->travel->provider((string) $booking->getFlightProvider())->cancel($booking->getFlightOrderId());
+            } catch (ProviderException $e) {
                 $this->logger->error('Ticket not cancelled', ['booking' => $booking->getId(), 'exception' => $e]);
-                throw new PaymentException('La compagnie n’a pas pu annuler le billet. Réessayez plus tard.', previous: $e);
+                throw new PaymentException('Le prestataire n’a pas pu annuler la réservation. Réessayez plus tard.', previous: $e);
             }
             // Saved at once: if the refund fails, the next try starts from there.
             $booking->clearFlightOrder();
@@ -166,7 +166,7 @@ final class BookingPaymentService
         } catch (PaymentException $e) {
             // The booking stays marked as paid: cancelling it tries the refund again.
             $this->logger->critical('Refund failed', ['booking' => $booking->getId(), 'exception' => $e]);
-            throw new PaymentException('Le billet n’a pas pu être émis et le remboursement a échoué : demandez à votre administrateur d’annuler la réservation.', previous: $e);
+            throw new PaymentException('La réservation n’a pas pu être confirmée et le remboursement a échoué : demandez à votre administrateur d’annuler la réservation.', previous: $e);
         }
         // Back to an approved, unpaid booking: the traveller can try again.
         $booking->setPaidAt(null)->setPayment(null, null)->setTraveller(null);
@@ -180,11 +180,11 @@ final class BookingPaymentService
         }
     }
 
-    private function currentOffer(Booking $booking): FlightOffer
+    private function currentOffer(Booking $booking): TravelOffer
     {
         try {
-            return $this->flights->provider((string) $booking->getFlightProvider())->refresh($booking);
-        } catch (FlightProviderException $e) {
+            return $this->travel->provider((string) $booking->getFlightProvider())->refresh($booking);
+        } catch (ProviderException $e) {
             $this->logger->warning('Price check failed', ['booking' => $booking->getId(), 'exception' => $e]);
             throw new PaymentException($e->getMessage(), previous: $e);
         }
@@ -195,14 +195,14 @@ final class BookingPaymentService
      *
      * @throws PaymentException always
      */
-    private function raisePrice(Booking $booking, FlightOffer $offer): never
+    private function raisePrice(Booking $booking, TravelOffer $offer): never
     {
         $user = $booking->getUser();
         $price = number_format((float) $offer->amount, 2, ',', ' ');
         try {
             $this->spending->assertAllowed($user, (float) $offer->amount, $booking);
         } catch (InvalidBookingRequestException $e) {
-            throw new PaymentException(sprintf('Le vol coûte maintenant %s €. %s', $price, $e->getMessage()), previous: $e);
+            throw new PaymentException(sprintf('Ce voyage coûte maintenant %s €. %s', $price, $e->getMessage()), previous: $e);
         }
 
         $booking->setAmount($offer->amount)
@@ -210,10 +210,10 @@ final class BookingPaymentService
         $this->save($booking);
         if ($booking->getStatus() === Status::PENDING) {
             $this->notifier->notify($booking);
-            throw new PaymentException(sprintf('Le vol coûte maintenant %s € : votre administrateur doit valider ce nouveau prix.', $price));
+            throw new PaymentException(sprintf('Ce voyage coûte maintenant %s € : votre administrateur doit valider ce nouveau prix.', $price));
         }
 
-        throw new PaymentException(sprintf('Le vol coûte maintenant %s €. Vérifiez ce nouveau prix avant de payer.', $price));
+        throw new PaymentException(sprintf('Ce voyage coûte maintenant %s €. Vérifiez ce nouveau prix avant de payer.', $price));
     }
 
     private function save(Booking $booking): void

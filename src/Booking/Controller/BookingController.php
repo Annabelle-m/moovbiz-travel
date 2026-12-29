@@ -2,11 +2,13 @@
 
 namespace App\Booking\Controller;
 
-use App\Flight\Service\AirportCatalog;
+use App\Booking\Enum\TripType;
+use App\Travel\Service\PlaceCatalog;
 use App\Shared\Constant\Role;
 use App\Shared\Constant\Routes;
 use App\Shared\Service\LayoutResolver;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -22,10 +24,14 @@ class BookingController extends AbstractController
     }
 
     #[Route(path: '/request', name: Routes::NEW_BOOKING_REQUEST)]
-    public function newBookingRequest(LayoutResolver $layoutResolver, AirportCatalog $airports): Response
+    public function newBookingRequest(Request $request, LayoutResolver $layoutResolver, PlaceCatalog $places): Response
     {
+        $type = TripType::tryFrom($request->query->getString('type')) ?? TripType::FLIGHT;
+
         return $this->render('booking/booking_request_form.html.twig', $layoutResolver->viewContext() + [
-            'airports' => $airports->labels(),
+            'type' => $type,
+            'types' => TripType::cases(),
+            'places' => $places->labels($type),
         ]);
     }
 }

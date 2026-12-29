@@ -31,12 +31,7 @@
 	</section>
 
 	{% if next %}
-		{% include 'components/flight_ticket.html.twig' with {
-			title: 'Prochain départ', date: next.departureDate|date('d/m/Y'),
-			from_city: next.departureCity, from_time: next.departureTime|slice(-5),
-			to_city: next.arrivalCity, to_time: next.arrivalTime|slice(-5),
-			airline: next.outboundAirline, flight_number: next.outboundFlightNumber
-		} only %}
+		{% include 'components/trip_details.html.twig' with {booking: next, next: true} only %}
 	{% endif %}
 
 	<section class="mb-panel">

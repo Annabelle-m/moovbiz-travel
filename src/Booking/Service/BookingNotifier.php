@@ -46,7 +46,7 @@ final class BookingNotifier
 
     public function notifyTicket(Booking $booking): void
     {
-        $this->send($booking->getUser()->getEmail(), 'Votre billet ' . $booking->getTicketReference(), self::TEMPLATE_TICKET, $booking);
+        $this->send($booking->getUser()->getEmail(), sprintf('Votre %s %s', $booking->getType()->document(), $booking->getTicketReference()), self::TEMPLATE_TICKET, $booking);
     }
 
     private function send(string $to, string $subject, string $template, Booking $booking): void

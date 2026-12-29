@@ -1,7 +1,7 @@
 {# Trip and price above both payment pages. Param: booking #}
 {% import 'components/date_fr.html.twig' as fr %}
 <section class="mb-summary">
-	<span><strong>{{ booking.departureCity }} → {{ booking.arrivalCity }}</strong></span>
+	<span><strong>{{ booking.title }}</strong></span>
 	<span>{% if booking.returnDate %}du{% else %}le{% endif %} <strong>{{ fr.date(booking.departureDate) }}</strong>{% if booking.returnDate %} au <strong>{{ fr.date(booking.returnDate) }}</strong>{% endif %}</span>
 	<span>À payer : <strong>{{ booking.amount|number_format(2, ',', ' ') }} €</strong></span>
 </section>

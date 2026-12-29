@@ -51,7 +51,7 @@
 						{{ ui.initials(booking.user) }}
 						<a class="mb-row-card__title" style="color:inherit" href="{{ path('booking_confirmation', {id: booking.id}) }}">
 							{{ booking.user.firstName }} {{ booking.user.lastName }}
-							<span class="mb-row-card__sub">{{ booking.departureCity }} → {{ booking.arrivalCity }} · {{ booking.departureDate|date('d/m') }} · {{ booking.amount|number_format(0, ',', ' ') }} €</span>
+							<span class="mb-row-card__sub">{{ booking.title }} · {{ booking.departureDate|date('d/m') }} · {{ booking.amount|number_format(0, ',', ' ') }} €</span>
 						</a>
 						<div class="mb-row-card__actions">
 							<form method="post" action="{{ path('booking_reject', {id: booking.id}) }}">

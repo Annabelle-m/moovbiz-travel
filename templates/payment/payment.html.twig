@@ -11,7 +11,7 @@
 	{# data-turbo="false": the answer may redirect to the payment page of another site. #}
 	<form class="mb-panel" method="POST" data-turbo="false">
 		<h2 class="mb-panel__title">Voyageur</h2>
-		<p class="mb-hint" style="margin-bottom:var(--mb-space-5)">Comme sur la pièce d’identité. Ces informations servent à émettre le billet, puis sont effacées de la réservation.</p>
+		<p class="mb-hint" style="margin-bottom:var(--mb-space-5)">Comme sur la pièce d’identité. Ces informations servent à confirmer la réservation, puis sont effacées de la réservation.</p>
 		<input type="hidden" name="_token" value="{{ csrf_token('payment' ~ booking.id) }}">
 
 		<div class="mb-radio-group" role="radiogroup" aria-label="Civilité">

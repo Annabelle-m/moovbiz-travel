@@ -31,9 +31,9 @@
 				{{ ui.initials(booking.user) }}
 				<div class="mb-row-card__title">
 					{{ booking.user.firstName }} {{ booking.user.lastName }}
-					<span class="mb-row-card__sub">{{ booking.departureCity }} → {{ booking.arrivalCity }}</span>
+					<span class="mb-row-card__sub">{{ booking.title }}</span>
 				</div>
-				<span class="mb-route-cell">{{ ui.route(booking.departureCity, booking.arrivalCity) }}</span>
+				<span class="mb-route-cell">{{ ui.trip(booking) }}</span>
 				<span class="mb-row-card__meta">
 					{{ booking.departureDate|date('d/m/Y') }}{% if booking.returnDate %} – {{ booking.returnDate|date('d/m/Y') }}{% endif %}
 				</span>

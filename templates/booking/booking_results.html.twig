@@ -3,37 +3,51 @@
 
 {% block title %}Résultats de recherche{% endblock %}
 
-{% macro leg(label, leg, from, to) %}
+{% macro leg(label, leg, from, to, type) %}
 	<span class="mb-offer__leg">
-		<span class="mb-label">{{ label }} · {{ leg.airline }} · {{ leg.flightNumber }}</span>
+		<span class="mb-label">{{ label }} · {{ leg.supplier }} · {{ leg.reference }}</span>
 		<span class="mb-offer__times">
-			<b>{{ leg.departure|date('H:i') }}</b> {{ from.code }}
+			<b>{{ leg.departure|date('H:i') }}</b> {{ from.shortName }}
 			<span class="mb-offer__line" aria-hidden="true"></span>
-			<b>{{ leg.arrival|date('H:i') }}</b> {{ to.code }}
+			<b>{{ leg.arrival|date('H:i') }}</b> {{ to.shortName }}
 			{% if leg.dayOffset %}<small>{{ leg.dayOffset > 0 ? '+' }}{{ leg.dayOffset }} j</small>{% endif %}
 		</span>
-		<small class="mb-muted">{{ leg.stops ? leg.stops ~ ' escale' ~ (leg.stops > 1 ? 's') : 'Vol direct' }}</small>
+		<small class="mb-muted">{{ leg.stops ? leg.stops ~ ' escale' ~ (leg.stops > 1 ? 's') : type.label ~ ' direct' }}</small>
+	</span>
+{% endmacro %}
+
+{% macro stay(stay, criteria) %}
+	{% set hotel = criteria.type.value == 'hotel' %}
+	{% set length = hotel ? stay.dayOffset : stay.dayOffset + 1 %}
+	<span class="mb-offer__leg">
+		<b>{{ stay.supplier }}</b>
+		<span class="mb-muted" style="display:block">{{ stay.reference }} · {{ hotel ? 'Chambre ' ~ criteria.travelClass|lower : criteria.travelClass }}</span>
+	</span>
+	<span class="mb-offer__leg">
+		<span class="mb-label">{{ length }} {{ hotel ? 'nuit' : 'jour' }}{{ length > 1 ? 's' }}</span>
+		<small class="mb-muted" style="display:block">{{ hotel ? 'Arrivée dès' : 'Prise en charge à' }} {{ stay.departure|date('H:i') }}, {{ hotel ? 'départ avant' : 'restitution avant' }} {{ stay.arrival|date('H:i') }}</small>
 	</span>
 {% endmacro %}
 
 {% block dashboard_main %}
+	{% set type = criteria.type %}
 	<h1 class="mb-page-title">Résultats de recherche</h1>
 
 	<section class="mb-summary">
-		<span>De <strong>{{ criteria.origin.label }}</strong> à <strong>{{ criteria.destination.label }}</strong></span>
+		<span>{% if type.isRoute %}De <strong>{{ criteria.origin.label }}</strong> à <strong>{{ criteria.destination.label }}</strong>{% else %}{{ type.label }} à <strong>{{ criteria.destination.label }}</strong>{% endif %}</span>
 		<span>{% if criteria.return %}du{% else %}le{% endif %} <strong>{{ fr.date(criteria.departure) }}</strong>{% if criteria.return %} au <strong>{{ fr.date(criteria.return) }}</strong>{% endif %}</span>
-		<span>en classe <strong>{{ criteria.travelClass }}</strong></span>
+		<span>{{ type.classLabel }} : <strong>{{ criteria.travelClass }}</strong></span>
 	</section>
 
 	{% if offers is empty %}
-		<section class="mb-panel"><p class="mb-empty">Aucun vol trouvé à ces dates.</p></section>
-		<a href="{{ path('new_booking_request') }}" class="mb-btn">Modifier ma recherche</a>
+		<section class="mb-panel"><p class="mb-empty">Aucune offre trouvée à ces dates.</p></section>
+		<a href="{{ path('new_booking_request', {type: type.value}) }}" class="mb-btn">Modifier ma recherche</a>
 	{% else %}
 		<div class="mb-flash mb-flash--info">
 			{% if offers|first.provider == 'duffel' %}
 				Offres de l’environnement de test Duffel : aucun billet réel ne sera acheté.
 			{% else %}
-				Vols simulés : les horaires et les prix sont inventés.
+				{{ type.pluralLabel }} simulé{{ type.value == 'car' ? 'e' }}s : les offres et les prix sont inventés.
 			{% endif %}
 		</div>
 
@@ -45,8 +59,12 @@
 					<label class="mb-offer">
 						<input type="radio" name="offer" value="{{ offer.id }}" data-price="{{ price }}" required>
 						<span class="mb-offer__legs">
-							{{ _self.leg('Aller', offer.outbound, criteria.origin, criteria.destination) }}
-							{% if offer.inbound %}{{ _self.leg('Retour', offer.inbound, criteria.destination, criteria.origin) }}{% endif %}
+							{% if type.isRoute %}
+								{{ _self.leg('Aller', offer.outbound, criteria.origin, criteria.destination, type) }}
+								{% if offer.inbound %}{{ _self.leg('Retour', offer.inbound, criteria.destination, criteria.origin, type) }}{% endif %}
+							{% else %}
+								{{ _self.stay(offer.outbound, criteria) }}
+							{% endif %}
 						</span>
 						<span class="mb-offer__price">{{ price }}</span>
 					</label>
@@ -57,7 +75,7 @@
 				<button type="submit" class="mb-btn">Confirmer ma sélection</button>
 			</div>
 		</form>
-		<a href="{{ path('new_booking_request') }}" class="mb-btn mb-btn--outline">← Modifier ma recherche</a>
+		<a href="{{ path('new_booking_request', {type: type.value}) }}" class="mb-btn mb-btn--outline">← Modifier ma recherche</a>
 	{% endif %}
 
 	<script src="{{ asset('js/pages/booking/flightSelection.js') }}" defer></script>
