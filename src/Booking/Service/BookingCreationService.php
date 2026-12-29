@@ -22,7 +22,7 @@ final class BookingCreationService
      * @param array<string, mixed> $data posted selection (see results page hidden fields)
      *
      * @throws IncompleteBookingDataException when the search part is missing
-     * @throws InvalidBookingRequestException when no outbound flight is chosen or the trip cap is exceeded
+     * @throws InvalidBookingRequestException when the dates or flights are invalid, or the trip cap or budget is exceeded
      */
     public function createFromSelection(User $user, array $data, bool $isAdmin): Booking
     {
@@ -35,6 +35,9 @@ final class BookingCreationService
             throw new IncompleteBookingDataException('Données de réservation incomplètes.');
         }
 
+        $returnDate = $this->text($data, 'returnDate');
+        $dates = TripDates::fromInput($departureDate, $returnDate);
+
         $outboundAirline = $this->text($data, 'outboundAirline');
         $outboundFlightNumber = $this->text($data, 'outboundFlightNumber');
         $departureTime = $this->text($data, 'departureTime');
@@ -44,14 +47,16 @@ final class BookingCreationService
             throw new InvalidBookingRequestException('Veuillez sélectionner un vol aller.');
         }
 
-        $returnDate = $this->text($data, 'returnDate');
         $inboundFlightNumber = $this->text($data, 'inboundFlightNumber');
-        $hasReturn = $returnDate !== '';
+        $hasReturn = $dates->return !== null;
 
         $outbound = $this->flights->findAvailable($outboundFlightNumber);
         $inbound = $hasReturn ? $this->flights->findAvailable($inboundFlightNumber) : null;
         if (!$outbound || !isset($outbound['outboundFlightNumber']) || ($hasReturn && (!$inbound || !isset($inbound['inboundFlightNumber'])))) {
             throw new InvalidBookingRequestException('Ce vol n’est plus disponible, veuillez refaire votre recherche.');
+        }
+        if ($inbound && $dates->return == $dates->departure && $inbound['returnTime'] < $outbound['arrivalTime']) {
+            throw new InvalidBookingRequestException('Le vol retour part avant l’arrivée du vol aller.');
         }
         $amount = (float) $outbound['amount'] + (float) ($inbound['amount'] ?? 0);
 
@@ -63,12 +68,25 @@ final class BookingCreationService
         }
 
         $now = new \DateTimeImmutable();
+        if (!$isAdmin && $user->getBudget() > 0) {
+            $remaining = $this->approvalPolicy->remainingBudget(
+                $user,
+                $this->bookings->getCommittedAmountByUserAndYear($user, (int) $now->format('Y'))
+            );
+            if ($amount > $remaining) {
+                throw new InvalidBookingRequestException(sprintf(
+                    'Ce voyage dépasse votre budget annuel restant (%s €).',
+                    number_format($remaining, 0, ',', ' ')
+                ));
+            }
+        }
+
         $booking = (new Booking())
             ->setUser($user)
             ->setDepartureCity($departureCity)
             ->setArrivalCity($arrivalCity)
-            ->setDepartureDate(new \DateTimeImmutable($departureDate))
-            ->setArrivalDate(new \DateTimeImmutable($departureDate))
+            ->setDepartureDate($dates->departure)
+            ->setArrivalDate($dates->departure)
             ->setDepartureTime($outbound['departureTime'])
             ->setArrivalTime($outbound['arrivalTime'])
             ->setOutboundAirline(trim($outbound['outboundAirline']))
@@ -83,8 +101,8 @@ final class BookingCreationService
             $booking
                 ->setReturnCity($arrivalCity)
                 ->setArrivalReturnCity($departureCity)
-                ->setReturnDate(new \DateTimeImmutable($returnDate))
-                ->setArrivalReturnDate(new \DateTimeImmutable($returnDate))
+                ->setReturnDate($dates->return)
+                ->setArrivalReturnDate($dates->return)
                 ->setReturnTime($inbound['returnTime'])
                 ->setArrivalReturnTime($inbound['arrivalReturnTime'])
                 ->setInboundAirline($inbound['inboundAirline'])

@@ -102,6 +102,45 @@ final class ApplicationFlowTest extends WebTestCase
         self::assertSame(Status::CANCELLED, $this->lastBooking()->getStatus());
     }
 
+    public function testBookingOverTheRemainingBudgetIsRefused(): void
+    {
+        // 300 € allocated: the first trip (120 €) fits, the second (120 €) too, the third does not.
+        $this->em()->find(User::class, $this->consultant->getId())->setBudget(300);
+        $this->em()->flush();
+        $this->client->loginUser($this->consultant);
+
+        $this->select('+10 days');
+        $this->select('+11 days');
+        self::assertSame(2, $this->bookingCount());
+        $this->select('+12 days');
+        self::assertResponseRedirects('/booking/request');
+        self::assertSame(2, $this->bookingCount());
+
+        // A cancelled trip gives its amount back.
+        $this->lastBooking()->setStatus(Status::CANCELLED);
+        $this->em()->flush();
+        $this->select('+12 days');
+        self::assertSame(3, $this->bookingCount());
+    }
+
+    public function testInvalidDatesAreRefusedByTheServer(): void
+    {
+        $this->client->loginUser($this->consultant);
+
+        $this->select('-1 day');
+        self::assertResponseRedirects('/booking/request');
+        $this->client->request('POST', '/booking/results', ['departureCity' => 'Paris', 'arrivalCity' => 'Rome', 'departureDate' => 'demain']);
+        self::assertResponseRedirects('/booking/request');
+        // AD105 lands at 20:00, SF105 leaves at 19:00 the same day.
+        $this->select('+10 days', [
+            'outboundFlightNumber' => 'AD105', 'inboundFlightNumber' => 'SF105',
+            'returnDate' => date('Y-m-d', strtotime('+10 days')),
+        ]);
+        self::assertResponseRedirects('/booking/request');
+
+        self::assertSame(0, $this->bookingCount());
+    }
+
     public function testApprovalWithoutTokenIsRefused(): void
     {
         $this->client->loginUser($this->admin);
@@ -180,6 +219,21 @@ final class ApplicationFlowTest extends WebTestCase
         $em->flush();
 
         return $booking;
+    }
+
+    /** @param array<string, string> $overrides */
+    private function select(string $departure, array $overrides = []): void
+    {
+        $this->client->request('POST', '/booking/selection', $overrides + [
+            'departureCity' => 'Paris', 'arrivalCity' => 'Rome', 'travelClass' => 'Économique',
+            'departureDate' => date('Y-m-d', strtotime($departure)),
+            'outboundAirline' => 'Air Demo', 'outboundFlightNumber' => 'AD101', 'departureTime' => '10:00', 'arrivalTime' => '11:00',
+        ]);
+    }
+
+    private function bookingCount(): int
+    {
+        return $this->em()->getRepository(Booking::class)->count([]);
     }
 
     private function lastBooking(): Booking
