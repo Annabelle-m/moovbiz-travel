@@ -22,6 +22,3 @@ when@test:
         test: true
         session:
             storage_factory_id: session.storage.factory.mock_file
-        http_client:
-            # No test ever reaches a real API
-            mock_response_factory: App\Tests\Support\FakeApis
