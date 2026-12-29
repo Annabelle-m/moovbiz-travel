@@ -87,7 +87,6 @@ symfony server:start        # or: php -S localhost:8000 -t public
 | `MAILER_DSN` | Mail transport (use a local catcher such as Mailpit in development) |
 | `DUFFEL_TOKEN` | Optional: Duffel test token (`duffel_test_...`), from an account billed in euros. Empty: simulated flights |
 | `STRIPE_SECRET_KEY` | Optional: Stripe test secret key (`sk_test_...`). Empty: demo payment page |
-
 | `TRUSTED_PROXIES` | Production only: `REMOTE_ADDR` when the host ends HTTPS in front of the application (Vercel) |
 
 Never commit real credentials. Put machine-specific values in `.env.local`.
