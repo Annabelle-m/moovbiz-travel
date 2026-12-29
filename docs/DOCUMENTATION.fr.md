@@ -90,6 +90,10 @@ symfony server:start        # ou : php -S localhost:8000 -t public
 
 Ne jamais commiter de vrais identifiants. Les valeurs propres à une machine vont dans `.env.local`.
 
+### Déploiement (Vercel)
+
+Vercel construit le `Dockerfile` (FrankenPHP) à chaque changement de `main` et donne un aperçu à chaque pull request. En plus des variables ci-dessus, `TRUSTED_PROXIES` vaut `REMOTE_ADDR` en production. Les variables sont dans le projet Vercel, jamais dans Git. Le conteneur ne garde aucun fichier : les sessions sont donc en base de données. Lancer les migrations **avant** de déployer une version qui en a besoin.
+
 ---
 
 ## 4. Règles métier

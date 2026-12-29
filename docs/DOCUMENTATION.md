@@ -88,7 +88,13 @@ symfony server:start        # or: php -S localhost:8000 -t public
 | `DUFFEL_TOKEN` | Optional: Duffel test token (`duffel_test_...`), from an account billed in euros. Empty: simulated flights |
 | `STRIPE_SECRET_KEY` | Optional: Stripe test secret key (`sk_test_...`). Empty: demo payment page |
 
+| `TRUSTED_PROXIES` | Production only: `REMOTE_ADDR` when the host ends HTTPS in front of the application (Vercel) |
+
 Never commit real credentials. Put machine-specific values in `.env.local`.
+
+### Deployment (Vercel)
+
+Vercel builds the `Dockerfile` (FrankenPHP) each time `main` changes and gives every pull request its own preview. The variables above are set in the Vercel project, never in Git. The container keeps no files, so sessions are stored in the database. Run the migrations **before** deploying a version that needs them.
 
 ---
 
