@@ -1,0 +1,10 @@
+.git
+.github
+.env*
+!.env.example
+assets/vendor
+public/assets
+public/bundles
+tests
+var
+vendor
