@@ -2,12 +2,15 @@
 
 namespace App\Booking\Controller;
 
+use App\Booking\Exception\InvalidBookingRequestException;
 use App\Booking\Service\FlightSimulation;
+use App\Booking\Service\TripDates;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Shared\Constant\FlashType;
 use App\Shared\Constant\Role;
 use App\Shared\Constant\Routes;
 use App\Shared\Service\LayoutResolver;
@@ -23,13 +26,22 @@ class BookingResultsController extends AbstractController
             return $this->redirectToRoute(Routes::NEW_BOOKING_REQUEST);
         }
 
+        try {
+            $dates = TripDates::fromInput(
+                (string) $request->request->get('departureDate'),
+                (string) $request->request->get('returnDate')
+            );
+        } catch (InvalidBookingRequestException $e) {
+            $this->addFlash(FlashType::ERROR, $e->getMessage());
+
+            return $this->redirectToRoute(Routes::NEW_BOOKING_REQUEST);
+        }
+
         $search = [
             'departureCity' => $request->request->get(key: 'departureCity'),
             'arrivalCity' => $request->request->get(key: 'arrivalCity'),
-            'departureDate' => new \DateTimeImmutable(datetime: $request->request->get('departureDate')),
-            'returnDate' => $request->request->get(key: 'returnDate')
-                ? new \DateTimeImmutable(datetime: $request->request->get(key: 'returnDate'))
-                : null,
+            'departureDate' => $dates->departure,
+            'returnDate' => $dates->return,
             'travelClass' => $request->request->get('travelClass', default: 'Économique'),
         ];
 

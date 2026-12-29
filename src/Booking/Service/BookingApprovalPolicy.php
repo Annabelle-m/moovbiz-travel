@@ -10,6 +10,8 @@ use App\Booking\Enum\Status;
  *
  *  - Validation on every booking is the default; an admin can switch it off for a user and
  *    set an automatic-approval threshold instead.
+ *  - A booking cannot exceed the remaining yearly budget. A budget of 0 means "not allocated yet"
+ *    and is not checked.
  *  - The threshold can never be higher than the per-trip cap.
  */
 final class BookingApprovalPolicy
@@ -43,6 +45,12 @@ final class BookingApprovalPolicy
         $cap = $user->getTripCap();
 
         return $cap !== null && $amount > $cap;
+    }
+
+    /** What is left of the yearly budget once the user's pending and approved bookings are counted. */
+    public function remainingBudget(User $user, float $committed): float
+    {
+        return max($user->getBudget() - $committed, 0);
     }
 
     public function statusFor(User $user, bool $isAdmin, float $amount): Status
