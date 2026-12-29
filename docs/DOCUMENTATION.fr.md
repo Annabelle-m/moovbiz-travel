@@ -52,11 +52,10 @@ cp .env.example .env        # puis modifier .env (voir section 3)
 3. Créer les tables :
 
 ```bash
-php bin/console doctrine:schema:update --force
+php bin/console doctrine:migrations:migrate
 ```
 
-> Sur une base existante et à jour, utiliser plutôt `php bin/console doctrine:migrations:migrate`.
-> Les migrations de ce dépôt ne contiennent pas la création initiale des tables `user` et `booking` : utiliser `schema:update` pour une toute nouvelle base.
+> Base créée auparavant avec `doctrine:schema:update` : lancer une seule fois `php bin/console doctrine:migrations:sync-metadata-storage` puis `php bin/console doctrine:migrations:version --add --all` pour déclarer les migrations déjà appliquées, à condition que les tables soient à jour.
 
 4. Lancer l'application :
 
@@ -64,7 +63,14 @@ php bin/console doctrine:schema:update --force
 symfony server:start        # ou : php -S localhost:8000 -t public
 ```
 
-5. Créer un premier administrateur. Charger les fixtures en développement (`php bin/console doctrine:fixtures:load`) ou insérer un utilisateur dans phpMyAdmin avec les rôles `["ROLE_ADMIN"]`, `is_active = 1`, `must_change_password = 0` et un mot de passe haché généré par `php bin/console security:hash-password`.
+5. Charger les données de démonstration, **en développement seulement** (la commande vide la base indiquée par `DATABASE_URL` : ne jamais la lancer sur la base en ligne) : `php bin/console doctrine:fixtures:load`. Le mot de passe de tous les comptes est `Voyage-Demo-2026!`.
+
+   | E-mail | Profil |
+   |---|---|
+   | `admin@moovbiz.test` | Administratrice |
+   | `camille@moovbiz.test` | Budget de 3 000 €, validation à chaque réservation |
+   | `hugo@moovbiz.test` | Budget de 1 000 €, validation automatique jusqu'à 300 € |
+
 
 ---
 
@@ -79,6 +85,8 @@ symfony server:start        # ou : php -S localhost:8000 -t public
 | `DATABASE_URL` | par ex. `mysql://root:@127.0.0.1:3306/moovbiz_travel?serverVersion=8.0&charset=utf8mb4` |
 | `MESSENGER_TRANSPORT_DSN` | Transport Messenger (par défaut : Doctrine) |
 | `MAILER_DSN` | Transport des e-mails (en développement, utiliser un outil local comme Mailpit) |
+| `DUFFEL_TOKEN` | Facultatif : jeton de test Duffel (`duffel_test_...`), avec un compte facturé en euros. Vide : vols simulés |
+| `STRIPE_SECRET_KEY` | Facultatif : clé secrète de test Stripe (`sk_test_...`). Vide : page de paiement de démonstration |
 
 Ne jamais commiter de vrais identifiants. Les valeurs propres à une machine vont dans `.env.local`.
 
@@ -109,12 +117,30 @@ Un administrateur invite un collaborateur par e-mail. Le collaborateur reçoit u
 
 Pour chaque utilisateur, un administrateur définit :
 
-- **Budget** : montant alloué (en lecture seule pour l'utilisateur)
+- **Budget** : montant annuel alloué (en lecture seule pour l'utilisateur). Une réservation qui dépasse le budget restant est refusée. Les réservations en attente comptent ; celles refusées ou annulées sont rendues. Un budget à 0 signifie « non défini » et n'est pas contrôlé.
 - **Plafond par voyage** : montant maximal d'un seul voyage
 - **Validation à chaque réservation** : activée par défaut
 - **Seuil de validation automatique** : uniquement quand l'interrupteur précédent est désactivé ; les réservations jusqu'à ce montant sont validées automatiquement
 
 Le seuil ne peut **jamais dépasser le plafond par voyage**. Cette règle est contrôlée dans le navigateur, puis de nouveau côté serveur (`BookingApprovalPolicy::validateSettings`). Une réservation au-dessus du plafond est refusée.
+
+Le plafond et le budget ne bloquent pas les réservations faites par un administrateur. Le serveur refuse aussi une date de départ passée et un retour avant l'aller.
+
+### Vols
+
+`FlightSearch` interroge Duffel quand un jeton de test est présent. Sans jeton, ou si Duffel ne répond pas, il affiche des vols simulés et la page le signale. Les offres restent dans la session du serveur pendant 20 minutes : le navigateur ne renvoie que l'identifiant de l'offre, jamais un prix. Les villes proposées sont dans `AirportCatalog`.
+
+### Paiement fictif et billet
+
+Une réservation validée se paie depuis sa page, avant le départ, par le voyageur ou un administrateur de sa société :
+
+1. Le prix du vol est redemandé. S'il a augmenté, il est affiché avant tout paiement et les règles de plafond, de budget et de validation s'appliquent de nouveau.
+2. Le paiement passe par Stripe Checkout en mode test, ou par la page de démonstration si aucune clé n'est configurée. Au retour, le serveur vérifie le paiement auprès de Stripe.
+3. Le billet est commandé et envoyé par e-mail. Si la commande échoue, le paiement est remboursé.
+
+Annuler une réservation payée annule le billet et rembourse le paiement. Supprimer un compte fait de même pour ses voyages à venir.
+
+Les clés réelles (`duffel_live_...`, `sk_live_...`) sont ignorées : l'application ne peut ni acheter un vrai billet ni débiter une vraie carte. L'identité du voyageur est effacée de la réservation une fois le billet émis.
 
 ---
 
@@ -134,10 +160,11 @@ Une couche API sans état (jeton d'accès de courte durée + refresh token rotat
 ## 6. Structure du projet
 
 ```
-src/<Feature>/       Account, Booking, Budget, Dashboard, Home, Security, Shared
+src/<Feature>/       Account, Booking, Budget, Dashboard, Flight, Home, Payment, Security, Shared
   Controller/        HTTP uniquement : lit la requête, appelle un service, affiche
   Service/           Règles métier et cas d'usage
   Repository/        Requêtes Doctrine
+  Model/             Objets de valeur (offre de vol, voyageur, session de paiement)
   Entity/ Enum/ Exception/ Form/ Validator/
 src/Shared/Constant/ Role, FlashType, CsrfToken, Routes, Limit, Template (plus de magic strings ni de magic numbers)
 migrations/          Migrations Doctrine (MySQL)
@@ -158,6 +185,10 @@ Flux : Controller -> Service -> Repository. Couleurs, polices, tailles et espace
 composer install
 php bin/phpunit
 ```
+
+Les tests se lancent aussi sur GitHub à chaque pull request (`.github/workflows/tests.yml`). Ils utilisent la base `moovbiz_travel_test`, à créer une fois avec `php bin/console doctrine:database:create --env=test`.
+
+Les tests n'appellent jamais Duffel ni Stripe : `tests/Support/FakeApis.php` joue leurs réponses.
 
 Les tests unitaires couvrent la politique de mot de passe, les garde-fous de suppression de compte et les règles d'approbation des réservations.
 

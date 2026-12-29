@@ -211,6 +211,22 @@ class BookingRepository extends ServiceEntityRepository
         return $this->findBy(['user' => $user], ['departureDate' => 'ASC']);
     }
 
+    /** Amount already committed by the user this year: everything but rejected and cancelled bookings. */
+    public function getCommittedAmountByUserAndYear(User $user, int $year): float
+    {
+        return (float) $this->createQueryBuilder('b')
+            ->select('COALESCE(SUM(b.amount), 0)')
+            ->where('b.user = :user')
+            ->andWhere('b.status NOT IN (:released)')
+            ->andWhere('b.createdAt BETWEEN :start AND :end')
+            ->setParameter('user', $user)
+            ->setParameter('released', [Status::REJECTED, Status::CANCELLED])
+            ->setParameter('start', new \DateTimeImmutable("$year-01-01 00:00:00"))
+            ->setParameter('end', new \DateTimeImmutable("$year-12-31 23:59:59"))
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     public function save(Booking $booking): void
     {
         $this->getEntityManager()->persist($booking);

@@ -9,6 +9,7 @@
 		<p class="mb-page-subtitle" style="margin-bottom:var(--mb-space-6)">
 			Êtes-vous sûr de vouloir annuler la réservation de
 			<strong>{{ booking.user.firstName }} {{ booking.user.lastName }}</strong> ?
+			{% if booking.paid %}Le billet sera annulé et {{ booking.amount|number_format(2, ',', ' ') }} € seront remboursés.{% endif %}
 		</p>
 
 		<form method="post" action="{{ path('booking_delete', {id: booking.id}) }}">

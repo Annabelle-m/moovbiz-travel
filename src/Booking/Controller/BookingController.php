@@ -2,6 +2,7 @@
 
 namespace App\Booking\Controller;
 
+use App\Flight\Service\AirportCatalog;
 use App\Shared\Constant\Role;
 use App\Shared\Constant\Routes;
 use App\Shared\Service\LayoutResolver;
@@ -21,8 +22,10 @@ class BookingController extends AbstractController
     }
 
     #[Route(path: '/request', name: Routes::NEW_BOOKING_REQUEST)]
-    public function newBookingRequest(LayoutResolver $layoutResolver): Response
+    public function newBookingRequest(LayoutResolver $layoutResolver, AirportCatalog $airports): Response
     {
-        return $this->render('booking/booking_request_form.html.twig', $layoutResolver->viewContext());
+        return $this->render('booking/booking_request_form.html.twig', $layoutResolver->viewContext() + [
+            'airports' => $airports->labels(),
+        ]);
     }
 }

@@ -7,7 +7,7 @@
 	<p class="mb-page-subtitle">Renseignez les informations de votre déplacement professionnel</p>
 
 	<section class="mb-panel">
-		<form id="travelRequestForm" method="POST" action="{{ path('booking_results') }}">
+		<form id="travelRequestForm" data-airports="{{ airports|json_encode }}" method="POST" action="{{ path('booking_results') }}">
 			<div class="mb-radio-group" role="radiogroup" aria-label="Type de voyage">
 				<label><input type="radio" name="trip_type" value="roundtrip" checked> Aller-retour</label>
 				<label><input type="radio" name="trip_type" value="oneway"> Aller simple</label>

@@ -83,6 +83,38 @@ class Booking
 
 
 
+    // ===== BILLET ET PAIEMENT =====
+    /** Supplier that offered the flights; null for bookings made before suppliers existed. */
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $flightProvider = null;
+
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $flightOrderId = null;
+
+    /** Booking reference given by the airline (PNR). */
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $ticketReference = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $paymentGateway = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $paymentReference = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $paidAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $refundedAt = null;
+
+    /**
+     * Identity needed by the airline, kept only between the payment and the ticket.
+     *
+     * @var array<string, string>|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $traveller = null;
+
     // ===== RELATIONS =====
     #[ORM\ManyToOne(inversedBy: 'bookings')]
     #[ORM\JoinColumn(nullable: false)]
@@ -346,5 +378,124 @@ class Booking
     {
         $this->user = $user;
         return $this;
+    }
+
+    // ==================== BILLET ET PAIEMENT ====================
+
+    public function getFlightProvider(): ?string
+    {
+        return $this->flightProvider;
+    }
+
+    public function setFlightProvider(?string $flightProvider): self
+    {
+        $this->flightProvider = $flightProvider;
+        return $this;
+    }
+
+    public function getFlightOrderId(): ?string
+    {
+        return $this->flightOrderId;
+    }
+
+    public function getTicketReference(): ?string
+    {
+        return $this->ticketReference;
+    }
+
+    public function setTicket(string $reference, string $orderId): self
+    {
+        $this->ticketReference = $reference;
+        $this->flightOrderId = $orderId;
+        $this->traveller = null;
+        return $this;
+    }
+
+    /** The airline cancelled the order. The reference stays visible, for the history. */
+    public function clearFlightOrder(): self
+    {
+        $this->flightOrderId = null;
+        return $this;
+    }
+
+    public function getPaymentGateway(): ?string
+    {
+        return $this->paymentGateway;
+    }
+
+    public function getPaymentReference(): ?string
+    {
+        return $this->paymentReference;
+    }
+
+    public function setPayment(?string $gateway, ?string $reference): self
+    {
+        $this->paymentGateway = $gateway;
+        $this->paymentReference = $reference;
+        return $this;
+    }
+
+    public function getPaidAt(): ?\DateTimeImmutable
+    {
+        return $this->paidAt;
+    }
+
+    public function setPaidAt(?\DateTimeImmutable $paidAt): self
+    {
+        $this->paidAt = $paidAt;
+        return $this;
+    }
+
+    public function getRefundedAt(): ?\DateTimeImmutable
+    {
+        return $this->refundedAt;
+    }
+
+    public function setRefundedAt(?\DateTimeImmutable $refundedAt): self
+    {
+        $this->refundedAt = $refundedAt;
+        return $this;
+    }
+
+    /** @return array<string, string>|null */
+    public function getTraveller(): ?array
+    {
+        return $this->traveller;
+    }
+
+    /** @param array<string, string>|null $traveller */
+    public function setTraveller(?array $traveller): self
+    {
+        $this->traveller = $traveller;
+        return $this;
+    }
+
+    public function isDeparted(): bool
+    {
+        $time = preg_match('/\d{2}:\d{2}$/', (string) $this->departureTime, $match) ? $match[0] : '23:59';
+
+        return new \DateTimeImmutable($this->departureDate->format('Y-m-d') . ' ' . $time) <= new \DateTimeImmutable();
+    }
+
+    /** Money received and not given back. */
+    public function isPaid(): bool
+    {
+        return $this->paidAt !== null && $this->refundedAt === null;
+    }
+
+    public function isPayable(): bool
+    {
+        return $this->status === Status::APPROVED && $this->paidAt === null && !$this->isDeparted();
+    }
+
+    /** Short payment state shown in the lists, null when there is nothing to say. */
+    public function getPaymentLabel(): ?string
+    {
+        return match (true) {
+            $this->refundedAt !== null => 'Remboursé',
+            $this->isPaid() => $this->ticketReference ? 'Billet émis' : 'Payé, billet à émettre',
+            $this->isPayable() => 'À payer',
+            default => null,
+        };
     }
 }

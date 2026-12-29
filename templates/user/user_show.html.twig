@@ -27,7 +27,7 @@
 				{% elseif user.referentAdmin %}{{ user.referentAdmin.lastName|upper }} {{ user.referentAdmin.firstName|capitalize }}
 				{% else %}<span class="mb-error">Aucun référent renseigné</span>{% endif %}
 			</dd></div>
-			<div><dt>Budget annuel</dt><dd>{{ user.budget|number_format(0, ',', ' ') }} €</dd></div>
+			<div><dt>Budget annuel</dt><dd>{{ user.budget > 0 ? user.budget|number_format(0, ',', ' ') ~ ' €' : 'Non défini' }}</dd></div>
 			<div><dt>Plafond par voyage</dt><dd>{{ user.tripCap is not null ? user.tripCap|number_format(0, ',', ' ') ~ ' €' : '—' }}</dd></div>
 			<div><dt>Validation</dt><dd>{{ user.requiresValidation ? 'À chaque réservation' : 'Automatique sous ' ~ user.autoValidationThreshold ~ ' €' }}</dd></div>
 		</dl>

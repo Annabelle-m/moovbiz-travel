@@ -2,43 +2,53 @@
 
 namespace App\Booking\Controller;
 
-use App\Booking\Service\FlightSimulation;
+use App\Booking\Exception\InvalidBookingRequestException;
+use App\Booking\Service\TripDates;
+use App\Flight\Model\FlightCriteria;
+use App\Flight\Service\AirportCatalog;
+use App\Flight\Service\FlightOfferStore;
+use App\Flight\Service\FlightSearch;
+use App\Shared\Constant\FlashType;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
+use App\Shared\Service\LayoutResolver;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use App\Shared\Constant\Role;
-use App\Shared\Constant\Routes;
-use App\Shared\Service\LayoutResolver;
 
 #[Route(path: '/booking')]
 #[IsGranted(attribute: Role::CONSULTANT)]
 class BookingResultsController extends AbstractController
 {
     #[Route(path: '/results', name: Routes::BOOKING_RESULTS, methods: ['GET', 'POST'])]
-    public function results(Request $request, FlightSimulation $sim, LayoutResolver $layoutResolver): Response
+    public function results(Request $request, AirportCatalog $airports, FlightSearch $flights, FlightOfferStore $store, LayoutResolver $layoutResolver): Response
     {
-        if (!$request->request->get('departureDate')) {
+        $input = $request->request;
+        if (!$input->get('departureDate')) {
             return $this->redirectToRoute(Routes::NEW_BOOKING_REQUEST);
         }
 
-        $search = [
-            'departureCity' => $request->request->get(key: 'departureCity'),
-            'arrivalCity' => $request->request->get(key: 'arrivalCity'),
-            'departureDate' => new \DateTimeImmutable(datetime: $request->request->get('departureDate')),
-            'returnDate' => $request->request->get(key: 'returnDate')
-                ? new \DateTimeImmutable(datetime: $request->request->get(key: 'returnDate'))
-                : null,
-            'travelClass' => $request->request->get('travelClass', default: 'Économique'),
-        ];
+        try {
+            $criteria = FlightCriteria::create(
+                $airports->resolve((string) $input->get('departureCity')),
+                $airports->resolve((string) $input->get('arrivalCity')),
+                TripDates::fromInput((string) $input->get('departureDate'), (string) $input->get('returnDate')),
+                (string) $input->get('travelClass', 'Économique'),
+            );
+        } catch (InvalidBookingRequestException $e) {
+            $this->addFlash(FlashType::ERROR, $e->getMessage());
 
-        $flights = $sim->search(travelClass: $search['travelClass']);
+            return $this->redirectToRoute(Routes::NEW_BOOKING_REQUEST);
+        }
+
+        $offers = $flights->search($criteria);
+        $store->save($criteria, $offers);
 
         return $this->render('booking/booking_results.html.twig', $layoutResolver->viewContext() + [
-            'search' => $search,
-            'outbounds' => $flights['outbounds'],
-            'inbounds' => $flights['inbounds'],
+            'criteria' => $criteria,
+            'offers' => $offers,
         ]);
     }
 }

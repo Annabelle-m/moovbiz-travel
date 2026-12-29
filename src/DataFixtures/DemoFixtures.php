@@ -45,7 +45,7 @@ class DemoFixtures extends Fixture implements FixtureGroupInterface
 
         $admin = $this->users->findAdmins()[0] ?? null;
         if (!$admin) {
-            throw new \RuntimeException('Créez d’abord un compte administrateur.');
+            return; // full load on an empty database: AppFixtures brings its own demo accounts
         }
 
         $company = $admin->getCompany();

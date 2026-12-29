@@ -4,101 +4,60 @@ namespace App\Booking\Service;
 
 use App\Account\Entity\User;
 use App\Booking\Entity\Booking;
-use App\Booking\Exception\IncompleteBookingDataException;
 use App\Booking\Exception\InvalidBookingRequestException;
 use App\Booking\Repository\BookingRepository;
+use App\Flight\Model\FlightCriteria;
+use App\Flight\Model\FlightOffer;
 
-/** Turns the flight selection posted from the results page into a persisted booking. */
+/** Turns the flight offer chosen on the results page into a persisted booking. */
 final class BookingCreationService
 {
     public function __construct(
         private readonly BookingRepository $bookings,
         private readonly BookingApprovalPolicy $approvalPolicy,
-        private readonly FlightSimulation $flights,
+        private readonly SpendingGuard $spending,
     ) {
     }
 
-    /**
-     * @param array<string, mixed> $data posted selection (see results page hidden fields)
-     *
-     * @throws IncompleteBookingDataException when the search part is missing
-     * @throws InvalidBookingRequestException when no outbound flight is chosen or the trip cap is exceeded
-     */
-    public function createFromSelection(User $user, array $data, bool $isAdmin): Booking
+    /** @throws InvalidBookingRequestException when the trip cap or the budget is exceeded */
+    public function create(User $user, FlightCriteria $criteria, FlightOffer $offer): Booking
     {
-        $departureCity = $this->text($data, 'departureCity');
-        $arrivalCity = $this->text($data, 'arrivalCity');
-        $departureDate = $this->text($data, 'departureDate');
-        $travelClass = $this->text($data, 'travelClass');
-
-        if (!$departureCity || !$arrivalCity || !$departureDate || !$travelClass) {
-            throw new IncompleteBookingDataException('Données de réservation incomplètes.');
-        }
-
-        $outboundAirline = $this->text($data, 'outboundAirline');
-        $outboundFlightNumber = $this->text($data, 'outboundFlightNumber');
-        $departureTime = $this->text($data, 'departureTime');
-        $arrivalTime = $this->text($data, 'arrivalTime');
-
-        if (!$outboundAirline || !$outboundFlightNumber || !$departureTime || !$arrivalTime) {
-            throw new InvalidBookingRequestException('Veuillez sélectionner un vol aller.');
-        }
-
-        $returnDate = $this->text($data, 'returnDate');
-        $inboundFlightNumber = $this->text($data, 'inboundFlightNumber');
-        $hasReturn = $returnDate !== '';
-
-        $outbound = $this->flights->findAvailable($outboundFlightNumber);
-        $inbound = $hasReturn ? $this->flights->findAvailable($inboundFlightNumber) : null;
-        if (!$outbound || !isset($outbound['outboundFlightNumber']) || ($hasReturn && (!$inbound || !isset($inbound['inboundFlightNumber'])))) {
-            throw new InvalidBookingRequestException('Ce vol n’est plus disponible, veuillez refaire votre recherche.');
-        }
-        $amount = (float) $outbound['amount'] + (float) ($inbound['amount'] ?? 0);
-
-        if (!$isAdmin && $this->approvalPolicy->exceedsCap($user, $amount)) {
-            throw new InvalidBookingRequestException(sprintf(
-                'Ce voyage dépasse votre plafond par voyage (%d €).',
-                $user->getTripCap()
-            ));
-        }
+        $amount = (float) $offer->amount;
+        $this->spending->assertAllowed($user, $amount);
 
         $now = new \DateTimeImmutable();
+        $outbound = $offer->outbound;
         $booking = (new Booking())
             ->setUser($user)
-            ->setDepartureCity($departureCity)
-            ->setArrivalCity($arrivalCity)
-            ->setDepartureDate(new \DateTimeImmutable($departureDate))
-            ->setArrivalDate(new \DateTimeImmutable($departureDate))
-            ->setDepartureTime($outbound['departureTime'])
-            ->setArrivalTime($outbound['arrivalTime'])
-            ->setOutboundAirline(trim($outbound['outboundAirline']))
-            ->setOutboundFlightNumber($outboundFlightNumber)
-            ->setTravelClass($travelClass)
-            ->setAmount($amount)
-            ->setStatus($this->approvalPolicy->statusFor($user, $isAdmin, $amount))
+            ->setDepartureCity($criteria->origin->label())
+            ->setArrivalCity($criteria->destination->label())
+            ->setDepartureDate($outbound->departure->setTime(0, 0))
+            ->setDepartureTime($outbound->departure->format('H:i'))
+            ->setArrivalDate($outbound->arrival->setTime(0, 0))
+            ->setArrivalTime($outbound->arrival->format('H:i'))
+            ->setOutboundAirline($outbound->airline)
+            ->setOutboundFlightNumber($outbound->flightNumber)
+            ->setTravelClass($criteria->travelClass)
+            ->setFlightProvider($offer->provider)
+            ->setAmount($offer->amount)
+            ->setStatus($this->approvalPolicy->statusFor($user, $user->isAdmin(), $amount))
             ->setCreatedAt($now)
             ->setUpdatedAt($now);
 
-        if ($inbound) {
+        if ($inbound = $offer->inbound) {
             $booking
-                ->setReturnCity($arrivalCity)
-                ->setArrivalReturnCity($departureCity)
-                ->setReturnDate(new \DateTimeImmutable($returnDate))
-                ->setArrivalReturnDate(new \DateTimeImmutable($returnDate))
-                ->setReturnTime($inbound['returnTime'])
-                ->setArrivalReturnTime($inbound['arrivalReturnTime'])
-                ->setInboundAirline($inbound['inboundAirline'])
-                ->setInboundFlightNumber($inboundFlightNumber);
+                ->setReturnCity($criteria->destination->label())
+                ->setArrivalReturnCity($criteria->origin->label())
+                ->setReturnDate($inbound->departure->setTime(0, 0))
+                ->setReturnTime($inbound->departure->format('H:i'))
+                ->setArrivalReturnDate($inbound->arrival->setTime(0, 0))
+                ->setArrivalReturnTime($inbound->arrival->format('H:i'))
+                ->setInboundAirline($inbound->airline)
+                ->setInboundFlightNumber($inbound->flightNumber);
         }
 
         $this->bookings->save($booking);
 
         return $booking;
-    }
-
-    /** @param array<string, mixed> $data */
-    private function text(array $data, string $key): string
-    {
-        return trim((string) ($data[$key] ?? ''));
     }
 }

@@ -2,8 +2,11 @@
 
 namespace App\Account\Controller;
 
+use App\Booking\Repository\BookingRepository;
+use App\Booking\Service\BookingApprovalPolicy;
 use App\Account\Entity\User;
 use App\Account\Exception\LastAdminException;
+use App\Payment\Exception\PaymentException;
 use App\Account\Service\AccountDeletionService;
 use App\Account\Service\ProfileService;
 use App\Shared\Service\LayoutResolver;
@@ -26,10 +29,16 @@ class ProfileController extends AbstractController
     private const FIELD_PASSWORD = 'password';
 
     #[Route(path: '/', name: Routes::PROFILE)]
-    public function index(LayoutResolver $layoutResolver): Response
+    public function index(LayoutResolver $layoutResolver, BookingRepository $bookings, BookingApprovalPolicy $approvalPolicy): Response
     {
+        $user = $this->getAuthenticatedUser();
+
         return $this->render('profile/profile_index.html.twig', $layoutResolver->viewContext() + [
-            'user' => $this->getAuthenticatedUser(),
+            'user' => $user,
+            'remainingBudget' => $approvalPolicy->remainingBudget(
+                $user,
+                $bookings->getCommittedAmountByUserAndYear($user, (int) date('Y'))
+            ),
         ]);
     }
 
@@ -77,7 +86,7 @@ class ProfileController extends AbstractController
 
         try {
             $accountDeletion->delete($user);
-        } catch (LastAdminException $e) {
+        } catch (LastAdminException|PaymentException $e) {
             $this->addFlash(FlashType::ERROR, $e->getMessage());
 
             return $this->redirectToRoute(Routes::PROFILE);

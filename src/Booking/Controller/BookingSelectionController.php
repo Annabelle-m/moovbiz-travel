@@ -3,36 +3,39 @@
 namespace App\Booking\Controller;
 
 use App\Account\Entity\User;
-use App\Booking\Exception\IncompleteBookingDataException;
+use App\Booking\Enum\Status;
 use App\Booking\Exception\InvalidBookingRequestException;
 use App\Booking\Service\BookingCreationService;
 use App\Booking\Service\BookingNotifier;
+use App\Flight\Service\FlightOfferStore;
+use App\Shared\Constant\FlashType;
+use App\Shared\Constant\Role;
+use App\Shared\Constant\Routes;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use App\Shared\Constant\Role;
-use App\Shared\Constant\FlashType;
-use App\Shared\Constant\Routes;
-use App\Shared\Service\LayoutResolver;
 
 #[Route(path: '/booking')]
 #[IsGranted(attribute: Role::CONSULTANT)]
 class BookingSelectionController extends AbstractController
 {
     #[Route(path: '/selection', name: Routes::BOOKING_SELECTION, methods: ['POST'])]
-    public function selection(Request $request, BookingCreationService $creation, BookingNotifier $notifier, LayoutResolver $layoutResolver): Response
+    public function selection(Request $request, FlightOfferStore $store, BookingCreationService $creation, BookingNotifier $notifier): Response
     {
         /** @var User $user */
         $user = $this->getUser();
 
-        try {
-            $booking = $creation->createFromSelection($user, $request->request->all(), $this->isGranted(Role::ADMIN));
-        } catch (IncompleteBookingDataException $e) {
-            $this->addFlash(FlashType::ERROR, $e->getMessage());
+        $selection = $store->find((string) $request->request->get('offer'));
+        if (!$selection) {
+            $this->addFlash(FlashType::ERROR, 'Ce vol n’est plus disponible, veuillez refaire votre recherche.');
 
-            return $this->redirectToRoute($layoutResolver->dashboardRoute());
+            return $this->redirectToRoute(Routes::NEW_BOOKING_REQUEST);
+        }
+
+        try {
+            $booking = $creation->create($user, ...$selection);
         } catch (InvalidBookingRequestException $e) {
             $this->addFlash(FlashType::ERROR, $e->getMessage());
 
@@ -40,7 +43,9 @@ class BookingSelectionController extends AbstractController
         }
 
         $notifier->notify($booking);
-        $this->addFlash(FlashType::SUCCESS, 'Votre demande de réservation est bien prise en compte.');
+        $this->addFlash(FlashType::SUCCESS, $booking->getStatus() === Status::APPROVED
+            ? 'Réservation validée : il ne reste plus qu’à la payer.'
+            : 'Votre demande est envoyée. Vous pourrez payer une fois qu’elle sera validée.');
 
         return $this->redirectToRoute(Routes::BOOKING_CONFIRMATION, ['id' => $booking->getId()]);
     }

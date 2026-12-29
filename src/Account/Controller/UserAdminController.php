@@ -4,6 +4,7 @@ namespace App\Account\Controller;
 
 use App\Account\Entity\User;
 use App\Account\Exception\LastAdminException;
+use App\Payment\Exception\PaymentException;
 use App\Account\Service\AccountDeletionService;
 use App\Account\Service\UserManagementService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -79,7 +80,7 @@ final class UserAdminController extends AbstractController
         try {
             $accountDeletion->delete($user);
             $this->addFlash(type: FlashType::SUCCESS, message: 'Le compte a bien été supprimé : ses données personnelles sont effacées et ses réservations à venir annulées.');
-        } catch (LastAdminException $e) {
+        } catch (LastAdminException|PaymentException $e) {
             $this->addFlash(type: FlashType::ERROR, message: $e->getMessage());
 
             return $this->redirectToRoute(route: Routes::ADMIN_USER_SHOW, parameters: ['id' => $user->getId()]);

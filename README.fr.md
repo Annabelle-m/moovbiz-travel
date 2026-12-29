@@ -10,7 +10,8 @@ Développée avec **PHP 8 / Symfony 6.4**, Doctrine ORM, Twig et **MySQL**.
 
 ## Fonctionnalités
 
-- Recherche de vols et demandes de réservation, avec un récapitulatif avant confirmation
+- Recherche de vols (API Duffel en mode test, ou vols simulés) et demandes de réservation
+- Paiement fictif (Stripe en mode test, ou page de démonstration), billet par e-mail, annulation et remboursement
 - Cycle de vie d'une réservation : en attente, validée, refusée, annulée, à venir, passée
 - Back-office administrateur : collaborateurs, invitations, budgets et règles de réservation
 - Notifications par e-mail (confirmation de réservation, demande de validation, invitation)
@@ -34,7 +35,7 @@ git clone https://github.com/Annabelle-m/moovbiz-travel.git
 cd moovbiz-travel
 composer install
 cp .env.example .env     # renseigner DATABASE_URL et APP_SECRET
-php bin/console doctrine:schema:update --force
+php bin/console doctrine:migrations:migrate
 symfony server:start
 ```
 
